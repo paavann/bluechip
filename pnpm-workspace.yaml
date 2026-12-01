@@ -1,0 +1,15 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+publicHoistPattern:
+  - "*eslint*"
+  - "*prettier*"
+  - "@tanstack/query-core"
+
+onlyBuiltDependencies:
+  - "@tailwindcss/oxide"
+  - esbuild
+  - lightningcss
+  - sharp
+  - workerd

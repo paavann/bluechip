@@ -1,0 +1,7 @@
+{
+  "extends": "@bluechip/typescript-config/base.json",
+  "include": ["src/**/*.ts"],
+  "compilerOptions": {
+    "types": ["vite/client", "node"]
+  }
+}
