@@ -48,7 +48,6 @@ function Overview() {
           <thead className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
             <tr className="border-b border-border">
               <th className="text-left px-6 py-3">Operator</th>
-              <th className="text-left px-6 py-3">Tier</th>
               <th className="text-right px-6 py-3">Level</th>
               <th className="text-right px-6 py-3">XP</th>
             </tr>
@@ -57,7 +56,6 @@ function Overview() {
             {data.topUsers.map((u: any) => (
               <tr key={u.id} className="border-b border-border last:border-0">
                 <td className="px-6 py-3 font-medium">{u.display_name}</td>
-                <td className="px-6 py-3 text-muted-foreground">{u.tier}</td>
                 <td className="px-6 py-3 text-right">{u.level}</td>
                 <td className="px-6 py-3 text-right font-mono text-electric">{u.xp.toLocaleString()}</td>
               </tr>

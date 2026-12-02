@@ -9,13 +9,11 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SignupRouteImport } from './routes/signup'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as CareerRouteImport } from './routes/career'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
-import { Route as AuthenticatedPricingRouteImport } from './routes/_authenticated/pricing'
 import { Route as AuthenticatedMissionsRouteImport } from './routes/_authenticated/missions'
 import { Route as AuthenticatedJourneyRouteImport } from './routes/_authenticated/journey'
 import { Route as AuthenticatedJobsRouteImport } from './routes/_authenticated/jobs'
@@ -30,16 +28,10 @@ import { Route as ApiAiChatRouteImport } from './routes/api/ai/chat'
 import { Route as AuthenticatedToolsSlugRouteImport } from './routes/_authenticated/tools/$slug'
 import { Route as AuthenticatedCoursesSlugRouteImport } from './routes/_authenticated/courses.$slug'
 import { Route as AuthenticatedAiSlugRouteImport } from './routes/_authenticated/ai/$slug'
-import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 import { Route as AuthenticatedAdminMissionsRouteImport } from './routes/_authenticated/admin/missions'
-import { Route as AuthenticatedAdminClientsRouteImport } from './routes/_authenticated/admin/clients'
+import { Route as AuthenticatedAdminMembersRouteImport } from './routes/_authenticated/admin/members'
 import { Route as AuthenticatedAdminAiUsageRouteImport } from './routes/_authenticated/admin/ai-usage'
 
-const SignupRoute = SignupRouteImport.update({
-  id: '/signup',
-  path: '/signup',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -62,11 +54,6 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
 const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedPricingRoute = AuthenticatedPricingRouteImport.update({
-  id: '/pricing',
-  path: '/pricing',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedMissionsRoute = AuthenticatedMissionsRouteImport.update({
@@ -140,21 +127,16 @@ const AuthenticatedAiSlugRoute = AuthenticatedAiSlugRouteImport.update({
   path: '/ai/$slug',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
-  id: '/users',
-  path: '/users',
-  getParentRoute: () => AuthenticatedAdminRoute,
-} as any)
 const AuthenticatedAdminMissionsRoute =
   AuthenticatedAdminMissionsRouteImport.update({
     id: '/missions',
     path: '/missions',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
-const AuthenticatedAdminClientsRoute =
-  AuthenticatedAdminClientsRouteImport.update({
-    id: '/clients',
-    path: '/clients',
+const AuthenticatedAdminMembersRoute =
+  AuthenticatedAdminMembersRouteImport.update({
+    id: '/members',
+    path: '/members',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminAiUsageRoute =
@@ -168,7 +150,6 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/career': typeof CareerRoute
   '/login': typeof LoginRoute
-  '/signup': typeof SignupRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/community': typeof AuthenticatedCommunityRoute
   '/courses': typeof AuthenticatedCoursesRouteWithChildren
@@ -176,12 +157,10 @@ export interface FileRoutesByFullPath {
   '/jobs': typeof AuthenticatedJobsRoute
   '/journey': typeof AuthenticatedJourneyRoute
   '/missions': typeof AuthenticatedMissionsRoute
-  '/pricing': typeof AuthenticatedPricingRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/admin/ai-usage': typeof AuthenticatedAdminAiUsageRoute
-  '/admin/clients': typeof AuthenticatedAdminClientsRoute
+  '/admin/members': typeof AuthenticatedAdminMembersRoute
   '/admin/missions': typeof AuthenticatedAdminMissionsRoute
-  '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/ai/$slug': typeof AuthenticatedAiSlugRoute
   '/courses/$slug': typeof AuthenticatedCoursesSlugRoute
   '/tools/$slug': typeof AuthenticatedToolsSlugRoute
@@ -193,20 +172,17 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/career': typeof CareerRoute
   '/login': typeof LoginRoute
-  '/signup': typeof SignupRoute
   '/community': typeof AuthenticatedCommunityRoute
   '/courses': typeof AuthenticatedCoursesRouteWithChildren
   '/events': typeof AuthenticatedEventsRoute
   '/jobs': typeof AuthenticatedJobsRoute
   '/journey': typeof AuthenticatedJourneyRoute
   '/missions': typeof AuthenticatedMissionsRoute
-  '/pricing': typeof AuthenticatedPricingRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/': typeof AuthenticatedIndexRoute
   '/admin/ai-usage': typeof AuthenticatedAdminAiUsageRoute
-  '/admin/clients': typeof AuthenticatedAdminClientsRoute
+  '/admin/members': typeof AuthenticatedAdminMembersRoute
   '/admin/missions': typeof AuthenticatedAdminMissionsRoute
-  '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/ai/$slug': typeof AuthenticatedAiSlugRoute
   '/courses/$slug': typeof AuthenticatedCoursesSlugRoute
   '/tools/$slug': typeof AuthenticatedToolsSlugRoute
@@ -220,7 +196,6 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/career': typeof CareerRoute
   '/login': typeof LoginRoute
-  '/signup': typeof SignupRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/community': typeof AuthenticatedCommunityRoute
   '/_authenticated/courses': typeof AuthenticatedCoursesRouteWithChildren
@@ -228,13 +203,11 @@ export interface FileRoutesById {
   '/_authenticated/jobs': typeof AuthenticatedJobsRoute
   '/_authenticated/journey': typeof AuthenticatedJourneyRoute
   '/_authenticated/missions': typeof AuthenticatedMissionsRoute
-  '/_authenticated/pricing': typeof AuthenticatedPricingRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/admin/ai-usage': typeof AuthenticatedAdminAiUsageRoute
-  '/_authenticated/admin/clients': typeof AuthenticatedAdminClientsRoute
+  '/_authenticated/admin/members': typeof AuthenticatedAdminMembersRoute
   '/_authenticated/admin/missions': typeof AuthenticatedAdminMissionsRoute
-  '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/ai/$slug': typeof AuthenticatedAiSlugRoute
   '/_authenticated/courses/$slug': typeof AuthenticatedCoursesSlugRoute
   '/_authenticated/tools/$slug': typeof AuthenticatedToolsSlugRoute
@@ -249,7 +222,6 @@ export interface FileRouteTypes {
     | '/'
     | '/career'
     | '/login'
-    | '/signup'
     | '/admin'
     | '/community'
     | '/courses'
@@ -257,12 +229,10 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/journey'
     | '/missions'
-    | '/pricing'
     | '/profile'
     | '/admin/ai-usage'
-    | '/admin/clients'
+    | '/admin/members'
     | '/admin/missions'
-    | '/admin/users'
     | '/ai/$slug'
     | '/courses/$slug'
     | '/tools/$slug'
@@ -274,20 +244,17 @@ export interface FileRouteTypes {
   to:
     | '/career'
     | '/login'
-    | '/signup'
     | '/community'
     | '/courses'
     | '/events'
     | '/jobs'
     | '/journey'
     | '/missions'
-    | '/pricing'
     | '/profile'
     | '/'
     | '/admin/ai-usage'
-    | '/admin/clients'
+    | '/admin/members'
     | '/admin/missions'
-    | '/admin/users'
     | '/ai/$slug'
     | '/courses/$slug'
     | '/tools/$slug'
@@ -300,7 +267,6 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/career'
     | '/login'
-    | '/signup'
     | '/_authenticated/admin'
     | '/_authenticated/community'
     | '/_authenticated/courses'
@@ -308,13 +274,11 @@ export interface FileRouteTypes {
     | '/_authenticated/jobs'
     | '/_authenticated/journey'
     | '/_authenticated/missions'
-    | '/_authenticated/pricing'
     | '/_authenticated/profile'
     | '/_authenticated/'
     | '/_authenticated/admin/ai-usage'
-    | '/_authenticated/admin/clients'
+    | '/_authenticated/admin/members'
     | '/_authenticated/admin/missions'
-    | '/_authenticated/admin/users'
     | '/_authenticated/ai/$slug'
     | '/_authenticated/courses/$slug'
     | '/_authenticated/tools/$slug'
@@ -328,19 +292,11 @@ export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   CareerRoute: typeof CareerRoute
   LoginRoute: typeof LoginRoute
-  SignupRoute: typeof SignupRoute
   ApiAiChatRoute: typeof ApiAiChatRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/signup': {
-      id: '/signup'
-      path: '/signup'
-      fullPath: '/signup'
-      preLoaderRoute: typeof SignupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -374,13 +330,6 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof AuthenticatedProfileRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/pricing': {
-      id: '/_authenticated/pricing'
-      path: '/pricing'
-      fullPath: '/pricing'
-      preLoaderRoute: typeof AuthenticatedPricingRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/missions': {
@@ -481,13 +430,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAiSlugRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/admin/users': {
-      id: '/_authenticated/admin/users'
-      path: '/users'
-      fullPath: '/admin/users'
-      preLoaderRoute: typeof AuthenticatedAdminUsersRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
     '/_authenticated/admin/missions': {
       id: '/_authenticated/admin/missions'
       path: '/missions'
@@ -495,11 +437,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminMissionsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/admin/clients': {
-      id: '/_authenticated/admin/clients'
-      path: '/clients'
-      fullPath: '/admin/clients'
-      preLoaderRoute: typeof AuthenticatedAdminClientsRouteImport
+    '/_authenticated/admin/members': {
+      id: '/_authenticated/admin/members'
+      path: '/members'
+      fullPath: '/admin/members'
+      preLoaderRoute: typeof AuthenticatedAdminMembersRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/ai-usage': {
@@ -514,17 +456,15 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAiUsageRoute: typeof AuthenticatedAdminAiUsageRoute
-  AuthenticatedAdminClientsRoute: typeof AuthenticatedAdminClientsRoute
+  AuthenticatedAdminMembersRoute: typeof AuthenticatedAdminMembersRoute
   AuthenticatedAdminMissionsRoute: typeof AuthenticatedAdminMissionsRoute
-  AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAiUsageRoute: AuthenticatedAdminAiUsageRoute,
-  AuthenticatedAdminClientsRoute: AuthenticatedAdminClientsRoute,
+  AuthenticatedAdminMembersRoute: AuthenticatedAdminMembersRoute,
   AuthenticatedAdminMissionsRoute: AuthenticatedAdminMissionsRoute,
-  AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
 }
 
@@ -550,7 +490,6 @@ interface AuthenticatedRouteChildren {
   AuthenticatedJobsRoute: typeof AuthenticatedJobsRoute
   AuthenticatedJourneyRoute: typeof AuthenticatedJourneyRoute
   AuthenticatedMissionsRoute: typeof AuthenticatedMissionsRoute
-  AuthenticatedPricingRoute: typeof AuthenticatedPricingRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedAiSlugRoute: typeof AuthenticatedAiSlugRoute
@@ -567,7 +506,6 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedJobsRoute: AuthenticatedJobsRoute,
   AuthenticatedJourneyRoute: AuthenticatedJourneyRoute,
   AuthenticatedMissionsRoute: AuthenticatedMissionsRoute,
-  AuthenticatedPricingRoute: AuthenticatedPricingRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedAiSlugRoute: AuthenticatedAiSlugRoute,
@@ -584,7 +522,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   CareerRoute: CareerRoute,
   LoginRoute: LoginRoute,
-  SignupRoute: SignupRoute,
   ApiAiChatRoute: ApiAiChatRoute,
 }
 export const routeTree = rootRouteImport

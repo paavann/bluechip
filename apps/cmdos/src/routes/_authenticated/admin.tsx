@@ -1,7 +1,16 @@
 import { createFileRoute, Outlet, Link, redirect, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Shield, BarChart3, Users, Trophy, Brain, ArrowLeft, Gem } from "lucide-react";
+import {
+  ArrowLeft,
+  BarChart3,
+  Brain,
+  CalendarClock,
+  GraduationCap,
+  Shield,
+  Trophy,
+  Users,
+} from "lucide-react";
 import { getMe } from "@/lib/me.functions";
 import { supabase } from "@bluechip/supabase";
 
@@ -14,12 +23,49 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminLayout,
 });
 
-const tabs = [
-  { to: "/admin", label: "Overview", icon: BarChart3, exact: true },
-  { to: "/admin/clients", label: "Diamond Clients", icon: Gem },
-  { to: "/admin/users", label: "Users", icon: Users },
-  { to: "/admin/missions", label: "Missions", icon: Trophy },
-  { to: "/admin/ai-usage", label: "AI Usage", icon: Brain },
+type AdminRoutePath = "/admin" | "/admin/members" | "/admin/missions" | "/admin/ai-usage";
+
+type AdminModuleItem = {
+  id: string;
+  label: string;
+  to?: AdminRoutePath;
+  exact?: boolean;
+  icon: typeof Users;
+  badge?: string;
+};
+
+type AdminModuleGroup = {
+  heading: string;
+  items: AdminModuleItem[];
+};
+
+const ADMIN_MODULE_GROUPS: AdminModuleGroup[] = [
+  {
+    heading: "Operations",
+    items: [
+      { id: "members", to: "/admin/members", label: "Memberships", icon: Users },
+      { id: "overview", to: "/admin", label: "Overview", icon: BarChart3, exact: true },
+      { id: "missions", to: "/admin/missions", label: "Missions", icon: Trophy },
+      { id: "ai-usage", to: "/admin/ai-usage", label: "AI Usage", icon: Brain },
+    ],
+  },
+  {
+    heading: "Upcoming Modules",
+    items: [
+      {
+        id: "courses",
+        label: "Courses & Lessons",
+        icon: GraduationCap,
+        badge: "Soon",
+      },
+      {
+        id: "live-classes",
+        label: "Live Classes",
+        icon: CalendarClock,
+        badge: "Soon",
+      },
+    ],
+  },
 ];
 
 function AdminLayout() {
@@ -44,32 +90,78 @@ function AdminLayout() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-8">
-      <div className="flex items-center gap-3 mb-2">
-        <div className="size-10 rounded-lg bg-gradient-brand grid place-items-center">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+      <div className="flex items-center gap-3 mb-6">
+        <div className="size-10 rounded-lg bg-gradient-brand grid place-items-center shrink-0">
           <Shield className="size-5 text-white" />
         </div>
         <div>
-          <div className="text-[10px] font-mono uppercase tracking-widest text-electric">Operator Console</div>
-          <h1 className="font-display font-black text-3xl">Admin Panel</h1>
+          <div className="text-[10px] font-mono uppercase tracking-widest text-electric">
+            Staff Console
+          </div>
+          <h1 className="font-display font-black text-3xl">Admin Workspace</h1>
         </div>
       </div>
-      <nav className="flex gap-1 border-b border-border mt-6 mb-8">
-        {tabs.map((t) => {
-          const Icon = t.icon;
-          const active = t.exact ? location.pathname === t.to : location.pathname.startsWith(t.to);
-          return (
-            <Link key={t.to} to={t.to as any}
-              className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
-                active ? "border-electric text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
-              }`}>
-              <Icon className="size-4" />
-              {t.label}
-            </Link>
-          );
-        })}
-      </nav>
-      <Outlet />
+
+      <div className="grid grid-cols-1 lg:grid-cols-[230px_1fr] gap-6 items-start">
+        <aside className="glass rounded-2xl border p-3 space-y-5 lg:sticky lg:top-20">
+          {ADMIN_MODULE_GROUPS.map((group) => (
+            <div key={group.heading}>
+              <div className="px-3 mb-1.5 text-[9px] font-mono uppercase tracking-[0.22em] text-muted-foreground/70">
+                {group.heading}
+              </div>
+              <nav className="flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  if (!item.to) {
+                    return (
+                      <div
+                        key={item.id}
+                        aria-disabled="true"
+                        className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm text-muted-foreground/60 cursor-not-allowed whitespace-nowrap"
+                        title="Planned module slot"
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <Icon className="size-4" />
+                          {item.label}
+                        </span>
+                        {item.badge && (
+                          <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                            {item.badge}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  }
+
+                  const active = item.exact
+                    ? location.pathname === item.to
+                    : location.pathname.startsWith(item.to);
+
+                  return (
+                    <Link
+                      key={item.id}
+                      to={item.to}
+                      className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${
+                        active
+                          ? "bg-electric/15 text-foreground ring-1 ring-electric/40"
+                          : "text-muted-foreground hover:text-foreground hover:bg-accent/50"
+                      }`}
+                    >
+                      <Icon className={`size-4 ${active ? "text-electric" : ""}`} />
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+          ))}
+        </aside>
+
+        <div className="min-w-0">
+          <Outlet />
+        </div>
+      </div>
     </div>
   );
 }
