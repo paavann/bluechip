@@ -12,6 +12,7 @@ import { useEffect } from "react";
 import appCss from "../styles.css?url";
 import { supabase } from "@bluechip/supabase";
 import { Toaster } from "@/components/ui/sonner";
+import { handlePossibleLockoutError } from "@/lib/membership-lockout";
 
 function NotFoundComponent() {
   return (
@@ -36,6 +37,10 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
+  const queryClient = router.options.context?.queryClient as QueryClient | undefined;
+  useEffect(() => {
+    handlePossibleLockoutError(error, queryClient);
+  }, [error, queryClient]);
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { ArrowLeft, Send, Sparkles, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { handlePossibleLockoutError } from "@/lib/membership-lockout";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@bluechip/supabase";
@@ -119,6 +120,7 @@ function CopilotChat() {
       setStreamBuf("");
       qc.invalidateQueries({ queryKey: ["ai-conversations", slug] });
     } catch (e: any) {
+      if (handlePossibleLockoutError(e, qc)) return;
       toast.error(e?.message || "Chat failed");
       setMessages((m) => m.slice(0, -1));
     } finally {
