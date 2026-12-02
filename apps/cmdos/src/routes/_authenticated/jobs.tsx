@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState, useEffect, useId, type ReactNode } from "react";
+import { useMemo, useState, useEffect, useId, useRef, type ReactNode } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import ReactMarkdown from "react-markdown";
@@ -21,6 +21,7 @@ import {
   Wand2,
   Info,
   Calendar,
+  GripVertical,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -105,6 +106,28 @@ function followUpBadgeMeta(
   };
 }
 
+const FOLLOW_UP_SORT_RANK: Record<FollowUpStatus, number> = {
+  overdue: 0,
+  today: 1,
+  upcoming: 2,
+  none: 3,
+};
+
+function sortJobsForColumn(list: Job[], today: string): Job[] {
+  return [...list].sort((a, b) => {
+    const statusA = getFollowUpStatus(a.follow_up_date, a.stage, today);
+    const statusB = getFollowUpStatus(b.follow_up_date, b.stage, today);
+    const rankDiff = FOLLOW_UP_SORT_RANK[statusA] - FOLLOW_UP_SORT_RANK[statusB];
+    if (rankDiff !== 0) return rankDiff;
+    if (statusA === "overdue" || statusA === "upcoming") {
+      const dateA = a.follow_up_date?.slice(0, 10) ?? "";
+      const dateB = b.follow_up_date?.slice(0, 10) ?? "";
+      if (dateA !== dateB) return dateA.localeCompare(dateB);
+    }
+    return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
+  });
+}
+
 function JobsPage() {
   const qc = useQueryClient();
   const listFn = useServerFn(listJobs);
@@ -117,9 +140,31 @@ function JobsPage() {
   const [openNew, setOpenNew] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [celebrateXp, setCelebrateXp] = useState<number | null>(null);
+  const [mobileStage, setMobileStage] = useState<Stage>("saved");
+  const [draggedJobId, setDraggedJobId] = useState<string | null>(null);
+  const [dragOverStage, setDragOverStage] = useState<Stage | null>(null);
+  const tabRefs = useRef<Partial<Record<Stage, HTMLButtonElement | null>>>({});
 
   const moveMut = useMutation({
     mutationFn: (v: { id: string; stage: Stage }) => moveFn({ data: v }),
+    onMutate: async (vars) => {
+      await qc.cancelQueries({ queryKey: ["jobs"] });
+      const previous = qc.getQueryData<Job[]>(["jobs"]);
+      const nowIso = new Date().toISOString();
+      qc.setQueryData<Job[]>(["jobs"], (curr = []) =>
+        curr.map((j) =>
+          j.id === vars.id
+            ? {
+                ...j,
+                stage: vars.stage,
+                stage_entered_at: nowIso,
+                updated_at: nowIso,
+              }
+            : j,
+        ),
+      );
+      return { previous };
+    },
     onSuccess: (res, vars) => {
       qc.invalidateQueries({ queryKey: ["jobs"] });
       qc.invalidateQueries({ queryKey: ["me"] });
@@ -133,14 +178,37 @@ function JobsPage() {
         setTimeout(() => setCelebrateXp(null), 4000);
       }
     },
-    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Failed"),
+    onError: (e: unknown, _vars, ctx) => {
+      if (ctx?.previous) qc.setQueryData(["jobs"], ctx.previous);
+      toast.error(e instanceof Error ? e.message : "Failed");
+    },
   });
 
+  const today = toLocalDateIso();
+  const jobsById = useMemo(() => new Map(jobs.map((j) => [j.id, j])), [jobs]);
+  const draggedJob = draggedJobId ? (jobsById.get(draggedJobId) ?? null) : null;
+
+  const handleMove = (id: string, stage: Stage) => {
+    const existing = jobsById.get(id);
+    if (!existing || existing.stage === stage) return;
+    moveMut.mutate({ id, stage });
+  };
+
+  const selectMobileStage = (next: Stage, focusTab = false) => {
+    setMobileStage(next);
+    const el = tabRefs.current[next];
+    if (el) {
+      el.scrollIntoView({ block: "nearest", inline: "nearest" });
+      if (focusTab) el.focus();
+    }
+  };
+
   const byStage = useMemo(() => {
-    const m = Object.fromEntries(STAGES.map((s) => [s, [] as Job[]])) as Record<Stage, Job[]>;
-    for (const j of jobs) m[j.stage]?.push(j);
-    return m;
-  }, [jobs]);
+    const grouped = Object.fromEntries(STAGES.map((s) => [s, [] as Job[]])) as Record<Stage, Job[]>;
+    for (const j of jobs) grouped[j.stage]?.push(j);
+    for (const s of STAGES) grouped[s] = sortJobsForColumn(grouped[s], today);
+    return grouped;
+  }, [jobs, today]);
 
   const active = jobs.filter((j) => j.stage !== "closed");
   const applied = jobs.filter((j) => ["applied", "interview", "offer"].includes(j.stage));
@@ -161,7 +229,6 @@ function JobsPage() {
   const movedThisWeek = jobs.filter(
     (j) => new Date(j.stage_entered_at).getTime() >= weekAgo,
   ).length;
-  const today = toLocalDateIso();
   const followUpsDue = jobs.filter((j) => {
     const status = getFollowUpStatus(j.follow_up_date, j.stage, today);
     return status === "today" || status === "overdue";
@@ -226,12 +293,12 @@ function JobsPage() {
   };
 
   return (
-    <div className="px-6 py-8 max-w-[1600px] mx-auto">
+    <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[1600px] mx-auto">
       {celebrateXp !== null && <Celebrate xp={celebrateXp} />}
 
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-        <div>
+        <div className="min-w-0">
           <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-electric flex items-center gap-2">
             <Briefcase className="size-3" /> Pipeline
           </div>
@@ -242,16 +309,18 @@ function JobsPage() {
             Run your search like an operator. Track every conversation, drive every stage.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
+            type="button"
             onClick={exportCsv}
-            className="px-4 py-2.5 rounded-xl border border-border text-sm font-medium inline-flex items-center gap-2 hover:bg-accent/50"
+            className="min-h-11 px-4 py-2 rounded-xl border border-border text-sm font-medium inline-flex items-center gap-2 hover:bg-accent/50"
           >
             <Download className="size-4" /> Export CSV
           </button>
           <button
+            type="button"
             onClick={() => setOpenNew(true)}
-            className="px-4 py-2.5 rounded-xl bg-gradient-brand text-white text-sm font-bold inline-flex items-center gap-2"
+            className="min-h-11 px-4 py-2 rounded-xl bg-gradient-brand text-white text-sm font-bold inline-flex items-center gap-2"
           >
             <Plus className="size-4" /> Add Job
           </button>
@@ -282,24 +351,117 @@ function JobsPage() {
         />
       </div>
 
-      {/* Kanban */}
+      {/* Pipeline */}
       {isLoading ? (
         <div className="text-muted-foreground text-sm">Loading pipeline…</div>
       ) : (
-        <div className="overflow-x-auto pb-4">
-          <div className="flex gap-3 min-w-max">
+        <>
+          {/* Mobile / Tablet (< 1024px): Stage tabs + full-width cards */}
+          <div className="lg:hidden">
+            <div
+              role="tablist"
+              aria-label="Pipeline stages"
+              className="flex flex-nowrap overflow-x-auto gap-1 border-b border-border"
+            >
+              {STAGES.map((s, idx) => {
+                const selected = mobileStage === s;
+                return (
+                  <button
+                    key={s}
+                    ref={(el) => {
+                      tabRefs.current[s] = el;
+                    }}
+                    role="tab"
+                    id={`stage-tab-${s}`}
+                    type="button"
+                    aria-selected={selected}
+                    aria-controls={`stage-panel-${s}`}
+                    tabIndex={selected ? 0 : -1}
+                    onClick={() => selectMobileStage(s)}
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowRight") {
+                        e.preventDefault();
+                        selectMobileStage(STAGES[(idx + 1) % STAGES.length], true);
+                      } else if (e.key === "ArrowLeft") {
+                        e.preventDefault();
+                        selectMobileStage(STAGES[(idx - 1 + STAGES.length) % STAGES.length], true);
+                      } else if (e.key === "Home") {
+                        e.preventDefault();
+                        selectMobileStage(STAGES[0], true);
+                      } else if (e.key === "End") {
+                        e.preventDefault();
+                        selectMobileStage(STAGES[STAGES.length - 1], true);
+                      }
+                    }}
+                    className={`min-h-11 px-3 py-2 shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 text-xs border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric ${
+                      selected
+                        ? "border-electric text-foreground font-semibold"
+                        : "border-transparent text-muted-foreground hover:text-foreground font-medium"
+                    }`}
+                  >
+                    <span>{STAGE_LABELS[s]}</span>
+                    <span
+                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
+                        selected ? "bg-electric/20 text-electric" : "bg-card text-muted-foreground"
+                      }`}
+                    >
+                      {byStage[s].length}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              role="tabpanel"
+              id={`stage-panel-${mobileStage}`}
+              aria-labelledby={`stage-tab-${mobileStage}`}
+              className="pt-3 space-y-2.5"
+            >
+              {byStage[mobileStage].length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-border bg-card/30 px-4 py-8 text-center text-xs text-muted-foreground">
+                  No jobs in {STAGE_LABELS[mobileStage]} yet.
+                </div>
+              ) : (
+                byStage[mobileStage].map((job) => (
+                  <JobCard
+                    key={job.id}
+                    job={job}
+                    today={today}
+                    variant="mobile"
+                    onOpen={(id) => setOpenId(id)}
+                    onMove={handleMove}
+                  />
+                ))
+              )}
+            </div>
+          </div>
+
+          {/* Desktop (>= 1024px): 5 flexible columns with drag-and-drop */}
+          <div className="hidden lg:grid lg:grid-cols-5 gap-3 items-start pb-2">
             {STAGES.map((s) => (
               <Column
                 key={s}
                 stage={s}
                 jobs={byStage[s]}
                 today={today}
+                draggedJobId={draggedJobId}
+                isDropTarget={dragOverStage === s && (!draggedJob || draggedJob.stage !== s)}
                 onOpen={(id) => setOpenId(id)}
-                onMove={(id, stage) => moveMut.mutate({ id, stage })}
+                onMove={handleMove}
+                onDragStart={(id) => setDraggedJobId(id)}
+                onDragEnd={() => {
+                  setDraggedJobId(null);
+                  setDragOverStage(null);
+                }}
+                onDragEnterStage={(target) => setDragOverStage(target)}
+                onDragLeaveStage={(target) =>
+                  setDragOverStage((curr) => (curr === target ? null : curr))
+                }
               />
             ))}
           </div>
-        </div>
+        </>
       )}
 
       {/* 8-week chart */}
@@ -310,15 +472,17 @@ function JobsPage() {
             Trend
           </div>
         </div>
-        <div className="flex items-end gap-3 h-32">
+        <div className="flex items-end gap-1.5 sm:gap-3 h-32">
           {weeks.map((w, i) => (
-            <div key={i} className="flex-1 flex flex-col items-center gap-1">
+            <div key={i} className="flex-1 min-w-0 flex flex-col items-center gap-1">
               <div
                 className="w-full rounded-t-md bg-gradient-to-t from-electric/60 to-electric"
                 style={{ height: `${(w.count / maxCount) * 100}%`, minHeight: 2 }}
                 title={`${w.count} applications`}
               />
-              <div className="text-[10px] font-mono text-muted-foreground">{w.label}</div>
+              <div className="text-[10px] font-mono text-muted-foreground truncate max-w-full">
+                {w.label}
+              </div>
             </div>
           ))}
         </div>
@@ -340,7 +504,7 @@ function JobsPage() {
           jobId={openId}
           today={today}
           onClose={() => setOpenId(null)}
-          onMoveStage={(id, stage) => moveMut.mutate({ id, stage })}
+          onMoveStage={handleMove}
         />
       )}
     </div>
@@ -372,12 +536,12 @@ function Mini({
   small?: boolean;
 }) {
   return (
-    <div>
+    <div className="min-w-0">
       <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
         {label}
       </div>
       <div
-        className={`font-display font-bold mt-1 ${small ? "text-base" : "text-2xl"} ${tone === "amber" ? "text-amber-400" : ""}`}
+        className={`font-display font-bold mt-1 break-words ${small ? "text-base" : "text-2xl"} ${tone === "amber" ? "text-amber-400" : ""}`}
       >
         {value}
       </div>
@@ -389,118 +553,249 @@ function Column({
   stage,
   jobs,
   today,
+  draggedJobId,
+  isDropTarget,
   onOpen,
   onMove,
+  onDragStart,
+  onDragEnd,
+  onDragEnterStage,
+  onDragLeaveStage,
 }: {
   stage: Stage;
   jobs: Job[];
   today: string;
+  draggedJobId: string | null;
+  isDropTarget: boolean;
   onOpen: (id: string) => void;
   onMove: (id: string, stage: Stage) => void;
+  onDragStart: (jobId: string) => void;
+  onDragEnd: () => void;
+  onDragEnterStage: (stage: Stage) => void;
+  onDragLeaveStage: (stage: Stage) => void;
 }) {
   return (
-    <div className="w-72 shrink-0 bg-card/40 border border-border rounded-2xl flex flex-col max-h-[70vh]">
-      <div className="px-4 py-3 border-b border-border flex items-center justify-between">
-        <div>
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+    <div
+      data-stage-column={stage}
+      onDragOver={(e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        onDragEnterStage(stage);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          onDragLeaveStage(stage);
+        }
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        const droppedId = e.dataTransfer.getData("text/plain") || draggedJobId;
+        onDragEnd();
+        if (droppedId) onMove(droppedId, stage);
+      }}
+      className={`min-w-0 bg-card/40 border rounded-2xl flex flex-col max-h-[72vh] transition-colors ${
+        isDropTarget ? "border-electric bg-electric/10 ring-1 ring-electric/40" : "border-border"
+      }`}
+    >
+      <div className="px-3.5 py-3 border-b border-border flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground truncate">
             {STAGE_LABELS[stage]}
           </div>
           <div className="font-display font-bold text-lg">{jobs.length}</div>
         </div>
       </div>
       <div className="flex-1 overflow-y-auto p-2 space-y-2">
-        {jobs.length === 0 && (
+        {isDropTarget && (
+          <div className="rounded-lg border border-dashed border-electric/60 bg-electric/10 px-2 py-1.5 text-center text-[11px] font-medium text-electric">
+            Drop to move to {STAGE_LABELS[stage]}
+          </div>
+        )}
+        {jobs.length === 0 && !isDropTarget && (
           <div className="text-xs text-muted-foreground italic px-2 py-4 text-center">No cards</div>
         )}
-        {jobs.map((j) => {
-          const days = daysBetween(j.stage_entered_at);
-          const stale = days >= 10 && stage !== "offer" && stage !== "closed";
-          const stageIdx = STAGES.indexOf(stage);
-          const sourceMeta = getJobSourceMeta(j.source);
-          const followStatus = getFollowUpStatus(j.follow_up_date, j.stage, today);
-          const followBadge = followUpBadgeMeta(followStatus, j.follow_up_date);
-          return (
-            <div
-              key={j.id}
-              onClick={() => onOpen(j.id)}
-              className="bg-background/60 border border-border rounded-xl p-3 cursor-pointer hover:border-electric/50 transition-all"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="font-display font-bold text-base leading-tight min-w-0 break-words">
-                  {j.company}
-                </div>
-                <span
-                  className={`size-2 rounded-full mt-1.5 shrink-0 ${stageColor(days)}`}
-                  title={`Time in stage: ${days}d`}
-                  aria-label={`Time in stage: ${days} days`}
-                />
-              </div>
-              <div className="text-xs text-muted-foreground mt-0.5 break-words">{j.role}</div>
-              <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                {j.source && (
-                  <span
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-medium ${sourceMeta.badgeClass}`}
-                  >
-                    <span className={`size-1.5 rounded-full ${sourceMeta.dotClass}`} />
-                    {sourceMeta.shortLabel}
-                  </span>
-                )}
-                {j.stage === "closed" && j.outcome && (
-                  <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-border bg-card/60 text-[10px] text-muted-foreground">
-                    {j.outcome}
-                  </span>
-                )}
-              </div>
-              <div className="text-[11px] mt-2 text-electric font-mono">
-                {fmtCTC(j.ctc_min, j.ctc_max)}
-              </div>
-              <div className="text-[10px] text-muted-foreground mt-1">
-                {days}d in stage · added {new Date(j.created_at).toLocaleDateString()}
-              </div>
-              {followBadge && (
-                <div
-                  className={`mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[10px] font-medium ${followBadge.className}`}
-                >
-                  <Calendar className="size-3 shrink-0" />
-                  {followBadge.label}
-                </div>
-              )}
-              {j.notes && (
-                <div className="text-[11px] text-muted-foreground mt-2 line-clamp-1 italic">
-                  "{j.notes}"
-                </div>
-              )}
-              {stale && (
-                <div className="mt-2 flex items-center gap-1 text-[10px] text-amber-400">
-                  <AlertTriangle className="size-3" /> No movement {days}d
-                </div>
-              )}
-              <div className="mt-2 flex gap-1" onClick={(e) => e.stopPropagation()}>
-                {stageIdx > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => onMove(j.id, STAGES[stageIdx - 1])}
-                    className="text-[10px] px-2 py-1 rounded-md border border-border hover:bg-accent/50"
-                    title={`Move to ${STAGE_LABELS[STAGES[stageIdx - 1]]}`}
-                  >
-                    ←
-                  </button>
-                )}
-                {stageIdx < STAGES.length - 1 && (
-                  <button
-                    type="button"
-                    onClick={() => onMove(j.id, STAGES[stageIdx + 1])}
-                    className="text-[10px] px-2 py-1 rounded-md border border-border hover:bg-accent/50 ml-auto"
-                    title={`Move to ${STAGE_LABELS[STAGES[stageIdx + 1]]}`}
-                  >
-                    {STAGE_LABELS[STAGES[stageIdx + 1]]} <ChevronRight className="inline size-3" />
-                  </button>
-                )}
-              </div>
-            </div>
-          );
-        })}
+        {jobs.map((job) => (
+          <JobCard
+            key={job.id}
+            job={job}
+            today={today}
+            variant="board"
+            isDragging={draggedJobId === job.id}
+            onOpen={onOpen}
+            onMove={onMove}
+            onDragStart={onDragStart}
+            onDragEnd={onDragEnd}
+          />
+        ))}
       </div>
+    </div>
+  );
+}
+
+function JobCard({
+  job,
+  today,
+  variant,
+  isDragging,
+  onOpen,
+  onMove,
+  onDragStart,
+  onDragEnd,
+}: {
+  job: Job;
+  today: string;
+  variant: "board" | "mobile";
+  isDragging?: boolean;
+  onOpen: (id: string) => void;
+  onMove: (id: string, stage: Stage) => void;
+  onDragStart?: (jobId: string) => void;
+  onDragEnd?: () => void;
+}) {
+  const days = daysBetween(job.stage_entered_at);
+  const stale = days >= 10 && job.stage !== "offer" && job.stage !== "closed";
+  const stageIdx = STAGES.indexOf(job.stage);
+  const sourceMeta = getJobSourceMeta(job.source);
+  const followStatus = getFollowUpStatus(job.follow_up_date, job.stage, today);
+  const followBadge = followUpBadgeMeta(followStatus, job.follow_up_date);
+  const isBoard = variant === "board";
+
+  return (
+    <div
+      data-job-card={job.id}
+      draggable={isBoard}
+      onDragStart={(e) => {
+        if (!isBoard) return;
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", job.id);
+        onDragStart?.(job.id);
+      }}
+      onDragEnd={() => {
+        if (isBoard) onDragEnd?.();
+      }}
+      onClick={() => onOpen(job.id)}
+      className={`bg-background/60 border rounded-xl cursor-pointer hover:border-electric/50 transition-all ${
+        isBoard ? "p-3" : "p-4"
+      } ${isDragging ? "opacity-50 border-electric/60" : "border-border"}`}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-start gap-1.5 min-w-0">
+          {isBoard && (
+            <GripVertical
+              className="size-3.5 text-muted-foreground/60 shrink-0 mt-1 cursor-grab active:cursor-grabbing [-webkit-user-select:none] select-none"
+              aria-hidden="true"
+            />
+          )}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpen(job.id);
+            }}
+            className="font-display font-bold text-base leading-tight text-left hover:text-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric rounded min-w-0 break-words"
+          >
+            {job.company}
+          </button>
+        </div>
+        <span
+          className={`size-2 rounded-full mt-1.5 shrink-0 ${stageColor(days)}`}
+          title={`Time in stage: ${days}d`}
+          aria-label={`Time in stage: ${days} days`}
+        />
+      </div>
+      <div className="text-xs text-muted-foreground mt-0.5 break-words">{job.role}</div>
+      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        {job.source && (
+          <span
+            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-medium ${sourceMeta.badgeClass}`}
+          >
+            <span className={`size-1.5 rounded-full ${sourceMeta.dotClass}`} />
+            {sourceMeta.shortLabel}
+          </span>
+        )}
+        {job.stage === "closed" && job.outcome && (
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-border bg-card/60 text-[10px] text-muted-foreground">
+            {job.outcome}
+          </span>
+        )}
+      </div>
+      <div className="text-[11px] mt-2 text-electric font-mono">
+        {fmtCTC(job.ctc_min, job.ctc_max)}
+      </div>
+      <div className="text-[10px] text-muted-foreground mt-1">
+        {days}d in stage · added {new Date(job.created_at).toLocaleDateString()}
+      </div>
+      {followBadge && (
+        <div
+          className={`mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[10px] font-medium ${followBadge.className}`}
+        >
+          <Calendar className="size-3 shrink-0" />
+          {followBadge.label}
+        </div>
+      )}
+      {job.notes && (
+        <div className="text-[11px] text-muted-foreground mt-2 line-clamp-1 italic">
+          "{job.notes}"
+        </div>
+      )}
+      {stale && (
+        <div className="mt-2 flex items-center gap-1 text-[10px] text-amber-400">
+          <AlertTriangle className="size-3" /> No movement {days}d
+        </div>
+      )}
+
+      {isBoard ? (
+        <div className="mt-2.5 flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+          {stageIdx > 0 && (
+            <button
+              type="button"
+              onClick={() => onMove(job.id, STAGES[stageIdx - 1])}
+              className="min-h-7 min-w-7 text-[10px] px-2 py-1 rounded-md border border-border hover:bg-accent/50 shrink-0"
+              title={`Move to ${STAGE_LABELS[STAGES[stageIdx - 1]]}`}
+              aria-label={`Move ${job.company} to ${STAGE_LABELS[STAGES[stageIdx - 1]]}`}
+            >
+              ←
+            </button>
+          )}
+          {stageIdx < STAGES.length - 1 && (
+            <button
+              type="button"
+              onClick={() => onMove(job.id, STAGES[stageIdx + 1])}
+              className="min-h-7 text-[10px] px-2 py-1 rounded-md border border-border hover:bg-accent/50 ml-auto inline-flex items-center gap-0.5 max-w-full truncate"
+              title={`Move to ${STAGE_LABELS[STAGES[stageIdx + 1]]}`}
+              aria-label={`Move ${job.company} to ${STAGE_LABELS[STAGES[stageIdx + 1]]}`}
+            >
+              <span className="truncate">{STAGE_LABELS[STAGES[stageIdx + 1]]}</span>
+              <ChevronRight className="inline size-3 shrink-0" />
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="mt-3 flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+          <label className="sr-only" htmlFor={`mobile-move-${job.id}`}>
+            Move {job.company} – {job.role} to stage
+          </label>
+          <select
+            id={`mobile-move-${job.id}`}
+            value={job.stage}
+            onChange={(e) => onMove(job.id, e.target.value as Stage)}
+            aria-label={`Move ${job.company} – ${job.role} to stage`}
+            className="min-h-11 flex-1 min-w-0 rounded-xl border border-border bg-card/70 px-3 text-sm font-medium text-foreground focus:outline-none focus:border-electric"
+          >
+            {STAGES.map((s) => (
+              <option key={s} value={s}>
+                Stage: {STAGE_LABELS[s]}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={() => onOpen(job.id)}
+            className="min-h-11 px-3.5 rounded-xl border border-border bg-card/50 hover:bg-accent/50 text-xs font-semibold shrink-0"
+          >
+            Details
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -682,7 +977,7 @@ function NewJobPanel({
             <input
               id={urlId}
               type="url"
-              className="inp flex-1"
+              className="inp flex-1 min-w-0"
               placeholder="https://…"
               autoCorrect="off"
               autoCapitalize="none"
@@ -1214,7 +1509,7 @@ function JobDetailPanel({
             <input
               id={detailUrlId}
               type="url"
-              className="inp flex-1"
+              className="inp flex-1 min-w-0"
               autoCorrect="off"
               autoCapitalize="none"
               spellCheck={false}
