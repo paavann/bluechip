@@ -8,7 +8,7 @@
 ## 2. Shared Domain Utilities & Tests
 
 - [x] 2.1 Create `packages/shared/src/jobs.ts` defining canonical `JOB_STAGES`, `JOB_STAGE_LABELS`, `LEGACY_STAGE_MAP`, `JOB_SOURCES` with colour tag styles and legacy source mapping, `detectSourceFromUrl`, `normalizeJobUrl`, `normalizeCompanyRole`, `findDuplicateJobs`, `toLocalDateIso`, and `getFollowUpStatus`; verify exports build and typecheck cleanly via `pnpm --filter @bluechip/shared typecheck`
-- [ ] 2.2 Add unit tests in `packages/shared/tests/jobs.test.ts` covering URL normalization (tracking params, fragments, trailing slashes, retained ID query params), active vs closed repeat matching, URL hostname source auto-detection, legacy source/stage mapping, and local-date follow-up status (`upcoming`, `today`, `overdue`, and `closed` suppression); verify all cases pass via `node --test`
+- [x] 2.2 Add unit tests in `packages/shared/tests/jobs.test.ts` covering URL normalization (tracking params, fragments, trailing slashes, retained ID query params), active vs closed repeat matching, URL hostname source auto-detection, legacy source/stage mapping, and local-date follow-up status (`upcoming`, `today`, `overdue`, and `closed` suppression); verify all cases pass via `node --test`
 
 ## 3. Server Functions & Best-Effort URL Metadata Extraction
 
