@@ -76,6 +76,45 @@ export type Database = {
           },
         ]
       }
+      approved_members: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          display_name: string | null
+          email: string
+          expires_at: string | null
+          id: string
+          note: string
+          status: Database["public"]["Enums"]["membership_status"]
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          display_name?: string | null
+          email: string
+          expires_at?: string | null
+          id?: string
+          note?: string
+          status?: Database["public"]["Enums"]["membership_status"]
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          display_name?: string | null
+          email?: string
+          expires_at?: string | null
+          id?: string
+          note?: string
+          status?: Database["public"]["Enums"]["membership_status"]
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       authority_sessions: {
         Row: {
           authority_audit: string
@@ -1092,6 +1131,18 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_active_member: {
+        Args: {
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      lookup_auth_user_id_by_email: {
+        Args: {
+          _email: string
+        }
+        Returns: string | null
+      }
     }
     Enums: {
       app_role: "admin" | "member"
@@ -1104,6 +1155,7 @@ export type Database = {
         | "final_round"
         | "offer"
         | "closed"
+      membership_status: "active" | "paused" | "expired"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1242,6 +1294,7 @@ export const Constants = {
         "offer",
         "closed",
       ],
+      membership_status: ["active", "paused", "expired"],
     },
   },
 } as const
