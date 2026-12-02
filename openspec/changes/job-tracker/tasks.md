@@ -23,4 +23,4 @@
 
 ## 5. End-to-End Integration & Build Verification
 
-- [ ] 5.1 Run `pnpm turbo typecheck`, `pnpm turbo build`, `node --test`, and ESLint across all modified and new files confirming zero errors, and run a headless browser smoke pass covering job creation with source chips/URL autofill, active and closed repeat warnings, desktop drag-and-drop and mobile stage tabs, one-time XP awarding across back-and-forth stage moves, local-date follow-up colours, and `Closed` outcome editing
+- [x] 5.1 Run `pnpm turbo typecheck`, `pnpm turbo build`, `node --test`, and ESLint across all modified and new files confirming zero errors, and run a headless browser smoke pass covering job creation with source chips/URL autofill, active and closed repeat warnings, desktop drag-and-drop and mobile stage tabs, one-time XP awarding across back-and-forth stage moves, local-date follow-up colours, and `Closed` outcome editing
