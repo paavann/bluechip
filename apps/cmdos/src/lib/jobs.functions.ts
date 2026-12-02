@@ -9,6 +9,7 @@ import {
   type JobStage,
 } from "@bluechip/shared/jobs";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { UrlExtractionResult } from "./job-url-extract";
 
 export const STAGES = JOB_STAGES;
 export type Stage = JobStage;
@@ -211,6 +212,14 @@ export const deleteJob = createServerFn({ method: "POST" })
       .eq("user_id", userId);
     if (error) throw new Error(error.message);
     return { ok: true };
+  });
+
+export const extractJobFromUrl = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ url: z.string().trim().min(1).max(500) }).parse(d))
+  .handler(async ({ data }): Promise<UrlExtractionResult> => {
+    const { extractJobFromUrlSafe } = await import("./job-url-extract");
+    return extractJobFromUrlSafe(data.url);
   });
 
 async function callAI(systemPrompt: string, userPrompt: string) {
