@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@bluechip/supabase";
-import { lovable } from "@/integrations/lovable";
 import { toast } from "sonner";
 import { AuthShell, Field } from "./login";
 
@@ -16,11 +15,12 @@ function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -30,33 +30,61 @@ function SignupPage() {
     });
     setLoading(false);
     if (error) return toast.error(error.message);
+    if (!data.session) {
+      setPendingEmail(email);
+      toast.success("Confirmation link sent. Verify your email to continue.");
+      return;
+    }
     toast.success("Operator account created. Boot sequence engaged.");
     navigate({ to: "/" });
   };
 
-  const onGoogle = async () => {
+  const onResend = async () => {
+    if (!pendingEmail) return;
     setLoading(true);
-    const res = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: pendingEmail,
+      options: { emailRedirectTo: window.location.origin },
+    });
     setLoading(false);
-    if (res.error) return toast.error(res.error.message ?? "Google sign-in failed");
-    if (res.redirected) return;
-    navigate({ to: "/" });
+    if (error) return toast.error(error.message);
+    toast.success("Confirmation link re-sent.");
   };
+
+  if (pendingEmail) {
+    return (
+      <AuthShell
+        title="Verify your operator email"
+        subtitle="One quick confirmation before your command center unlocks."
+      >
+        <div className="space-y-4 rounded-xl border border-border bg-card p-5 text-sm">
+          <p className="text-muted-foreground leading-relaxed">
+            We sent a confirmation link to{" "}
+            <span className="font-semibold text-foreground">{pendingEmail}</span>. Click it to
+            activate your account, then return here to sign in.
+          </p>
+          <button
+            type="button"
+            onClick={onResend}
+            disabled={loading}
+            className="w-full py-2.5 rounded-xl border border-border hover:bg-accent/60 transition-colors font-semibold text-xs"
+          >
+            {loading ? "Sending…" : "Resend confirmation email"}
+          </button>
+          <Link
+            to="/login"
+            className="block w-full py-3 rounded-xl bg-gradient-brand font-bold text-sm text-center hover:opacity-90 transition-opacity"
+          >
+            Go to sign in
+          </Link>
+        </div>
+      </AuthShell>
+    );
+  }
 
   return (
     <AuthShell title="Enter the transformation OS" subtitle="Spin up your operator profile in 30 seconds.">
-      <button
-        onClick={onGoogle}
-        disabled={loading}
-        className="w-full py-3 rounded-xl border border-border bg-card hover:bg-accent/60 transition-colors font-semibold flex items-center justify-center gap-2 text-sm"
-      >
-        Continue with Google
-      </button>
-      <div className="flex items-center gap-3 my-5">
-        <div className="flex-1 h-px bg-border" />
-        <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">or</span>
-        <div className="flex-1 h-px bg-border" />
-      </div>
       <form onSubmit={onSubmit} className="space-y-3">
         <Field label="Operator name" value={displayName} onChange={setDisplayName} required />
         <Field label="Email" type="email" value={email} onChange={setEmail} required />

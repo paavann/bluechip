@@ -13,7 +13,7 @@ export function requireSupabaseEnv(
 ): void {
   const missing = entries.filter(([, value]) => !value).map(([name]) => name);
   if (missing.length > 0) {
-    const message = `Missing Supabase environment variable(s): ${missing.join(", ")}. Connect Supabase in Lovable Cloud.`;
+    const message = `Missing Supabase environment variable(s): ${missing.join(", ")}. Check your root .env configuration.`;
     console.error(`[Supabase] ${message}`);
     throw new Error(message);
   }
