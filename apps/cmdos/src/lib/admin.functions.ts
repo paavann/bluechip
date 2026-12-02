@@ -186,7 +186,7 @@ export const adminListMemberships = createServerFn({ method: "GET" })
       const b = jobBy[j.user_id] ?? (jobBy[j.user_id] = { total: 0, active: 0, interview: 0, offer: 0 });
       b.total++;
       if (!["closed", "offer"].includes(j.stage)) b.active++;
-      if (["interview", "final_round"].includes(j.stage)) b.interview++;
+      if (j.stage === "interview") b.interview++;
       if (j.stage === "offer") b.offer++;
     });
     const courseBy: Record<string, { inProgress: number; done: number }> = {};

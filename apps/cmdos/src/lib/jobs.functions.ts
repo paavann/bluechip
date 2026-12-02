@@ -1,33 +1,19 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import {
+  getJobStageLabel,
+  JOB_STAGE_LABELS,
+  JOB_STAGE_XP,
+  JOB_STAGES,
+  normalizeJobStage,
+  type JobStage,
+} from "@bluechip/shared/jobs";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-export const STAGES = [
-  "wishlist",
-  "applied",
-  "phone_screen",
-  "interview",
-  "final_round",
-  "offer",
-  "closed",
-] as const;
-export type Stage = (typeof STAGES)[number];
+export const STAGES = JOB_STAGES;
+export type Stage = JobStage;
 
-export const STAGE_LABELS: Record<Stage, string> = {
-  wishlist: "Wishlist",
-  applied: "Applied",
-  phone_screen: "Phone Screen",
-  interview: "Interview",
-  final_round: "Final Round",
-  offer: "Offer",
-  closed: "Closed",
-};
-
-const STAGE_XP: Partial<Record<Stage, number>> = {
-  applied: 30,
-  interview: 50,
-  offer: 100,
-};
+export const STAGE_LABELS: Record<Stage, string> = JOB_STAGE_LABELS;
 
 export type Job = {
   id: string;
@@ -45,7 +31,8 @@ export type Job = {
   notes: string;
   stage: Stage;
   stage_entered_at: string;
-  stage_history: Array<{ stage: Stage; at: string }>;
+  stage_history: Array<{ stage: Stage; at: string; legacy_stage?: string }>;
+  xp_awarded_stages: Stage[];
   notes_log: Array<{ at: string; text: string }>;
   follow_up_date: string | null;
   outcome: string | null;
@@ -66,8 +53,9 @@ const jobInput = z.object({
   target_start_date: z.string().nullable().optional(),
   priority: z.enum(["high", "medium", "low"]).default("medium"),
   notes: z.string().trim().max(4000).default(""),
-  stage: z.enum(STAGES).default("wishlist"),
+  stage: z.enum(STAGES).default("saved"),
   follow_up_date: z.string().nullable().optional(),
+  outcome: z.string().trim().max(80).optional().nullable(),
 });
 
 export const listJobs = createServerFn({ method: "GET" })
@@ -80,37 +68,59 @@ export const listJobs = createServerFn({ method: "GET" })
       .eq("user_id", userId)
       .order("updated_at", { ascending: false });
     if (error) throw new Error(error.message);
-    return (data ?? []) as unknown as Job[];
+    return ((data ?? []) as unknown as Job[]).map((job) => ({
+      ...job,
+      stage: normalizeJobStage(job.stage),
+      xp_awarded_stages: Array.isArray(job.xp_awarded_stages) ? job.xp_awarded_stages : [],
+      stage_history: Array.isArray(job.stage_history)
+        ? job.stage_history.map((h) => {
+            const canonical = normalizeJobStage(h.stage);
+            return {
+              ...h,
+              stage: canonical,
+              legacy_stage: h.legacy_stage ?? (h.stage !== canonical ? String(h.stage) : undefined),
+            };
+          })
+        : [],
+    }));
   });
 
 export const createJob = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => jobInput.parse(d))
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
+    const { userId } = context;
+    const { supabaseAdmin } = await import("@bluechip/supabase/server");
     const now = new Date().toISOString();
-    const { data: row, error } = await supabase
+    const xp = JOB_STAGE_XP[data.stage] ?? 0;
+
+    const { data: row, error } = await supabaseAdmin
       .from("jobs")
       .insert({
         ...data,
         user_id: userId,
         stage_entered_at: now,
         stage_history: [{ stage: data.stage, at: now }],
+        xp_awarded_stages: xp > 0 ? [data.stage] : [],
       })
       .select("*")
       .single();
     if (error) throw new Error(error.message);
 
-    const xp = STAGE_XP[data.stage as Stage];
-    if (xp) {
-      await supabase.rpc("award_xp", {
+    if (xp > 0) {
+      const { error: xpErr } = await supabaseAdmin.rpc("award_xp", {
         _user_id: userId,
         _amount: xp,
         _source: `job_stage:${data.stage}`,
         _coins: 0,
       });
+      if (xpErr) throw new Error(xpErr.message);
     }
-    return row as unknown as Job;
+
+    return {
+      ...(row as unknown as Job),
+      xp_awarded: xp,
+    };
   });
 
 export const updateJob = createServerFn({ method: "POST" })
@@ -138,43 +148,30 @@ export const moveJobStage = createServerFn({ method: "POST" })
     z.object({ id: z.string().uuid(), stage: z.enum(STAGES) }).parse(d),
   )
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    const { data: existing, error: e1 } = await supabase
-      .from("jobs")
-      .select("stage, stage_history")
-      .eq("id", data.id)
-      .eq("user_id", userId)
-      .single();
-    if (e1 || !existing) throw new Error(e1?.message || "Not found");
-    if (existing.stage === data.stage) return { ok: true, xp: 0 };
+    const { userId } = context;
+    const { supabaseAdmin } = await import("@bluechip/supabase/server");
+    const { data: rpcRows, error } = await supabaseAdmin.rpc("move_job_stage_with_xp", {
+      _user_id: userId,
+      _job_id: data.id,
+      _next_stage: data.stage,
+    });
+    if (error) throw new Error(error.message);
 
-    const now = new Date().toISOString();
-    const history = Array.isArray(existing.stage_history)
-      ? (existing.stage_history as any[])
-      : [];
-    history.push({ stage: data.stage, at: now });
+    const result = Array.isArray(rpcRows) ? rpcRows[0] : rpcRows;
+    if (!result) throw new Error("Failed to move job stage");
 
-    const { error: e2 } = await supabase
-      .from("jobs")
-      .update({
-        stage: data.stage,
-        stage_entered_at: now,
-        stage_history: history,
-      })
-      .eq("id", data.id)
-      .eq("user_id", userId);
-    if (e2) throw new Error(e2.message);
-
-    const xp = STAGE_XP[data.stage as Stage] ?? 0;
-    if (xp) {
-      await supabase.rpc("award_xp", {
-        _user_id: userId,
-        _amount: xp,
-        _source: `job_stage:${data.stage}`,
-        _coins: 0,
-      });
-    }
-    return { ok: true, xp };
+    return {
+      ok: true,
+      xp: Number(result.xp_awarded ?? 0),
+      stage: (result.new_stage ?? data.stage) as Stage,
+      stage_entered_at: result.new_stage_entered_at,
+      stage_history: (Array.isArray(result.new_stage_history)
+        ? result.new_stage_history
+        : []) as Job["stage_history"],
+      xp_awarded_stages: (Array.isArray(result.new_xp_awarded_stages)
+        ? result.new_xp_awarded_stages
+        : []) as Stage[],
+    };
   });
 
 export const addJobNote = createServerFn({ method: "POST" })
@@ -259,7 +256,7 @@ export const aiPrepStage = createServerFn({ method: "POST" })
 
     const content = await callAI(
       "You are Bluechip CareerOS's executive interview coach for senior Indian professionals. Be concrete, India-context aware (₹ LPA, fitment, notice period). Output clean markdown.",
-      `Prepare me for the **${STAGE_LABELS[job.stage as Stage]}** stage at **${job.company}** for the role of **${job.role}**.
+      `Prepare me for the **${getJobStageLabel(job.stage)}** stage at **${job.company}** for the role of **${job.role}**.
 
 My profile: ${profile?.job_title ?? "—"} in ${profile?.industry ?? "—"}, ${profile?.years_experience ?? "?"} yrs, based in ${profile?.city ?? "India"}. Target role: ${profile?.target_role ?? job.role}.
 
@@ -341,7 +338,7 @@ export const aiFollowUp = createServerFn({ method: "POST" })
       `Draft a follow-up email.
 Company: ${job.company}
 Role: ${job.role}
-Current stage: ${STAGE_LABELS[job.stage as Stage]}
+Current stage: ${getJobStageLabel(job.stage)}
 Days since last movement: ${days}
 Recruiter name: ${job.recruiter_name ?? "Hiring team"}
 Sender: ${profile?.display_name ?? "Candidate"} (${profile?.job_title ?? ""})

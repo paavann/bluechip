@@ -12,7 +12,7 @@
 
 ## 3. Server Functions & Best-Effort URL Metadata Extraction
 
-- [ ] 3.1 Update [jobs.functions.ts](file:///home/pavan/proj/bluechip/bluechip/apps/cmdos/src/lib/jobs.functions.ts) (`STAGES`, `STAGE_LABELS`, default `"saved"`, optional `outcome` validation in `jobInput`, atomic one-time per-job XP awarding in `createJob` and `moveJobStage`, and legacy `stage_history` fallback) and update `jobs_interview` aggregation in [admin.functions.ts](file:///home/pavan/proj/bluechip/bluechip/apps/cmdos/src/lib/admin.functions.ts); verify `pnpm --filter @bluechip/cmdos typecheck` passes and moving a card back and forth awards stage XP only once per job
+- [x] 3.1 Update [jobs.functions.ts](file:///home/pavan/proj/bluechip/bluechip/apps/cmdos/src/lib/jobs.functions.ts) (`STAGES`, `STAGE_LABELS`, default `"saved"`, optional `outcome` validation in `jobInput`, atomic one-time per-job XP awarding in `createJob` and `moveJobStage`, and legacy `stage_history` fallback) and update `jobs_interview` aggregation in [admin.functions.ts](file:///home/pavan/proj/bluechip/bluechip/apps/cmdos/src/lib/admin.functions.ts); verify `pnpm --filter @bluechip/cmdos typecheck` passes and moving a card back and forth awards stage XP only once per job
 - [ ] 3.2 Implement SSRF-guarded `extractJobFromUrl` server function and pure HTML/`JobPosting` JSON-LD extraction helper (scheme/IP/private-host validation, manual redirect re-checks, 4.5s timeout, 512 KB cap, 20,000-char text cap, non-throwing fallback response) with unit tests covering SSRF host blocking and metadata parsing; verify tests pass via `node --test`
 
 ## 4. Job Tracker Board, Quick Capture & Mobile UI
