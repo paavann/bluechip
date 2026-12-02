@@ -9,7 +9,8 @@
     "./courses": "./src/courses.ts",
     "./engines": "./src/engines.ts",
     "./goal-tracks": "./src/goal-tracks.ts",
-    "./career-workspace": "./src/career-workspace.ts"
+    "./career-workspace": "./src/career-workspace.ts",
+    "./membership": "./src/membership.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

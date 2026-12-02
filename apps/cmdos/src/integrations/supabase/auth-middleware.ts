@@ -1,6 +1,7 @@
 import { createMiddleware } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { createSupabaseUserClient } from "@bluechip/supabase/server";
+import { assertActiveMemberAccess } from "@/lib/membership-guard.server";
 
 export const requireSupabaseAuth = createMiddleware({ type: "function" }).server(
   async ({ next }) => {
@@ -40,11 +41,18 @@ export const requireSupabaseAuth = createMiddleware({ type: "function" }).server
       throw new Error("Unauthorized: No user ID found in token");
     }
 
+    const emailHint = typeof data.claims.email === "string" ? data.claims.email : undefined;
+    const access = await assertActiveMemberAccess({
+      userId: data.claims.sub,
+      emailHint,
+    });
+
     return next({
       context: {
         supabase,
         userId: data.claims.sub,
         claims: data.claims,
+        isAdmin: access.isAdmin,
       },
     });
   },

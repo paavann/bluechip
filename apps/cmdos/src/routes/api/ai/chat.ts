@@ -1,6 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createSupabaseUserClient } from "@bluechip/supabase/server";
 import { getCopilot } from "@bluechip/shared/copilots";
+import {
+  MEMBERSHIP_ERROR_CODES,
+  parseMembershipLockReason,
+} from "@bluechip/shared/membership";
+import { assertActiveMemberAccess } from "@/lib/membership-guard.server";
 
 export const Route = createFileRoute("/api/ai/chat")({
   server: {
@@ -14,9 +19,33 @@ export const Route = createFileRoute("/api/ai/chat")({
 
         const supabase = createSupabaseUserClient(token);
 
-        const { data: userData, error: userErr } = await supabase.auth.getUser(token);
-        if (userErr || !userData.user) return new Response("Unauthorized", { status: 401 });
-        const userId = userData.user.id;
+        const { data: claimsData, error: claimsErr } = await supabase.auth.getClaims(token);
+        if (claimsErr || !claimsData?.claims?.sub) {
+          return new Response("Unauthorized", { status: 401 });
+        }
+        const userId = claimsData.claims.sub;
+        const emailHint =
+          typeof claimsData.claims.email === "string" ? claimsData.claims.email : undefined;
+
+        try {
+          await assertActiveMemberAccess({
+            userId,
+            emailHint,
+          });
+        } catch (err) {
+          const reason = parseMembershipLockReason(err);
+          if (reason) {
+            const code =
+              reason === "expired"
+                ? MEMBERSHIP_ERROR_CODES.EXPIRED
+                : MEMBERSHIP_ERROR_CODES.PAUSED;
+            return new Response(JSON.stringify({ error: code, reason }), {
+              status: 403,
+              headers: { "Content-Type": "application/json" },
+            });
+          }
+          throw err;
+        }
 
         let body: { copilotSlug?: string; conversationId?: string; message?: string };
         try {
