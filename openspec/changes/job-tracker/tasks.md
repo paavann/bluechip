@@ -2,7 +2,7 @@
 
 ## 1. Database Migration & Supabase Types
 
-- [ ] 1.1 Create `packages/supabase/supabase/migrations/20261202000002_job_tracker_v2.sql` migrating `public.job_stage` to `('saved', 'applied', 'interview', 'offer', 'closed')` with default `'saved'`, remapping existing `jobs` rows (`wishlist` -> `saved`, `phone_screen`/`final_round` -> `interview`) while preserving prior round context in `stage_history` and `notes_log`, adding `xp_awarded_stages public.job_stage[]` backfilled from `stage_history` and current `stage`, and adding an atomic stage-XP claim RPC; verify migration applies cleanly in Supabase and existing rows migrate without losing round context
+- [x] 1.1 Create `packages/supabase/supabase/migrations/20261202000002_job_tracker_v2.sql` migrating `public.job_stage` to `('saved', 'applied', 'interview', 'offer', 'closed')` with default `'saved'`, remapping existing `jobs` rows (`wishlist` -> `saved`, `phone_screen`/`final_round` -> `interview`) while preserving prior round context in `stage_history` and `notes_log`, adding `xp_awarded_stages public.job_stage[]` backfilled from `stage_history` and current `stage`, and adding an atomic stage-XP claim RPC; verify migration applies cleanly in Supabase and existing rows migrate without losing round context
 - [ ] 1.2 Update [types.ts](file:///home/pavan/proj/bluechip/bluechip/packages/supabase/src/types.ts) with the five-value `job_stage` enum, `xp_awarded_stages` column on `jobs`, and atomic stage-XP RPC signature; verify `pnpm --filter @bluechip/supabase typecheck` passes with zero errors
 
 ## 2. Shared Domain Utilities & Tests

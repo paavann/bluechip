@@ -130,10 +130,15 @@ SET xp_awarded_stages = COALESCE(
 CREATE OR REPLACE FUNCTION public.guard_jobs_xp_awarded_stages()
 RETURNS trigger
 LANGUAGE plpgsql
+SET search_path = ''
 AS $$
 BEGIN
   IF current_user IN ('authenticated', 'anon') THEN
-    NEW.xp_awarded_stages := OLD.xp_awarded_stages;
+    IF TG_OP = 'INSERT' THEN
+      NEW.xp_awarded_stages := '{}'::public.job_stage[];
+    ELSE
+      NEW.xp_awarded_stages := OLD.xp_awarded_stages;
+    END IF;
   END IF;
   RETURN NEW;
 END;
@@ -141,13 +146,16 @@ $$;
 
 DROP TRIGGER IF EXISTS trg_jobs_guard_xp_awarded_stages ON public.jobs;
 CREATE TRIGGER trg_jobs_guard_xp_awarded_stages
-  BEFORE UPDATE ON public.jobs
+  BEFORE INSERT OR UPDATE ON public.jobs
   FOR EACH ROW EXECUTE FUNCTION public.guard_jobs_xp_awarded_stages();
 
 -- ============================================================================
--- 3. Atomic stage transition + one-time XP claim RPC
+-- 3. Atomic stage transition + one-time XP claim RPC (service_role only)
 -- ============================================================================
+DROP FUNCTION IF EXISTS public.move_job_stage_with_xp(uuid, public.job_stage);
+
 CREATE OR REPLACE FUNCTION public.move_job_stage_with_xp(
+  _user_id uuid,
   _job_id uuid,
   _next_stage public.job_stage
 )
@@ -161,10 +169,9 @@ RETURNS TABLE (
 )
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
 DECLARE
-  v_user_id uuid := auth.uid();
   v_now timestamptz := now();
   v_now_iso text := to_char(v_now AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"');
   v_cur_stage public.job_stage;
@@ -174,11 +181,11 @@ DECLARE
   v_stage_xp integer := 0;
   v_awarded_xp integer := 0;
 BEGIN
-  IF v_user_id IS NULL THEN
-    RAISE EXCEPTION 'Unauthorized: authentication required';
+  IF _user_id IS NULL THEN
+    RAISE EXCEPTION 'Unauthorized: user ID required';
   END IF;
 
-  IF NOT public.is_active_member(v_user_id) THEN
+  IF NOT public.is_active_member(_user_id) THEN
     RAISE EXCEPTION 'Forbidden: membership is not active';
   END IF;
 
@@ -190,7 +197,7 @@ BEGIN
   INTO v_cur_stage, v_cur_entered, v_history, v_awarded_stages
   FROM public.jobs AS j
   WHERE j.id = _job_id
-    AND j.user_id = v_user_id
+    AND j.user_id = _user_id
   FOR UPDATE;
 
   IF NOT FOUND THEN
@@ -229,11 +236,11 @@ BEGIN
     stage_history = v_history,
     xp_awarded_stages = v_awarded_stages
   WHERE id = _job_id
-    AND user_id = v_user_id;
+    AND user_id = _user_id;
 
   IF v_awarded_xp > 0 THEN
     PERFORM public.award_xp(
-      v_user_id,
+      _user_id,
       v_awarded_xp,
       'job_stage:' || _next_stage::text,
       0
@@ -244,5 +251,5 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.move_job_stage_with_xp(uuid, public.job_stage) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.move_job_stage_with_xp(uuid, public.job_stage) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.move_job_stage_with_xp(uuid, uuid, public.job_stage) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.move_job_stage_with_xp(uuid, uuid, public.job_stage) TO service_role;
