@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState, useEffect, useId } from "react";
+import { useMemo, useState, useEffect, useId, type ReactNode } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import ReactMarkdown from "react-markdown";
@@ -20,14 +20,21 @@ import {
   Loader2,
   Wand2,
   Info,
+  Calendar,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
+  CLOSED_OUTCOMES,
   detectSourceFromUrl,
   findDuplicateJobs,
+  getFollowUpStatus,
+  getJobSourceMeta,
   getJobStageLabel,
   isKnownWalledJobPortal,
   JOB_SOURCES,
+  normalizeJobSource,
+  toLocalDateIso,
+  type FollowUpStatus,
 } from "@bluechip/shared/jobs";
 import {
   listJobs,
@@ -65,6 +72,39 @@ function stageColor(days: number) {
   return "bg-emerald-500";
 }
 
+function fmtFollowUpDate(isoDate: string) {
+  const [y, m, d] = isoDate.slice(0, 10).split("-").map(Number);
+  if (!y || !m || !d) return isoDate;
+  return new Date(y, m - 1, d).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+  });
+}
+
+function followUpBadgeMeta(
+  status: FollowUpStatus,
+  followUpDate: string | null,
+): { label: string; className: string } | null {
+  if (status === "none" || !followUpDate) return null;
+  const formatted = fmtFollowUpDate(followUpDate);
+  if (status === "overdue") {
+    return {
+      label: `Overdue · ${formatted}`,
+      className: "bg-red-500/15 text-red-300 border-red-500/40",
+    };
+  }
+  if (status === "today") {
+    return {
+      label: "Follow up today",
+      className: "bg-amber-400/15 text-amber-300 border-amber-400/45",
+    };
+  }
+  return {
+    label: `Follow-up · ${formatted}`,
+    className: "bg-emerald-500/15 text-emerald-300 border-emerald-500/35",
+  };
+}
+
 function JobsPage() {
   const qc = useQueryClient();
   const listFn = useServerFn(listJobs);
@@ -76,20 +116,24 @@ function JobsPage() {
 
   const [openNew, setOpenNew] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [celebrate, setCelebrate] = useState(false);
+  const [celebrateXp, setCelebrateXp] = useState<number | null>(null);
 
   const moveMut = useMutation({
     mutationFn: (v: { id: string; stage: Stage }) => moveFn({ data: v }),
     onSuccess: (res, vars) => {
       qc.invalidateQueries({ queryKey: ["jobs"] });
       qc.invalidateQueries({ queryKey: ["me"] });
-      if (res.xp) toast.success(`+${res.xp} XP — ${STAGE_LABELS[vars.stage]}`);
+      if (res.xp > 0) {
+        toast.success(`+${res.xp} XP — ${STAGE_LABELS[vars.stage]}`);
+      } else {
+        toast.success(`Moved to ${STAGE_LABELS[vars.stage]}`);
+      }
       if (vars.stage === "offer") {
-        setCelebrate(true);
-        setTimeout(() => setCelebrate(false), 4000);
+        setCelebrateXp(res.xp);
+        setTimeout(() => setCelebrateXp(null), 4000);
       }
     },
-    onError: (e: any) => toast.error(e?.message || "Failed"),
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Failed"),
   });
 
   const byStage = useMemo(() => {
@@ -99,10 +143,8 @@ function JobsPage() {
   }, [jobs]);
 
   const active = jobs.filter((j) => j.stage !== "closed");
-  const applied = jobs.filter((j) =>
-    ["applied", "phone_screen", "interview", "final_round", "offer"].includes(j.stage),
-  );
-  const interviewed = jobs.filter((j) => ["interview", "final_round", "offer"].includes(j.stage));
+  const applied = jobs.filter((j) => ["applied", "interview", "offer"].includes(j.stage));
+  const interviewed = jobs.filter((j) => ["interview", "offer"].includes(j.stage));
   const offers = jobs.filter((j) => j.stage === "offer");
   const interviewRate = applied.length
     ? Math.round((interviewed.length / applied.length) * 100)
@@ -119,14 +161,13 @@ function JobsPage() {
   const movedThisWeek = jobs.filter(
     (j) => new Date(j.stage_entered_at).getTime() >= weekAgo,
   ).length;
-  const today = new Date().toISOString().slice(0, 10);
-  const followUpsDue = jobs.filter(
-    (j) => j.follow_up_date && j.follow_up_date <= today && j.stage !== "closed",
-  );
+  const today = toLocalDateIso();
+  const followUpsDue = jobs.filter((j) => {
+    const status = getFollowUpStatus(j.follow_up_date, j.stage, today);
+    return status === "today" || status === "overdue";
+  });
   const nextInterview = jobs
-    .filter(
-      (j) => j.follow_up_date && ["interview", "final_round", "phone_screen"].includes(j.stage),
-    )
+    .filter((j) => j.follow_up_date && j.stage === "interview")
     .sort((a, b) => (a.follow_up_date! < b.follow_up_date! ? -1 : 1))[0];
 
   // 8-week chart
@@ -150,7 +191,7 @@ function JobsPage() {
   const maxCount = Math.max(1, ...weeks.map((w) => w.count));
 
   const exportCsv = () => {
-    const headers = [
+    const headers: readonly (keyof Job)[] = [
       "company",
       "role",
       "stage",
@@ -160,6 +201,7 @@ function JobsPage() {
       "recruiter_name",
       "priority",
       "follow_up_date",
+      "outcome",
       "created_at",
       "stage_entered_at",
       "notes",
@@ -167,7 +209,7 @@ function JobsPage() {
     const rows = jobs.map((j) =>
       headers
         .map((h) => {
-          const v = (j as any)[h];
+          const v = j[h];
           if (v === null || v === undefined) return "";
           return `"${String(v).replace(/"/g, '""')}"`;
         })
@@ -185,7 +227,7 @@ function JobsPage() {
 
   return (
     <div className="px-6 py-8 max-w-[1600px] mx-auto">
-      {celebrate && <Celebrate />}
+      {celebrateXp !== null && <Celebrate xp={celebrateXp} />}
 
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
@@ -251,6 +293,7 @@ function JobsPage() {
                 key={s}
                 stage={s}
                 jobs={byStage[s]}
+                today={today}
                 onOpen={(id) => setOpenId(id)}
                 onMove={(id, stage) => moveMut.mutate({ id, stage })}
               />
@@ -292,14 +335,21 @@ function JobsPage() {
           }}
         />
       )}
-      {openId && <JobDetailPanel jobId={openId} onClose={() => setOpenId(null)} />}
+      {openId && (
+        <JobDetailPanel
+          jobId={openId}
+          today={today}
+          onClose={() => setOpenId(null)}
+          onMoveStage={(id, stage) => moveMut.mutate({ id, stage })}
+        />
+      )}
     </div>
   );
 }
 
 /* ───────── components ───────── */
 
-function Kpi({ label, value }: { label: string; value: any }) {
+function Kpi({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="glass rounded-2xl p-5">
       <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
@@ -317,7 +367,7 @@ function Mini({
   small,
 }: {
   label: string;
-  value: any;
+  value: ReactNode;
   tone?: "amber" | "neutral";
   small?: boolean;
 }) {
@@ -338,11 +388,13 @@ function Mini({
 function Column({
   stage,
   jobs,
+  today,
   onOpen,
   onMove,
 }: {
   stage: Stage;
   jobs: Job[];
+  today: string;
   onOpen: (id: string) => void;
   onMove: (id: string, stage: Stage) => void;
 }) {
@@ -364,6 +416,9 @@ function Column({
           const days = daysBetween(j.stage_entered_at);
           const stale = days >= 10 && stage !== "offer" && stage !== "closed";
           const stageIdx = STAGES.indexOf(stage);
+          const sourceMeta = getJobSourceMeta(j.source);
+          const followStatus = getFollowUpStatus(j.follow_up_date, j.stage, today);
+          const followBadge = followUpBadgeMeta(followStatus, j.follow_up_date);
           return (
             <div
               key={j.id}
@@ -371,16 +426,45 @@ function Column({
               className="bg-background/60 border border-border rounded-xl p-3 cursor-pointer hover:border-electric/50 transition-all"
             >
               <div className="flex items-start justify-between gap-2">
-                <div className="font-display font-bold text-base leading-tight">{j.company}</div>
-                <span className={`size-2 rounded-full mt-1.5 shrink-0 ${stageColor(days)}`} />
+                <div className="font-display font-bold text-base leading-tight min-w-0 break-words">
+                  {j.company}
+                </div>
+                <span
+                  className={`size-2 rounded-full mt-1.5 shrink-0 ${stageColor(days)}`}
+                  title={`Time in stage: ${days}d`}
+                  aria-label={`Time in stage: ${days} days`}
+                />
               </div>
-              <div className="text-xs text-muted-foreground mt-0.5">{j.role}</div>
+              <div className="text-xs text-muted-foreground mt-0.5 break-words">{j.role}</div>
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                {j.source && (
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-medium ${sourceMeta.badgeClass}`}
+                  >
+                    <span className={`size-1.5 rounded-full ${sourceMeta.dotClass}`} />
+                    {sourceMeta.shortLabel}
+                  </span>
+                )}
+                {j.stage === "closed" && j.outcome && (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-border bg-card/60 text-[10px] text-muted-foreground">
+                    {j.outcome}
+                  </span>
+                )}
+              </div>
               <div className="text-[11px] mt-2 text-electric font-mono">
                 {fmtCTC(j.ctc_min, j.ctc_max)}
               </div>
               <div className="text-[10px] text-muted-foreground mt-1">
                 {days}d in stage · added {new Date(j.created_at).toLocaleDateString()}
               </div>
+              {followBadge && (
+                <div
+                  className={`mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[10px] font-medium ${followBadge.className}`}
+                >
+                  <Calendar className="size-3 shrink-0" />
+                  {followBadge.label}
+                </div>
+              )}
               {j.notes && (
                 <div className="text-[11px] text-muted-foreground mt-2 line-clamp-1 italic">
                   "{j.notes}"
@@ -394,6 +478,7 @@ function Column({
               <div className="mt-2 flex gap-1" onClick={(e) => e.stopPropagation()}>
                 {stageIdx > 0 && (
                   <button
+                    type="button"
                     onClick={() => onMove(j.id, STAGES[stageIdx - 1])}
                     className="text-[10px] px-2 py-1 rounded-md border border-border hover:bg-accent/50"
                     title={`Move to ${STAGE_LABELS[STAGES[stageIdx - 1]]}`}
@@ -403,6 +488,7 @@ function Column({
                 )}
                 {stageIdx < STAGES.length - 1 && (
                   <button
+                    type="button"
                     onClick={() => onMove(j.id, STAGES[stageIdx + 1])}
                     className="text-[10px] px-2 py-1 rounded-md border border-border hover:bg-accent/50 ml-auto"
                     title={`Move to ${STAGE_LABELS[STAGES[stageIdx + 1]]}`}
@@ -838,7 +924,17 @@ function NewJobPanel({
 
 /* ───────── Detail panel ───────── */
 
-function JobDetailPanel({ jobId, onClose }: { jobId: string; onClose: () => void }) {
+function JobDetailPanel({
+  jobId,
+  today,
+  onClose,
+  onMoveStage,
+}: {
+  jobId: string;
+  today: string;
+  onClose: () => void;
+  onMoveStage: (id: string, stage: Stage) => void;
+}) {
   const qc = useQueryClient();
   const listFn = useServerFn(listJobs);
   const updFn = useServerFn(updateJob);
@@ -853,21 +949,56 @@ function JobDetailPanel({ jobId, onClose }: { jobId: string; onClose: () => void
   const [noteText, setNoteText] = useState("");
   const [aiOut, setAiOut] = useState<{ kind: string; content: string } | null>(null);
   const [aiBusy, setAiBusy] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const detailUrlId = useId();
 
-  const [patch, setPatch] = useState<Partial<Job>>({});
+  const [patch, setPatch] = useState<
+    Partial<
+      Pick<
+        Job,
+        | "company"
+        | "role"
+        | "source"
+        | "outcome"
+        | "priority"
+        | "ctc_min"
+        | "ctc_max"
+        | "recruiter_name"
+        | "recruiter_contact"
+        | "follow_up_date"
+        | "target_start_date"
+        | "job_url"
+        | "jd_text"
+        | "notes"
+      >
+    >
+  >({});
   useEffect(() => setPatch({}), [jobId]);
 
   if (!job) return null;
   const merged = { ...job, ...patch };
+  const isDirty = Object.keys(patch).length > 0;
+  const sourceMeta = getJobSourceMeta(merged.source);
+  const canonicalSource = merged.source ? normalizeJobSource(merged.source) : "Other";
+  const followStatus = getFollowUpStatus(merged.follow_up_date, merged.stage, today);
+  const followBadge = followUpBadgeMeta(followStatus, merged.follow_up_date);
 
-  const save = async () => {
-    if (!Object.keys(patch).length) return onClose();
+  const persistPatch = async (closeAfter: boolean) => {
+    if (!isDirty) {
+      if (closeAfter) onClose();
+      return;
+    }
+    setSaving(true);
     try {
-      await updFn({ data: { id: job.id, ...patch } as any });
+      await updFn({ data: { id: job.id, ...patch } });
       toast.success("Saved");
-      qc.invalidateQueries({ queryKey: ["jobs"] });
-    } catch (e: any) {
-      toast.error(e?.message || "Failed");
+      setPatch({});
+      await qc.invalidateQueries({ queryKey: ["jobs"] });
+      if (closeAfter) onClose();
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Failed to save");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -885,8 +1016,8 @@ function JobDetailPanel({ jobId, onClose }: { jobId: string; onClose: () => void
       const fn = kind === "prep" ? prepFn : kind === "jd" ? jdFn : followFn;
       const { content } = await fn({ data: { id: job.id } });
       setAiOut({ kind, content });
-    } catch (e: any) {
-      toast.error(e?.message || "AI failed");
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "AI failed");
     } finally {
       setAiBusy(null);
     }
@@ -904,11 +1035,33 @@ function JobDetailPanel({ jobId, onClose }: { jobId: string; onClose: () => void
     daysBetween(job.stage_entered_at) >= 10 && job.stage !== "closed" && job.stage !== "offer";
 
   return (
-    <SlideOver title={merged.company} subtitle={merged.role} onClose={save} wide>
-      <div className="flex justify-end -mt-3 mb-3">
+    <SlideOver
+      title={merged.company}
+      subtitle={merged.role}
+      onClose={() => void persistPatch(true)}
+      wide
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2 -mt-2 mb-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-medium ${sourceMeta.badgeClass}`}
+          >
+            <span className={`size-1.5 rounded-full ${sourceMeta.dotClass}`} />
+            {sourceMeta.label}
+          </span>
+          {followBadge && (
+            <span
+              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-medium ${followBadge.className}`}
+            >
+              <Calendar className="size-3" />
+              {followBadge.label}
+            </span>
+          )}
+        </div>
         <button
+          type="button"
           onClick={del}
-          className="text-xs text-muted-foreground hover:text-destructive inline-flex items-center gap-1"
+          className="text-xs text-muted-foreground hover:text-destructive inline-flex items-center gap-1 min-h-9 px-2"
         >
           <Trash2 className="size-3" /> Delete
         </button>
@@ -924,6 +1077,7 @@ function JobDetailPanel({ jobId, onClose }: { jobId: string; onClose: () => void
             Draft a warm follow-up to keep this alive.
           </p>
           <button
+            type="button"
             onClick={() => runAI("follow")}
             className="mt-2 text-xs px-3 py-1.5 rounded-lg bg-amber-400/20 border border-amber-400/40 hover:bg-amber-400/30 inline-flex items-center gap-1"
           >
@@ -932,7 +1086,7 @@ function JobDetailPanel({ jobId, onClose }: { jobId: string; onClose: () => void
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Field label="Company">
           <input
             className="inp"
@@ -947,7 +1101,62 @@ function JobDetailPanel({ jobId, onClose }: { jobId: string; onClose: () => void
             onChange={(e) => setPatch({ ...patch, role: e.target.value })}
           />
         </Field>
-        <Field label="CTC min">
+        <Field label="Stage">
+          <select
+            className="inp"
+            value={job.stage}
+            onChange={(e) => onMoveStage(job.id, e.target.value as Stage)}
+          >
+            {STAGES.map((s) => (
+              <option key={s} value={s}>
+                {STAGE_LABELS[s]}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Source">
+          <select
+            className="inp"
+            value={canonicalSource}
+            onChange={(e) => setPatch({ ...patch, source: e.target.value })}
+          >
+            {JOB_SOURCES.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.value}
+              </option>
+            ))}
+          </select>
+        </Field>
+        {merged.stage === "closed" && (
+          <Field label="Closed outcome (optional)">
+            <select
+              className="inp"
+              value={merged.outcome ?? ""}
+              onChange={(e) => setPatch({ ...patch, outcome: e.target.value || null })}
+            >
+              <option value="">Unspecified</option>
+              {CLOSED_OUTCOMES.map((o) => (
+                <option key={o} value={o}>
+                  {o}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
+        <Field label="Priority">
+          <select
+            className="inp"
+            value={merged.priority}
+            onChange={(e) =>
+              setPatch({ ...patch, priority: e.target.value as "high" | "medium" | "low" })
+            }
+          >
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </Field>
+        <Field label="CTC min (₹ LPA)">
           <input
             type="number"
             className="inp"
@@ -957,7 +1166,7 @@ function JobDetailPanel({ jobId, onClose }: { jobId: string; onClose: () => void
             }
           />
         </Field>
-        <Field label="CTC max">
+        <Field label="CTC max (₹ LPA)">
           <input
             type="number"
             className="inp"
@@ -981,18 +1190,7 @@ function JobDetailPanel({ jobId, onClose }: { jobId: string; onClose: () => void
             onChange={(e) => setPatch({ ...patch, recruiter_contact: e.target.value })}
           />
         </Field>
-        <Field label="Priority">
-          <select
-            className="inp"
-            value={merged.priority}
-            onChange={(e) => setPatch({ ...patch, priority: e.target.value as any })}
-          >
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
-          </select>
-        </Field>
-        <Field label="Follow-up">
+        <Field label="Follow-up date">
           <input
             type="date"
             className="inp"
@@ -1000,13 +1198,26 @@ function JobDetailPanel({ jobId, onClose }: { jobId: string; onClose: () => void
             onChange={(e) => setPatch({ ...patch, follow_up_date: e.target.value || null })}
           />
         </Field>
+        <Field label="Target start date">
+          <input
+            type="date"
+            className="inp"
+            value={merged.target_start_date ?? ""}
+            onChange={(e) => setPatch({ ...patch, target_start_date: e.target.value || null })}
+          />
+        </Field>
       </div>
 
       <div className="mt-3">
-        <Field label="Job URL">
+        <Field label="Job URL" htmlFor={detailUrlId}>
           <div className="flex gap-2">
             <input
+              id={detailUrlId}
+              type="url"
               className="inp flex-1"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
               value={merged.job_url ?? ""}
               onChange={(e) => setPatch({ ...patch, job_url: e.target.value })}
             />
@@ -1015,7 +1226,8 @@ function JobDetailPanel({ jobId, onClose }: { jobId: string; onClose: () => void
                 href={merged.job_url}
                 target="_blank"
                 rel="noreferrer"
-                className="px-3 rounded-lg border border-border inline-flex items-center"
+                aria-label="Open job posting in new tab"
+                className="min-w-10 px-3 rounded-lg border border-border inline-flex items-center justify-center hover:bg-accent/40"
               >
                 <ExternalLink className="size-4" />
               </a>
@@ -1024,8 +1236,9 @@ function JobDetailPanel({ jobId, onClose }: { jobId: string; onClose: () => void
         </Field>
       </div>
       <div className="mt-3">
-        <Field label="JD text">
+        <Field label={`JD text (${(merged.jd_text ?? "").length.toLocaleString()} / 20,000)`}>
           <textarea
+            maxLength={20000}
             className="inp h-28"
             value={merged.jd_text ?? ""}
             onChange={(e) => setPatch({ ...patch, jd_text: e.target.value })}
@@ -1042,8 +1255,28 @@ function JobDetailPanel({ jobId, onClose }: { jobId: string; onClose: () => void
         </Field>
       </div>
 
+      {isDirty && (
+        <div className="mt-4 flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setPatch({})}
+            className="min-h-10 px-4 py-2 rounded-xl border border-border text-xs font-medium hover:bg-accent/40"
+          >
+            Discard
+          </button>
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => void persistPatch(false)}
+            className="min-h-10 px-5 py-2 rounded-xl bg-gradient-brand text-white text-xs font-bold disabled:opacity-50"
+          >
+            {saving ? "Saving…" : "Save changes"}
+          </button>
+        </div>
+      )}
+
       {/* AI actions */}
-      <div className="mt-5 grid grid-cols-3 gap-2">
+      <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-2">
         <AIBtn
           busy={aiBusy === "prep"}
           onClick={() => runAI("prep")}
@@ -1071,7 +1304,9 @@ function JobDetailPanel({ jobId, onClose }: { jobId: string; onClose: () => void
               AI · {aiOut.kind}
             </div>
             <button
+              type="button"
               onClick={() => setAiOut(null)}
+              aria-label="Close AI output"
               className="text-muted-foreground hover:text-foreground"
             >
               <X className="size-3" />
@@ -1092,10 +1327,20 @@ function JobDetailPanel({ jobId, onClose }: { jobId: string; onClose: () => void
           {[...(job.stage_history ?? [])].reverse().map((h, i) => (
             <div
               key={i}
-              className="flex items-center justify-between border-l-2 border-electric/40 pl-3 py-1"
+              className="flex items-center justify-between border-l-2 border-electric/40 pl-3 py-1 gap-2"
             >
-              <span className="font-medium">{STAGE_LABELS[h.stage]}</span>
-              <span className="text-muted-foreground">{new Date(h.at).toLocaleString()}</span>
+              <span className="font-medium">
+                {getJobStageLabel(h.stage)}
+                {h.legacy_stage ? (
+                  <span className="text-muted-foreground font-normal">
+                    {" "}
+                    (from {getJobStageLabel(h.legacy_stage)})
+                  </span>
+                ) : null}
+              </span>
+              <span className="text-muted-foreground shrink-0">
+                {new Date(h.at).toLocaleString()}
+              </span>
             </div>
           ))}
         </div>
@@ -1110,11 +1355,12 @@ function JobDetailPanel({ jobId, onClose }: { jobId: string; onClose: () => void
             placeholder='e.g. "Phone screen with Priya, discussed P&L scope"'
             value={noteText}
             onChange={(e) => setNoteText(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && addNote()}
+            onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && void addNote()}
           />
           <button
-            onClick={addNote}
-            className="px-3 rounded-lg bg-electric/20 border border-electric/40 text-sm"
+            type="button"
+            onClick={() => void addNote()}
+            className="min-h-10 px-4 rounded-lg bg-electric/20 border border-electric/40 text-sm"
           >
             Add
           </button>
@@ -1241,14 +1487,20 @@ function SlideOver({
   );
 }
 
-function Celebrate() {
+function Celebrate({ xp }: { xp: number }) {
   return (
     <div className="fixed inset-0 z-[60] pointer-events-none grid place-items-center">
       <div className="bg-gradient-brand text-white px-8 py-6 rounded-3xl shadow-2xl flex items-center gap-3 animate-in zoom-in-50">
         <PartyPopper className="size-8" />
         <div>
-          <div className="font-display font-black text-2xl">Offer logged!</div>
-          <div className="text-sm opacity-90">+100 XP · Your hard work just paid off.</div>
+          <div className="font-display font-black text-2xl">
+            {xp > 0 ? "Offer logged!" : "Moved back to Offer"}
+          </div>
+          <div className="text-sm opacity-90">
+            {xp > 0
+              ? `+${xp} XP · Your hard work just paid off.`
+              : "XP reward already claimed for this job."}
+          </div>
         </div>
       </div>
     </div>
