@@ -5,7 +5,6 @@ export type Course = {
   cat: string;
   xp: number;
   mins: number;
-  tierRequired: 1 | 2 | 3;
   color: string; // tailwind gradient classes for the banner
   modules: CourseModule[];
 };
@@ -17,7 +16,6 @@ export const COURSES: Course[] = [
     cat: "Personal Branding",
     xp: 800,
     mins: 240,
-    tierRequired: 2,
     color: "from-purple-700 to-fuchsia-600",
     modules: [
       { title: "The Authority Equation", mins: 45 },
@@ -33,7 +31,6 @@ export const COURSES: Course[] = [
     cat: "Salary Negotiation",
     xp: 600,
     mins: 180,
-    tierRequired: 2,
     color: "from-amber-600 to-orange-500",
     modules: [
       { title: "The Salary Intelligence Framework", mins: 35 },
@@ -49,7 +46,6 @@ export const COURSES: Course[] = [
     cat: "Leadership Growth",
     xp: 900,
     mins: 320,
-    tierRequired: 3,
     color: "from-slate-700 to-zinc-900",
     modules: [
       { title: "Presence Audit & Baseline", mins: 60 },
@@ -65,7 +61,6 @@ export const COURSES: Course[] = [
     cat: "Resume Optimization",
     xp: 500,
     mins: 140,
-    tierRequired: 1,
     color: "from-emerald-600 to-teal-500",
     modules: [
       { title: "What Recruiters Really Look For", mins: 30 },
@@ -80,7 +75,6 @@ export const COURSES: Course[] = [
     cat: "LinkedIn Branding",
     xp: 700,
     mins: 200,
-    tierRequired: 2,
     color: "from-sky-700 to-blue-500",
     modules: [
       { title: "Profile-to-Magnet Rewrite", mins: 45 },
@@ -96,7 +90,6 @@ export const COURSES: Course[] = [
     cat: "AI Career Growth",
     xp: 1200,
     mins: 360,
-    tierRequired: 3,
     color: "from-indigo-700 to-violet-600",
     modules: [
       { title: "The AI Operator Mindset", mins: 60 },
@@ -107,20 +100,6 @@ export const COURSES: Course[] = [
     ],
   },
 ];
-
-export const TIER_LABEL: Record<1 | 2 | 3, string> = {
-  1: "L1",
-  2: "L2",
-  3: "L3 · Diamond",
-};
-
-export function tierRank(tier: string | null | undefined): number {
-  if (!tier) return 1;
-  const t = tier.toLowerCase();
-  if (t === "diamond" || t === "l3") return 3;
-  if (t === "l2") return 2;
-  return 1;
-}
 
 export function getCourse(slug: string): Course | undefined {
   return COURSES.find((c) => c.slug === slug);

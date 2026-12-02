@@ -1,8 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Play, Lock, CheckCircle2 } from "lucide-react";
+import { Play, CheckCircle2 } from "lucide-react";
 import { PageHeader } from "./tools/index";
-import { COURSES, TIER_LABEL, tierRank, type Course } from "@bluechip/shared/courses";
+import { COURSES } from "@bluechip/shared/courses";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
@@ -24,8 +24,6 @@ function Courses() {
   const navigate = useNavigate();
   const fetchMe = useServerFn(getMe);
   const { data: me } = useQuery({ queryKey: ["me"], queryFn: () => fetchMe() });
-  const [, setLocked] = useState<Course | null>(null);
-  void TIER_LABEL; void tierRank; void setLocked;
 
   // Per-user progress (client-side query so the grid reflects completion state)
   const { data: progressMap } = useQuery({
@@ -105,7 +103,7 @@ function Courses() {
                   <span className="text-gold">+{c.xp} XP</span>
                 </div>
                 <div className="mt-2 text-[10px] font-mono uppercase tracking-widest text-gold">
-                  💎 Diamond · {pct}% complete
+                  BlueChip Member · {pct}% complete
                 </div>
               </div>
             </button>

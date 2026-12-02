@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useMemo } from "react";
 import {
   Trophy, Flame, MessageCircle, TrendingUp, Loader2, Sparkles, Zap, Rocket,
-  Crown, Gem, ArrowRight, Users, Lock, CheckCircle2, Target,
+  Crown, Gem, Award, ArrowRight, Users, Lock, CheckCircle2, Target,
 } from "lucide-react";
 import { PageHeader } from "./tools/index";
 import { getLeaderboard, getMe } from "@/lib/me.functions";
@@ -292,7 +292,7 @@ function Community() {
                       {u.id === meId && <span className="text-electric ml-2 text-[10px] font-mono">YOU</span>}
                     </div>
                     <div className="text-[10px] font-mono uppercase tracking-widest text-gold/80 flex items-center gap-1.5">
-                      <Gem className="size-2.5" /> Diamond <span className="text-muted-foreground">· {u.streak_days}🔥</span>
+                      <Award className="size-2.5" /> BlueChip Member <span className="text-muted-foreground">· {u.streak_days}🔥</span>
                     </div>
                   </div>
                   <div className="text-[10px] font-mono text-gold">{u.xp.toLocaleString()}</div>
@@ -376,7 +376,7 @@ function Community() {
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium truncate">{u.display_name}{isMe && <span className="text-electric ml-2 text-[10px] font-mono">YOU</span>}</div>
                     <div className="text-[10px] font-mono uppercase tracking-widest text-gold/80 flex items-center gap-1.5">
-                      <Gem className="size-2.5" /> Diamond Member
+                      <Award className="size-2.5" /> BlueChip Member
                     </div>
                   </div>
                   <div className="text-xs font-mono text-orange-400 hidden sm:block">{u.streak_days}🔥</div>

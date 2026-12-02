@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   LayoutDashboard, Compass, Sparkles, GraduationCap, Users, CalendarDays,
-  Trophy, User, Flame, Coins, Zap, LogOut, Shield, Briefcase, Gem,
+  Trophy, User, Flame, Coins, Zap, LogOut, Shield, Briefcase, Award,
 } from "lucide-react";
 import { supabase } from "@bluechip/supabase";
 import { getMe } from "@/lib/me.functions";
@@ -87,7 +87,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="mt-4">
             <div className="text-sm font-semibold truncate">{data?.profile.display_name ?? "Operator"}</div>
             <div className="mt-1.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-gold/15 border border-gold/40 text-[10px] font-mono uppercase tracking-[0.2em] text-gold">
-              <Gem className="size-3" /> Diamond Member
+              <Award className="size-3" /> BlueChip Member
             </div>
           </div>
         </div>
@@ -129,7 +129,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="p-4 m-3 rounded-xl border border-border bg-gradient-to-br from-purple/15 to-electric/10">
           <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Career Power Index</div>
           <div className="font-display font-black text-3xl text-gradient-brand">{data?.profile.cpi_score ?? 0}</div>
-          <div className="text-xs mt-1 inline-flex items-center gap-1 text-gold font-semibold"><Gem className="size-3" /> Diamond Member</div>
+          <div className="text-xs mt-1 inline-flex items-center gap-1 text-gold font-semibold"><Award className="size-3" /> BlueChip Member</div>
         </div>
         <button
           onClick={async () => {
@@ -167,7 +167,7 @@ function TopBar({ level, xp, coins, streak, name }: { level: number; xp: number;
         </div>
         <div className="flex items-center gap-2 ml-auto">
           <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gold/15 border border-gold/40 text-[11px] font-mono font-semibold text-gold">
-            <Gem className="size-3" /> DIAMOND
+            <Award className="size-3" /> BLUECHIP MEMBER
           </div>
           <Pill icon={<span className="size-2 rounded-full bg-gold shadow-glow-gold" />} label={`LVL ${level}`} />
           <Pill icon={<Zap className="size-3 text-gold" />} label={`${xp.toLocaleString()} XP`} />

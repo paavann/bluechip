@@ -19,8 +19,8 @@ export const Route = createFileRoute("/_authenticated/")({
     meta: [
       { title: "Command Center — Bluechip CareerOS™" },
       { name: "description", content: "Your Career Freedom Command Center. Track your Career Power Index, missions, and growth opportunities." },
-      { property: "og:title", content: "Diamond Command Center — Bluechip CareerOS™" },
-      { property: "og:description", content: "Set your Diamond North Star, complete the next right actions, and see your career progress." },
+      { property: "og:title", content: "Command Center — Bluechip CareerOS™" },
+      { property: "og:description", content: "Set your North Star, complete the next right actions, and see your career progress." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -129,7 +129,7 @@ function Dashboard() {
         </p>
         <h1 className="text-4xl md:text-5xl font-display font-extrabold tracking-tight flex flex-wrap items-center gap-3 min-w-0">
           <span className="min-w-0 max-w-full break-words">Welcome back, {p.first_name?.trim() || p.display_name?.split(" ")[0] || "Operator"}.</span>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gold/15 border border-gold/40 text-[11px] font-mono uppercase tracking-[0.2em] text-gold">💎 Diamond Member</span>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gold/15 border border-gold/40 text-[11px] font-mono uppercase tracking-[0.2em] text-gold">BlueChip Member</span>
         </h1>
         <TodaysBrief data={data} />
       </section>
@@ -155,7 +155,7 @@ function Dashboard() {
             </div>
             <div className="bg-gold/10 border border-gold/30 rounded-xl px-4 py-3">
               <div className="text-[10px] font-mono uppercase tracking-widest text-gold">Membership</div>
-              <div className="font-display font-bold text-lg">💎 Diamond</div>
+              <div className="font-display font-bold text-lg">BlueChip Member</div>
             </div>
           </div>
 
@@ -320,7 +320,7 @@ function Dashboard() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-medium truncate">{u.display_name}{isMe && " (you)"}</div>
-                    <div className="text-[10px] font-mono text-gold uppercase">💎 Diamond</div>
+                    <div className="text-[10px] font-mono text-gold uppercase">BlueChip Member</div>
                   </div>
                   <span className="text-xs font-mono text-gold">{u.xp.toLocaleString()} XP</span>
                 </div>
@@ -336,7 +336,7 @@ function Dashboard() {
               <Radar className="size-3 animate-pulse" /> Upcoming
             </div>
             <h3 className="font-display font-bold text-2xl mt-3 leading-tight">Executive Presence Boot Camp</h3>
-            <p className="text-sm text-muted-foreground mt-2">with Dr. Aris Thorne · Diamond Member · 90 min</p>
+            <p className="text-sm text-muted-foreground mt-2">with Dr. Aris Thorne · BlueChip Member · 90 min</p>
             <div className="flex items-center gap-3 mt-6">
               <Link to="/events" className="flex-1 py-3 rounded-xl bg-foreground text-background font-bold text-sm hover:opacity-90 transition-opacity text-center">
                 See all events

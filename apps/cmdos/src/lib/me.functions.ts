@@ -29,7 +29,6 @@ export type MeData = {
     coins: number;
     streak_days: number;
     cpi_score: number;
-    tier: string;
   };
   scores: {
     clarity: number;
@@ -88,7 +87,6 @@ export const getMe = createServerFn({ method: "GET" })
       coins: 0,
       streak_days: 0,
       cpi_score: 0,
-      tier: "L1",
     }) as any;
     const scores = scoresRes.data ?? {
       clarity: 0, authority: 0, reach: 0, evidence: 0, energy: 0, revenue: 0,
@@ -135,7 +133,6 @@ export const getMe = createServerFn({ method: "GET" })
         coins: profile.coins,
         streak_days: profile.streak_days,
         cpi_score: profile.cpi_score,
-        tier: profile.tier,
       },
       scores: {
         clarity: scores.clarity,
@@ -295,7 +292,7 @@ export const getLeaderboard = createServerFn({ method: "GET" })
     const { supabase, userId } = context;
     const { data, error } = await supabase
       .from("profiles")
-      .select("id, display_name, xp, level, tier, streak_days, cpi_score")
+      .select("id, display_name, xp, level, streak_days, cpi_score")
       .order("xp", { ascending: false })
       .limit(25);
     if (error) throw new Error(error.message);

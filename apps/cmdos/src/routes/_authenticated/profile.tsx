@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
-  Loader2, Save, Flame, Gem, Calendar, Sparkles, Trophy,
+  Loader2, Save, Flame, Calendar, Sparkles, Trophy,
   GraduationCap, Bot, Zap, Lock, Award, Target, TrendingUp,
   FileText, Linkedin, Briefcase, ArrowUpRight,
 } from "lucide-react";
@@ -81,7 +81,7 @@ function IdentityCard({ p }: { p: any }) {
         </div>
         <div className="flex-1 min-w-0">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold/15 border border-gold/40 text-[10px] font-mono uppercase tracking-[0.25em] text-gold mb-3">
-            <Gem className="size-3" /> Diamond Member
+            <Award className="size-3" /> BlueChip Member
           </div>
           <h1 className="font-display font-extrabold text-4xl tracking-tight">{p.display_name}</h1>
           <p className="text-muted-foreground mt-1.5 text-sm">
@@ -103,8 +103,8 @@ function IdentityCard({ p }: { p: any }) {
               </span>
             )}
             <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-              <Gem className="size-3.5 text-gold" />
-              BlueChip Diamond since <span className="text-foreground font-semibold">{joinDate}</span>
+              <Award className="size-3.5 text-gold" />
+              BlueChip Member since <span className="text-foreground font-semibold">{joinDate}</span>
             </span>
           </div>
         </div>
@@ -336,7 +336,7 @@ function AchievementsGrid({ profile, scores, stats }:
     (stats?.coursesProgress ?? []).filter((c: any) => c.done).map((c: any) => c.slug),
   );
   const BADGES = [
-    { key: "day1", label: "Day 1", desc: "Joined BlueChip Diamond", earned: !!profile.created_at,
+    { key: "day1", label: "Day 1", desc: "Joined BlueChip CareerOS", earned: !!profile.created_at,
       date: profile.created_at },
     { key: "first-mission", label: "First Mission", desc: "Completed first daily mission",
       earned: (stats?.missionsCompleted ?? 0) >= 1 },
