@@ -617,6 +617,7 @@ export type Database = {
           target_start_date: string | null
           updated_at: string
           user_id: string
+          xp_awarded_stages: Database["public"]["Enums"]["job_stage"][]
         }
         Insert: {
           company: string
@@ -641,6 +642,7 @@ export type Database = {
           target_start_date?: string | null
           updated_at?: string
           user_id: string
+          xp_awarded_stages?: Database["public"]["Enums"]["job_stage"][]
         }
         Update: {
           company?: string
@@ -665,6 +667,7 @@ export type Database = {
           target_start_date?: string | null
           updated_at?: string
           user_id?: string
+          xp_awarded_stages?: Database["public"]["Enums"]["job_stage"][]
         }
         Relationships: []
       }
@@ -1143,18 +1146,26 @@ export type Database = {
         }
         Returns: string | null
       }
+      move_job_stage_with_xp: {
+        Args: {
+          _job_id: string
+          _next_stage: Database["public"]["Enums"]["job_stage"]
+          _user_id: string
+        }
+        Returns: {
+          new_stage: Database["public"]["Enums"]["job_stage"]
+          new_stage_entered_at: string
+          new_stage_history: Json
+          new_xp_awarded_stages: Database["public"]["Enums"]["job_stage"][]
+          ok: boolean
+          xp_awarded: number
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "member"
       job_priority: "high" | "medium" | "low"
-      job_stage:
-        | "wishlist"
-        | "applied"
-        | "phone_screen"
-        | "interview"
-        | "final_round"
-        | "offer"
-        | "closed"
+      job_stage: "saved" | "applied" | "interview" | "offer" | "closed"
       membership_status: "active" | "paused" | "expired"
     }
     CompositeTypes: {
@@ -1285,15 +1296,7 @@ export const Constants = {
     Enums: {
       app_role: ["admin", "member"],
       job_priority: ["high", "medium", "low"],
-      job_stage: [
-        "wishlist",
-        "applied",
-        "phone_screen",
-        "interview",
-        "final_round",
-        "offer",
-        "closed",
-      ],
+      job_stage: ["saved", "applied", "interview", "offer", "closed"],
       membership_status: ["active", "paused", "expired"],
     },
   },
