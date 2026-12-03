@@ -77,6 +77,7 @@ function CoinStorePage() {
         />
         <Link
           to="/profile"
+          search={{ tab: "history" }}
           className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-electric hover:underline shrink-0"
         >
           View Transaction History <ArrowRight className="size-3.5" />
