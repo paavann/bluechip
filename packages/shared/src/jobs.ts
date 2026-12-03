@@ -33,6 +33,12 @@ export const JOB_STAGE_XP: Partial<Record<JobStage, number>> = {
   offer: 100,
 };
 
+export const JOB_STAGE_COINS: Partial<Record<JobStage, number>> = {
+  applied: 5,
+  interview: 10,
+  offer: 25,
+};
+
 export const CLOSED_OUTCOMES = ["Offer accepted", "Declined", "Rejected", "Cancelled"] as const;
 
 export const JOB_SOURCE_NAMES = [

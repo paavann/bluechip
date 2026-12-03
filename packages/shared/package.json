@@ -11,7 +11,8 @@
     "./goal-tracks": "./src/goal-tracks.ts",
     "./career-workspace": "./src/career-workspace.ts",
     "./membership": "./src/membership.ts",
-    "./jobs": "./src/jobs.ts"
+    "./jobs": "./src/jobs.ts",
+    "./rewards": "./src/rewards.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
