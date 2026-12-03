@@ -28,8 +28,8 @@ Administrative APIs and course displays SHALL treat all enrolled members equally
 - **THEN** all courses are available under unified `BlueChip Member` membership and no `L1`/`L2`/`L3` tier selector or modification control exists
 
 ### Requirement: XP progression roadmap and standalone career workspace remain distinct
-Unifying subscription tier labels to `BlueChip Member` MUST leave XP progression levels on the Journey roadmap and the standalone `/career` diagnostic workspace intact.
+Unifying subscription tier labels to `BlueChip Member` MUST leave XP progression levels on the Journey roadmap intact, while transitioning `/career` from a standalone access-code workspace into an authenticated `BlueChip Member` diagnostic workspace using `BlueChip Member` identity instead of `Diamond` tier or access-code prompts.
 
 #### Scenario: Visiting Journey roadmap or standalone career workspace
-- **WHEN** a user opens the Career Journey roadmap or the `/career` diagnostic workspace
-- **THEN** XP progression milestones and the `/career` workspace continue operating without disruption
+- **WHEN** an active member opens the Career Journey roadmap or the `/career` diagnostic workspace
+- **THEN** XP progression milestones on `/journey` remain intact and `/career` loads directly under `BlueChip Member` authentication without `Diamond` access-code prompts
