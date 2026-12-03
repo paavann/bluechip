@@ -8,6 +8,7 @@ import {
   resolveEffectiveMembershipStatus,
   type MembershipStatus,
 } from "@bluechip/shared/membership";
+import { getIstDateIso } from "@bluechip/shared/rewards";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 async function assertAdmin(supabase: any, userId: string) {
@@ -89,7 +90,7 @@ export const adminOverview = createServerFn({ method: "GET" })
       admin
         .from("profiles")
         .select("id", { count: "exact", head: true })
-        .eq("last_active_date", new Date().toISOString().slice(0, 10)),
+        .eq("last_active_date", getIstDateIso()),
       admin.from("xp_events").select("amount"),
       admin
         .from("profiles")
@@ -601,6 +602,14 @@ export const adminAdjustUser = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const admin = await getAdmin();
+    const { data: current, error: readErr } = await admin
+      .from("profiles")
+      .select("xp, coins")
+      .eq("id", data.userId)
+      .maybeSingle();
+    if (readErr) throw new Error(readErr.message);
+    if (!current) throw new Error("Member profile not found");
+
     const patch: { xp?: number; level?: number; coins?: number } = {};
     if (data.xp !== undefined) {
       patch.xp = data.xp;
@@ -609,8 +618,25 @@ export const adminAdjustUser = createServerFn({ method: "POST" })
     if (data.coins !== undefined) patch.coins = data.coins;
     if (Object.keys(patch).length === 0) return { ok: true };
 
+    const xpDelta = data.xp !== undefined ? data.xp - (current.xp ?? 0) : 0;
+    const coinsDelta = data.coins !== undefined ? data.coins - (current.coins ?? 0) : 0;
+
     const { error } = await admin.from("profiles").update(patch).eq("id", data.userId);
     if (error) throw new Error(error.message);
+
+    if (xpDelta !== 0 || coinsDelta !== 0) {
+      const { error: logErr } = await admin.from("xp_events").insert({
+        user_id: data.userId,
+        amount: xpDelta,
+        coins_delta: coinsDelta,
+        event_kind: "admin",
+        source: "admin:adjustment",
+        reason: "Admin balance adjustment",
+        ist_date: getIstDateIso(),
+      });
+      if (logErr) throw new Error(logErr.message);
+    }
+
     return { ok: true };
   });
 

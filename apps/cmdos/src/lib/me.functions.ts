@@ -1,6 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import {
+  getIstDateIso,
+  getIstWeekStartIso,
+  type DailyRewardStatus,
+} from "@bluechip/shared/rewards";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { fetchDailyRewardStatusForUser } from "./rewards.functions";
 
 export type MeData = {
   profile: {
@@ -28,8 +34,12 @@ export type MeData = {
     xp: number;
     coins: number;
     streak_days: number;
+    streak_shields: number;
+    extra_resume_checks: number;
     cpi_score: number;
   };
+  dailyRewards: DailyRewardStatus;
+  streakNotice: { shieldUsed: boolean; streakDays: number } | null;
   scores: {
     clarity: number;
     authority: number;
@@ -57,22 +67,34 @@ export const getMe = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<MeData> => {
     const { supabase, userId } = context;
+    const { supabaseAdmin } = await import("@bluechip/supabase/server");
 
-    const todayIso = new Date().toISOString().slice(0, 10);
-    const [profileRes, scoresRes, missionsRes, rolesRes, goalDoneRes] = await Promise.all([
-      supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
-      supabase.from("career_scores").select("*").eq("user_id", userId).maybeSingle(),
-      supabase
-        .from("user_missions")
-        .select("id, status, completed_at, mission:missions(id, title, description, xp_reward, coin_reward, category, active)")
-        .eq("user_id", userId),
-      supabase.from("user_roles").select("role").eq("user_id", userId),
-      supabase
-        .from("goal_mission_completions")
-        .select("mission_slug")
-        .eq("user_id", userId)
-        .eq("completed_on", todayIso),
-    ]);
+    const { data: streakRows, error: streakErr } = await supabaseAdmin.rpc("touch_daily_streak", {
+      _user_id: userId,
+    });
+    if (streakErr) throw new Error(streakErr.message);
+    const streakRow = Array.isArray(streakRows) ? streakRows[0] : streakRows;
+    const streakNotice = streakRow?.shield_used
+      ? { shieldUsed: true, streakDays: Number(streakRow.streak_days ?? 1) }
+      : null;
+
+    const todayIso = getIstDateIso();
+    const [profileRes, scoresRes, missionsRes, rolesRes, goalDoneRes, dailyRewards] =
+      await Promise.all([
+        supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
+        supabase.from("career_scores").select("*").eq("user_id", userId).maybeSingle(),
+        supabase
+          .from("user_missions")
+          .select("id, status, completed_at, mission:missions(id, title, description, xp_reward, coin_reward, category, active)")
+          .eq("user_id", userId),
+        supabase.from("user_roles").select("role").eq("user_id", userId),
+        supabase
+          .from("goal_mission_completions")
+          .select("mission_slug")
+          .eq("user_id", userId)
+          .eq("completed_on", todayIso),
+        fetchDailyRewardStatusForUser(userId),
+      ]);
 
     const profile = (profileRes.data ?? {
       id: userId,
@@ -86,6 +108,8 @@ export const getMe = createServerFn({ method: "GET" })
       xp: 0,
       coins: 0,
       streak_days: 0,
+      streak_shields: 0,
+      extra_resume_checks: 0,
       cpi_score: 0,
     }) as any;
     const scores = scoresRes.data ?? {
@@ -132,8 +156,12 @@ export const getMe = createServerFn({ method: "GET" })
         xp: profile.xp,
         coins: profile.coins,
         streak_days: profile.streak_days,
+        streak_shields: profile.streak_shields ?? 0,
+        extra_resume_checks: profile.extra_resume_checks ?? 0,
         cpi_score: profile.cpi_score,
       },
+      dailyRewards,
+      streakNotice,
       scores: {
         clarity: scores.clarity,
         authority: scores.authority,
@@ -162,9 +190,8 @@ export const completeMission = createServerFn({ method: "POST" })
       .maybeSingle();
 
     if (umErr || !um) throw new Error("Mission not found");
-    if (um.status === "completed") return { alreadyDone: true };
+    if (um.status === "completed") return { alreadyDone: true, xp: 0, coins: 0 };
 
-    const mission = um.mission as any;
     const { error: updErr } = await supabase
       .from("user_missions")
       .update({ status: "completed", completed_at: new Date().toISOString() })
@@ -172,17 +199,7 @@ export const completeMission = createServerFn({ method: "POST" })
       .eq("user_id", userId);
     if (updErr) throw new Error(updErr.message);
 
-    // Award XP via service-role RPC (function is locked down)
-    const { supabaseAdmin } = await import("@bluechip/supabase/server");
-    const { error: rpcErr } = await supabaseAdmin.rpc("award_xp", {
-      _user_id: userId,
-      _amount: mission.xp_reward,
-      _source: `mission:${mission.title}`,
-      _coins: mission.coin_reward,
-    });
-    if (rpcErr) throw new Error(rpcErr.message);
-
-    return { alreadyDone: false, xp: mission.xp_reward, coins: mission.coin_reward };
+    return { alreadyDone: false, xp: 0, coins: 0 };
   });
 
 export const updateProfile = createServerFn({ method: "POST" })
@@ -222,10 +239,10 @@ export const getProfileStats = createServerFn({ method: "GET" })
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
     const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString();
 
-    const [xpRes, missionsRes, coursesRes, aiRes] = await Promise.all([
+    const [xpRes, missionsRes, coursesRes, aiRes, proofsRes, jobsRes, reviewsRes] = await Promise.all([
       supabase
         .from("xp_events")
-        .select("amount, source, created_at")
+        .select("amount, coins_delta, event_kind, source, created_at")
         .eq("user_id", userId)
         .gte("created_at", lastMonthStart),
       supabase
@@ -239,15 +256,30 @@ export const getProfileStats = createServerFn({ method: "GET" })
         .from("ai_conversations")
         .select("copilot_slug")
         .eq("user_id", userId),
+      supabase
+        .from("career_proofs")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId),
+      supabase
+        .from("jobs")
+        .select("stage, xp_awarded_stages")
+        .eq("user_id", userId),
+      supabase
+        .from("weekly_reviews")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId),
     ]);
 
     const xpEvents = xpRes.data ?? [];
-    const xpThisMonth = xpEvents
+    const earnedOnly = xpEvents.filter(
+      (e: any) => e.event_kind === "earn" || e.event_kind === "legacy",
+    );
+    const xpThisMonth = earnedOnly
       .filter((e: any) => e.created_at >= monthStart)
-      .reduce((s: number, e: any) => s + (e.amount ?? 0), 0);
-    const xpLastMonth = xpEvents
+      .reduce((s: number, e: any) => s + Math.max(0, e.amount ?? 0), 0);
+    const xpLastMonth = earnedOnly
       .filter((e: any) => e.created_at < monthStart)
-      .reduce((s: number, e: any) => s + (e.amount ?? 0), 0);
+      .reduce((s: number, e: any) => s + Math.max(0, e.amount ?? 0), 0);
 
     const allMissions = missionsRes.data ?? [];
     const missionsCompleted = allMissions.filter((m: any) => m.status === "completed").length;
@@ -268,9 +300,28 @@ export const getProfileStats = createServerFn({ method: "GET" })
     const engineSources = new Set<string>(
       xpEvents
         .map((e: any) => e.source as string)
-        .filter((s: string) => s?.startsWith("engine:"))
+        .filter((s: string) => s?.startsWith("engine:") || s?.startsWith("pillar_check:"))
         .map((s: string) => s.split(":")[1]),
     );
+
+    const jobRows = jobsRes.data ?? [];
+    const applicationsCount = jobRows.filter((j: any) => {
+      const awarded = Array.isArray(j.xp_awarded_stages) ? j.xp_awarded_stages : [];
+      return (
+        ["applied", "interview", "offer"].includes(j.stage) ||
+        awarded.includes("applied") ||
+        awarded.includes("interview") ||
+        awarded.includes("offer")
+      );
+    }).length;
+    const interviewsCount = jobRows.filter((j: any) => {
+      const awarded = Array.isArray(j.xp_awarded_stages) ? j.xp_awarded_stages : [];
+      return (
+        ["interview", "offer"].includes(j.stage) ||
+        awarded.includes("interview") ||
+        awarded.includes("offer")
+      );
+    }).length;
 
     return {
       xpThisMonth,
@@ -282,6 +333,10 @@ export const getProfileStats = createServerFn({ method: "GET" })
       coursesProgress,
       aiToolsUsed: aiTools.size,
       enginesOpened: engineSources.size,
+      proofsCount: proofsRes.count ?? 0,
+      applicationsCount,
+      interviewsCount,
+      weeklyReviewsCount: reviewsRes.count ?? 0,
       liveSessionsAttended: 0,
     };
   });
@@ -427,11 +482,8 @@ export const completeGoalMission = createServerFn({ method: "POST" })
     if (!mission) throw new Error("Unknown goal mission");
 
     const { supabaseAdmin } = await import("@bluechip/supabase/server");
-    const todayIso = new Date().toISOString().slice(0, 10);
-    const now = new Date();
-    const weekday = now.getUTCDay();
-    now.setUTCDate(now.getUTCDate() - (weekday === 0 ? 6 : weekday - 1));
-    const weekStart = now.toISOString().slice(0, 10);
+    const todayIso = getIstDateIso();
+    const weekStart = getIstWeekStartIso();
     const completionSlug = data.cadence === "weekly" ? `${mission.slug}:weekly:${weekStart}` : mission.slug;
 
     if (data.cadence === "weekly") {
@@ -446,22 +498,14 @@ export const completeGoalMission = createServerFn({ method: "POST" })
 
     const { error: insErr } = await supabaseAdmin
       .from("goal_mission_completions")
-      .insert({ user_id: userId, mission_slug: completionSlug, completed_on: todayIso, xp_awarded: mission.xp });
+      .insert({ user_id: userId, mission_slug: completionSlug, completed_on: todayIso, xp_awarded: 0 });
     if (insErr) {
       // duplicate -> already done today
       if ((insErr as any).code === "23505") return { alreadyDone: true, xp: 0, coins: 0 };
       throw new Error(insErr.message);
     }
 
-    const { error: rpcErr } = await supabaseAdmin.rpc("award_xp", {
-      _user_id: userId,
-      _amount: mission.xp,
-      _source: `goal_mission:${completionSlug}`,
-      _coins: mission.coins,
-    });
-    if (rpcErr) throw new Error(rpcErr.message);
-
-    return { alreadyDone: false, xp: mission.xp, coins: mission.coins };
+    return { alreadyDone: false, xp: 0, coins: 0 };
   });
 
 

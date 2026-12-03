@@ -50,7 +50,6 @@ export const toggleModule = createServerFn({ method: "POST" })
     const next = Array.from(prev).sort((a, b) => a - b);
 
     const totalModules = course.modules.length;
-    const perModuleXp = Math.round(course.xp / totalModules);
     const wasFullyDone = !!existing?.course_completed_at;
     const isNowFullyDone = next.length === totalModules;
     const course_completed_at =
@@ -70,18 +69,7 @@ export const toggleModule = createServerFn({ method: "POST" })
       );
     if (upErr) throw new Error(upErr.message);
 
-    // Award XP per module toggled (positive when checked, negative when unchecked).
-    const delta = wasDone ? -perModuleXp : perModuleXp;
-    if (delta !== 0) {
-      await supabaseAdmin.rpc("award_xp", {
-        _user_id: userId,
-        _amount: delta,
-        _source: `course:${data.slug}:m${data.moduleIndex}`,
-        _coins: 0,
-      });
-    }
-
-    // Course-completion bonus to CPI score (one-time)
+    // Course-completion bonus to CPI score (one-time); courses no longer grant XP.
     if (isNowFullyDone && !wasFullyDone) {
       const { data: p } = await supabaseAdmin
         .from("profiles")
@@ -101,7 +89,7 @@ export const toggleModule = createServerFn({ method: "POST" })
     return {
       completed: next,
       completedAt: course_completed_at,
-      xpDelta: delta,
+      xpDelta: 0,
       justCompleted: isNowFullyDone && !wasFullyDone,
     };
   });

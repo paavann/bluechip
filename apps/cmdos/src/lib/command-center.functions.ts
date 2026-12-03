@@ -465,20 +465,13 @@ export const completeFoundationAction = createServerFn({ method: "POST" })
     const { error: insertError } = await supabaseAdmin.from("goal_mission_completions").insert({
       user_id: userId,
       mission_slug: missionSlug,
-      completed_on: new Date().toISOString().slice(0, 10),
-      xp_awarded: action.xp,
+      completed_on: getIstDateIso(),
+      xp_awarded: 0,
     });
     if (insertError) {
       if ((insertError as any).code === "23505") return { alreadyDone: true, xp: 0 };
       throw new Error(insertError.message);
     }
 
-    const { error: xpError } = await supabaseAdmin.rpc("award_xp", {
-      _user_id: userId,
-      _amount: action.xp,
-      _source: missionSlug,
-      _coins: 0,
-    });
-    if (xpError) throw new Error(xpError.message);
-    return { alreadyDone: false, xp: action.xp };
+    return { alreadyDone: false, xp: 0 };
   });
