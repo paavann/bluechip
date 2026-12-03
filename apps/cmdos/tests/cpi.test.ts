@@ -41,7 +41,10 @@ describe("cmdos CPI server helpers", () => {
     for (const pillar of CPI_PILLARS) {
       assert.ok(weakest[pillar] >= 1 && weakest[pillar] <= 100, `${pillar} out of 1-100 range`);
     }
-    assert.equal(computeCpi(weakest), Math.round(Object.values(weakest).reduce((a, b) => a + b, 0) / 6));
+    assert.equal(
+      computeCpi(weakest),
+      Math.round(Object.values(weakest).reduce((a, b) => a + b, 0) / 6),
+    );
   });
 
   it("updates single pillar score on 1-100 scale, tracks checked_pillars, and recalculates plain CPI", () => {
@@ -53,11 +56,7 @@ describe("cmdos CPI server helpers", () => {
       last_promotion: "1–3 years",
     });
 
-    const first = buildUpdatedCareerScores(
-      { ...baseline, checked_pillars: [] },
-      "clarity",
-      80,
-    );
+    const first = buildUpdatedCareerScores({ ...baseline, checked_pillars: [] }, "clarity", 80);
     assert.equal(first.nextScores.clarity, 80);
     assert.equal(first.nextScores.authority, baseline.authority);
     assert.deepEqual(first.nextCheckedPillars, ["clarity"]);
@@ -109,7 +108,11 @@ describe("cmdos CPI server helpers", () => {
       quantifiedProofCount: 0,
     });
     assert.deepEqual(
-      initial.map((m) => ({ slug: m.slug, completed: m.completed, progressLabel: m.progressLabel })),
+      initial.map((m) => ({
+        slug: m.slug,
+        completed: m.completed,
+        progressLabel: m.progressLabel,
+      })),
       [
         { slug: "career-checkup", completed: false, progressLabel: "0/6 areas checked" },
         { slug: "ninety-day-goal", completed: false, progressLabel: "No active goal" },
@@ -137,7 +140,10 @@ describe("cmdos CPI server helpers", () => {
       hasActiveGoal: true,
       quantifiedProofCount: 4,
     });
-    assert.equal(complete.every((m) => m.completed), true);
+    assert.equal(
+      complete.every((m) => m.completed),
+      true,
+    );
     assert.equal(complete[0]?.progressLabel, "6/6 areas checked");
     assert.equal(complete[2]?.progressLabel, "3/3 numbered results");
   });

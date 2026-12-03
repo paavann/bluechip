@@ -95,7 +95,9 @@ async function callAi(system: string, input: Record<string, JsonValue>) {
       message?: string;
       error?: { message?: string };
     };
-    throw new Error(body.message ?? body.error?.message ?? "BlueChip AI could not complete this analysis.");
+    throw new Error(
+      body.message ?? body.error?.message ?? "BlueChip AI could not complete this analysis.",
+    );
   }
   const body = (await response.json()) as {
     choices?: Array<{ message?: { content?: string } }>;
@@ -200,11 +202,7 @@ function buildSessionInsertRow(
     case "reach": {
       const brand = asIntRange(output.brand_score, 0, 25);
       const findPeople = asIntRange(output.find_people_score, 0, 25);
-      const insights = asIntRange(
-        output.insights_score ?? output.engage_insights_score,
-        0,
-        25,
-      );
+      const insights = asIntRange(output.insights_score ?? output.engage_insights_score, 0, 25);
       const relationships = asIntRange(
         output.relationships_score ?? output.build_relationships_score,
         0,
@@ -365,9 +363,14 @@ export const getCareerWorkspace = createServerFn({ method: "GET" })
         score: scores.evidence || vaultScore,
         createdAt: String(evidence[0]!.created_at),
         verdict: `${evidence.length} proof points are now working for you.`,
-        reasoning: "Evidence is scored from vault quantity, average quality and category diversity.",
+        reasoning:
+          "Evidence is scored from vault quantity, average quality and category diversity.",
         breakdown: [
-          { label: "Quantity", score: quantity, reasoning: `${evidence.length} saved achievements` },
+          {
+            label: "Quantity",
+            score: quantity,
+            reasoning: `${evidence.length} saved achievements`,
+          },
           { label: "Quality", score: quality, reasoning: `${Math.round(avg)} average quality` },
           {
             label: "Diversity",
@@ -430,7 +433,9 @@ export const generateCareerAssessment = createServerFn({ method: "POST" })
     const aiContext = JSON.parse(JSON.stringify(data.formData)) as Record<string, JsonValue>;
     const { data: profile } = await db
       .from("profiles")
-      .select("id, job_title, industry, years_experience, primary_goal, target_timeline, target_role")
+      .select(
+        "id, job_title, industry, years_experience, primary_goal, target_timeline, target_role",
+      )
       .eq("id", userId)
       .maybeSingle();
 
@@ -555,11 +560,7 @@ export const generateCareerAssessment = createServerFn({ method: "POST" })
     });
 
     return {
-      assessment: assessmentFrom(
-        saved as unknown as Record<string, JsonValue>,
-        data.pillar,
-        score,
-      ),
+      assessment: assessmentFrom(saved as unknown as Record<string, JsonValue>, data.pillar, score),
       score,
       cpi,
       updatedScores: nextScores,
@@ -637,7 +638,9 @@ export const deleteEvidence = createServerFn({ method: "POST" })
 
 export const rewriteExecutiveMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((v) => z.object({ text: z.string().min(10), contextType: z.string().min(1) }).parse(v))
+  .inputValidator((v) =>
+    z.object({ text: z.string().min(10), contextType: z.string().min(1) }).parse(v),
+  )
   .handler(async ({ data, context }) => {
     const output = await callAi(
       "You are an Indian corporate executive communication coach. Preserve meaning, remove hedging, increase clarity and authority. Return JSON keys rewritten_text and what_changed (array of specific changes).",

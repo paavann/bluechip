@@ -13,8 +13,7 @@ export const Route = createFileRoute("/_authenticated/career")({
       { property: "og:title", content: "C.A.R.E.E.R. Engine | BlueChip CareerOS" },
       {
         property: "og:description",
-        content:
-          "An authenticated six-pillar career intelligence workspace for BlueChip Members.",
+        content: "An authenticated six-pillar career intelligence workspace for BlueChip Members.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -33,9 +33,7 @@ export function clampScore(value: number, min = 0, max = 100): number {
 }
 
 /** Computes the canonical Career Power Index (CPI) as the rounded average of all six 1-100 area scores. */
-export function computeCpi(
-  scores: Partial<Record<CpiPillar, number | null | undefined>>,
-): number {
+export function computeCpi(scores: Partial<Record<CpiPillar, number | null | undefined>>): number {
   let total = 0;
   for (const pillar of CPI_PILLARS) {
     total += clampScore(Number(scores[pillar] ?? 0), 0, 100);
@@ -150,7 +148,10 @@ function isHeadingLine(line: string): boolean {
 }
 
 function isAllCapsScoreHeader(line: string): boolean {
-  const trimmed = line.replace(/\*\*/g, "").replace(/[:\-–]+$/, "").trim();
+  const trimmed = line
+    .replace(/\*\*/g, "")
+    .replace(/[:\-–]+$/, "")
+    .trim();
   if (trimmed.length < 5) return false;
   if (!/SCORE/i.test(trimmed)) return false;
   return !/[a-z]/.test(trimmed);
@@ -180,7 +181,9 @@ function extractFromHeadingSections(lines: string[], pillar?: CpiPillar): number
   }
 
   // Highest priority first; ties prefer the later (closing) heading
-  candidates.sort((a, b) => (b.priority !== a.priority ? b.priority - a.priority : b.index - a.index));
+  candidates.sort((a, b) =>
+    b.priority !== a.priority ? b.priority - a.priority : b.index - a.index,
+  );
 
   for (const { index } of candidates) {
     const headingLine = lines[index]!;
@@ -206,9 +209,7 @@ const SUBSCORE_LINE_RE =
   /^\s*[-–—*•]?\s*(?:thought\s+leadership|content\s+consistency|industry\s+recognition|signature\s+framework|profile\s+strength|network\s+building|engaging\s+insights|building\s+relationships|gravitas|communication\s+clarity|composure|decisiveness|room[-\s]reading|leverage|recruiter\s+discoverability|market\s+alignment|negotiation\s+readiness)\b/i;
 
 function extractFromLabelledFields(lines: string[], pillar?: CpiPillar): number | null {
-  const pillarPattern = pillar
-    ? `${pillar}`
-    : "clarity|authority|reach|evidence|energy|revenue";
+  const pillarPattern = pillar ? `${pillar}` : "clarity|authority|reach|evidence|energy|revenue";
   const labelRe = new RegExp(
     `(?:(?:your|overall|final|composite|total)\\s+(?:(?:${pillarPattern})\\s+)?score|(?:${pillarPattern})\\s+score|^\\s*(?:\\*\\*)?score(?:\\*\\*)?|overall\\s+(?:rating|index))\\s*(?:is|[:\\-–=])\\s*(.+)$`,
     "i",
@@ -300,7 +301,9 @@ function extractFromClosingSummary(lines: string[]): number | null {
     const clean = sanitizeScoreFragment(tail[i]!);
     if (hasDisallowedFractionOnly(clean) || SUBSCORE_LINE_RE.test(clean)) continue;
     if (!/(score|rating|index|stands\s+at)/i.test(clean)) continue;
-    const m = clean.match(/(?:score|rating|index|stands\s+at|is)\s*(?:of|at|is|:|=|-)?\s*\*{0,2}(\d{1,3})\*{0,2}\b(?!\s*%)/i);
+    const m = clean.match(
+      /(?:score|rating|index|stands\s+at|is)\s*(?:of|at|is|:|=|-)?\s*\*{0,2}(\d{1,3})\*{0,2}\b(?!\s*%)/i,
+    );
     if (m?.[1]) {
       const score = validScore(parseInt(m[1], 10));
       if (score !== null) return score;

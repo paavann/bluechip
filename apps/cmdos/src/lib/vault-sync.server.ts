@@ -1,8 +1,4 @@
-import {
-  computeVaultEvidenceScore,
-  type CpiPillar,
-  type PillarScores,
-} from "@bluechip/shared/cpi";
+import { computeVaultEvidenceScore, type CpiPillar, type PillarScores } from "@bluechip/shared/cpi";
 import { REWARD_BY_KEY } from "@bluechip/shared/rewards";
 import { buildUpdatedCareerScores, normalizeCheckedPillars } from "./cpi-helpers";
 import { grantCareerRewardForUser } from "./rewards.functions";
@@ -50,11 +46,7 @@ export async function syncVaultEvidenceScoreForUser(userId: string): Promise<{
         .from("career_proofs")
         .select("category, proof_type, metric, impact, description, polished_bullet, quality_score")
         .eq("user_id", userId),
-      supabaseAdmin
-        .from("career_scores")
-        .select("*")
-        .eq("user_id", userId)
-        .maybeSingle(),
+      supabaseAdmin.from("career_scores").select("*").eq("user_id", userId).maybeSingle(),
     ]);
 
   if (proofErr) throw new Error(proofErr.message);
@@ -75,17 +67,15 @@ export async function syncVaultEvidenceScoreForUser(userId: string): Promise<{
       ? nextCheckedPillars
       : normalizeCheckedPillars(nextCheckedPillars.filter((p) => p !== "evidence"));
 
-  const { error: upErr } = await supabaseAdmin
-    .from("career_scores")
-    .upsert(
-      {
-        user_id: userId,
-        ...nextScores,
-        checked_pillars: finalCheckedPillars,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "user_id" },
-    );
+  const { error: upErr } = await supabaseAdmin.from("career_scores").upsert(
+    {
+      user_id: userId,
+      ...nextScores,
+      checked_pillars: finalCheckedPillars,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "user_id" },
+  );
   if (upErr) throw new Error(upErr.message);
 
   const { error: pErr } = await supabaseAdmin

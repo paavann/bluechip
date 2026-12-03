@@ -52,8 +52,14 @@ describe("shared CPI helpers", () => {
   it("detects quantified proofs while rejecting text-only and [ADD NUMBER] placeholders", () => {
     assert.equal(isQuantifiedProof({ metric: "₹2.4Cr ARR, 28% faster" }), true);
     assert.equal(isQuantifiedProof({ impact: "Cut onboarding time by 35%" }), true);
-    assert.equal(isQuantifiedProof({ polished_bullet: "Led 12-person squad delivering $4M savings." }), true);
-    assert.equal(isQuantifiedProof({ description: "Scaled throughput from 200 to 900 req/s." }), true);
+    assert.equal(
+      isQuantifiedProof({ polished_bullet: "Led 12-person squad delivering $4M savings." }),
+      true,
+    );
+    assert.equal(
+      isQuantifiedProof({ description: "Scaled throughput from 200 to 900 req/s." }),
+      true,
+    );
 
     assert.equal(
       isQuantifiedProof({
@@ -135,10 +141,7 @@ describe("extractEngineScore multi-strategy parser", () => {
     );
 
     assert.equal(
-      extractEngineScore(
-        "## SUB-SCORES\n- Gravitas: 80/100\n\n## YOUR ENERGY SCORE\n84",
-        "energy",
-      ),
+      extractEngineScore("## SUB-SCORES\n- Gravitas: 80/100\n\n## YOUR ENERGY SCORE\n84", "energy"),
       84,
     );
 
@@ -152,18 +155,9 @@ describe("extractEngineScore multi-strategy parser", () => {
   });
 
   it("extracts numerator from X/100 and X out of 100 instead of 100", () => {
-    assert.equal(
-      extractEngineScore("## YOUR CLARITY SCORE\n**78/100**", "clarity"),
-      78,
-    );
-    assert.equal(
-      extractEngineScore("## YOUR CLARITY SCORE (1-100)\n83 out of 100", "clarity"),
-      83,
-    );
-    assert.equal(
-      extractEngineScore("### Overall Authority Score: 67/100", "authority"),
-      67,
-    );
+    assert.equal(extractEngineScore("## YOUR CLARITY SCORE\n**78/100**", "clarity"), 78);
+    assert.equal(extractEngineScore("## YOUR CLARITY SCORE (1-100)\n83 out of 100", "clarity"), 83);
+    assert.equal(extractEngineScore("### Overall Authority Score: 67/100", "authority"), 67);
   });
 
   it("ignores trailing numbers in closing action steps", () => {
@@ -212,10 +206,7 @@ In summary, your overall rating stands at 88/100 after this review.
 
   it("returns null cleanly when no valid 1-100 overall score exists", () => {
     assert.equal(extractEngineScore(""), null);
-    assert.equal(
-      extractEngineScore("Great job! Focus on 3 actions over the next 7 days."),
-      null,
-    );
+    assert.equal(extractEngineScore("Great job! Focus on 3 actions over the next 7 days."), null);
     assert.equal(
       extractEngineScore("## SSI BREAKDOWN\n- Profile Strength: 21/25\n- Leverage: 8/10"),
       null,

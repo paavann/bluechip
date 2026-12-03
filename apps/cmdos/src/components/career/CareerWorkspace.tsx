@@ -327,7 +327,8 @@ function AssessmentForm({
       });
       done();
     },
-    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Failed to save assessment"),
+    onError: (e: unknown) =>
+      toast.error(e instanceof Error ? e.message : "Failed to save assessment"),
   });
 
   const ask = async (nextTranscript = transcript) => {
@@ -445,7 +446,11 @@ function FieldInput({
   const base =
     "mt-2 w-full border border-border bg-card rounded-md px-3 py-3 outline-none focus:border-gold";
   return (
-    <label className={field.type === "textarea" ? "md:col-span-2 text-sm font-medium" : "text-sm font-medium"}>
+    <label
+      className={
+        field.type === "textarea" ? "md:col-span-2 text-sm font-medium" : "text-sm font-medium"
+      }
+    >
       {field.label}
       {field.optional && <span className="text-muted-foreground"> · optional</span>}
       {field.type === "textarea" ? (
@@ -456,12 +461,7 @@ function FieldInput({
           className={`${base} min-h-28`}
         />
       ) : field.type === "select" ? (
-        <select
-          required
-          value={value}
-          onChange={(e) => set(e.target.value)}
-          className={base}
-        >
+        <select required value={value} onChange={(e) => set(e.target.value)} className={base}>
           <option value="">Select</option>
           {field.options?.map((o) => (
             <option key={o}>{o}</option>
@@ -549,7 +549,9 @@ function ResultView({
           >
             <p className="text-xs uppercase tracking-[0.3em] text-gold">{name} score</p>
             <ScoreRing score={result.score} />
-            <p className="mt-7 max-w-2xl mx-auto text-xl font-display font-bold">{result.verdict}</p>
+            <p className="mt-7 max-w-2xl mx-auto text-xl font-display font-bold">
+              {result.verdict}
+            </p>
             <div className="mt-10 pt-5 border-t border-gold/20 text-xs text-gold">
               BlueChip CareerOS · Member
             </div>
@@ -758,9 +760,7 @@ function EvidenceVault({ snapshot }: { snapshot: WorkspaceSnapshot }) {
     try {
       const res = await remove({ data: { id } });
       await invalidateCareerSync(qc);
-      toast.success(
-        `Achievement removed · Evidence ${res.evidenceScore} · CPI ${res.cpi}`,
-      );
+      toast.success(`Achievement removed · Evidence ${res.evidenceScore} · CPI ${res.cpi}`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not delete achievement");
     }
@@ -830,7 +830,11 @@ function EvidenceVault({ snapshot }: { snapshot: WorkspaceSnapshot }) {
               />
               <p className="mt-2 text-xs text-muted-foreground">{draft.quality_note}</p>
               <Button onClick={() => void doSave()} disabled={saving} className="mt-3">
-                {saving ? <LoaderCircle className="size-4 animate-spin" /> : <Check className="size-4" />}{" "}
+                {saving ? (
+                  <LoaderCircle className="size-4 animate-spin" />
+                ) : (
+                  <Check className="size-4" />
+                )}{" "}
                 Save to vault
               </Button>
             </div>
@@ -866,7 +870,9 @@ function EvidenceVault({ snapshot }: { snapshot: WorkspaceSnapshot }) {
                   {entry.quality_score != null ? `${entry.quality_score}/100` : "Proof"}
                 </span>
               </div>
-              {entry.title && <h3 className="mt-2 font-display font-bold text-sm">{entry.title}</h3>}
+              {entry.title && (
+                <h3 className="mt-2 font-display font-bold text-sm">{entry.title}</h3>
+              )}
               <p className="mt-2 text-sm">{String(entry.polished_bullet)}</p>
               {entry.quality_note && (
                 <p className="mt-2 text-xs text-muted-foreground">{String(entry.quality_note)}</p>
@@ -934,7 +940,11 @@ function EnergyRewrite({ rewrites }: { rewrites: EnergyRewriteItem[] }) {
           }
         }}
       >
-        {loading ? <LoaderCircle className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+        {loading ? (
+          <LoaderCircle className="size-4 animate-spin" />
+        ) : (
+          <Sparkles className="size-4" />
+        )}
         {loading ? "Strengthening your message..." : "Strengthen message"}
       </Button>
       {result && (
