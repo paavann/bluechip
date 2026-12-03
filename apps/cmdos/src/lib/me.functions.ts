@@ -5,7 +5,9 @@ import {
   getIstWeekStartIso,
   type DailyRewardStatus,
 } from "@bluechip/shared/rewards";
+import { computeCpi, type CpiPillar } from "@bluechip/shared/cpi";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { computeOnboardingBaseline, normalizeCheckedPillars } from "./cpi-helpers";
 import { fetchDailyRewardStatusForUser } from "./rewards.functions";
 
 export type MeData = {
@@ -48,6 +50,7 @@ export type MeData = {
     energy: number;
     revenue: number;
   };
+  checkedPillars: CpiPillar[];
   missions: Array<{
     id: string;
     title: string;
@@ -170,6 +173,7 @@ export const getMe = createServerFn({ method: "GET" })
         energy: scores.energy,
         revenue: scores.revenue,
       },
+      checkedPillars: normalizeCheckedPillars((scores as any).checked_pillars),
       missions,
       goalCompletionsToday: (goalDoneRes.data ?? []).map((r: any) => r.mission_slug),
       isAdmin,
@@ -378,55 +382,6 @@ const onboardingSchema = z.object({
   last_promotion: z.enum(["Within 1 year", "1–3 years", "3+ years", "Never promoted here"]),
 });
 
-function computeBaseline(d: z.infer<typeof onboardingSchema>) {
-  // Each dim is 0-25 baseline
-  let clarity = 5, authority = 5, reach = 5, evidence = 5, energy = 10, revenue = 5;
-
-  // LinkedIn drives Reach
-  if (d.linkedin_status === "Active") reach = 20;
-  else if (d.linkedin_status === "Needs work") reach = 10;
-  else reach = 3;
-
-  // Last promotion drives Clarity + Revenue
-  if (d.last_promotion === "Within 1 year") { clarity = 20; revenue = 18; }
-  else if (d.last_promotion === "1–3 years") { clarity = 15; revenue = 12; }
-  else if (d.last_promotion === "3+ years") { clarity = 10; revenue = 5; }
-  else { clarity = 7; revenue = 4; }
-
-  // Primary goal nudges
-  switch (d.primary_goal) {
-    case "Get promoted": authority += 8; evidence += 6; break;
-    case "Find a new job": clarity += 5; reach += 4; break;
-    case "Get a salary raise": revenue += 8; evidence += 5; break;
-    case "Build external visibility": reach += 8; authority += 6; break;
-    case "Grow my consulting income": revenue += 10; authority += 5; break;
-  }
-
-  // Challenge subtracts from the weakest area
-  switch (d.biggest_challenge) {
-    case "Invisible to leadership": authority = Math.max(2, authority - 5); break;
-    case "Stuck in same role 3+ years": clarity = Math.max(2, clarity - 4); break;
-    case "Job search not converting": evidence = Math.max(2, evidence - 4); break;
-    case "No personal brand online": reach = Math.max(2, reach - 5); break;
-    case "Can't negotiate my worth": revenue = Math.max(2, revenue - 4); break;
-  }
-
-  // Timeline → urgency boosts Energy
-  if (d.target_timeline === "3 months") energy = 22;
-  else if (d.target_timeline === "6 months") energy = 16;
-  else energy = 12;
-
-  const clamp = (n: number) => Math.max(0, Math.min(25, Math.round(n)));
-  return {
-    clarity: clamp(clarity),
-    authority: clamp(authority),
-    reach: clamp(reach),
-    evidence: clamp(evidence),
-    energy: clamp(energy),
-    revenue: clamp(revenue),
-  };
-}
-
 export const completeOnboarding = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => onboardingSchema.parse(d))
@@ -434,11 +389,8 @@ export const completeOnboarding = createServerFn({ method: "POST" })
     const { userId } = context;
     const { supabaseAdmin } = await import("@bluechip/supabase/server");
 
-    const baseline = computeBaseline(data);
-    const cpi = Math.round(
-      (baseline.clarity + baseline.authority + baseline.reach +
-       baseline.evidence + baseline.energy + baseline.revenue) / 6 * 4,
-    );
+    const baseline = computeOnboardingBaseline(data);
+    const cpi = computeCpi(baseline);
 
     const display_name = `${data.first_name} ${data.last_name}`.trim();
     const headline = `${data.job_title} · ${data.industry}`;

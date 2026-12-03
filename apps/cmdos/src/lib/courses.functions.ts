@@ -69,23 +69,6 @@ export const toggleModule = createServerFn({ method: "POST" })
       );
     if (upErr) throw new Error(upErr.message);
 
-    // Course-completion bonus to CPI score (one-time); courses no longer grant XP.
-    if (isNowFullyDone && !wasFullyDone) {
-      const { data: p } = await supabaseAdmin
-        .from("profiles")
-        .select("cpi_score")
-        .eq("id", userId)
-        .maybeSingle();
-      const current = p?.cpi_score ?? 0;
-      const bump = Math.min(100 - current, Math.max(1, Math.round(course.xp / 100)));
-      if (bump > 0) {
-        await supabaseAdmin
-          .from("profiles")
-          .update({ cpi_score: current + bump })
-          .eq("id", userId);
-      }
-    }
-
     return {
       completed: next,
       completedAt: course_completed_at,

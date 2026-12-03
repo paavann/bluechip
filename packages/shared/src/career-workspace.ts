@@ -103,13 +103,13 @@ export type Assessment = {
 
 export type EvidenceEntry = {
   id: string;
-  title: string;
-  proof_type: string;
+  title?: string;
+  proof_type?: string;
   category: string;
-  description: string;
-  impact: string;
-  metric: string;
-  proof_date: string | null;
+  description?: string;
+  impact?: string;
+  metric?: string;
+  proof_date?: string | null;
   polished_bullet: string;
   quality_score: number | null;
   quality_note: string;
@@ -120,9 +120,9 @@ export type EnergyRewrite = { id: string; context_type: string; rewritten_text: 
 
 export type WorkspaceSnapshot = {
   member: { id: string; role_title: string | null; industry: string | null; career_goal: string | null; target_timeline: string | null };
-  cpi: number;
-  checkedPillars: Pillar[];
-  scores: Record<Pillar, number>;
+  cpi?: number;
+  checkedPillars?: Pillar[];
+  scores: Partial<Record<Pillar, number>>;
   latest: Partial<Record<Pillar, Assessment>>;
   evidence: EvidenceEntry[];
   rewrites: EnergyRewrite[];
