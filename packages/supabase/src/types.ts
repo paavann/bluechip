@@ -128,11 +128,12 @@ export type Database = {
           framework_strength_score: number
           framework_structure: Json
           id: string
-          member_id: string
+          member_id: string | null
           recognition_score: number
           score_reasoning: string
           this_weeks_action: string
           thought_leadership_score: number
+          user_id: string | null
         }
         Insert: {
           authority_audit: string
@@ -146,11 +147,12 @@ export type Database = {
           framework_strength_score: number
           framework_structure?: Json
           id?: string
-          member_id: string
+          member_id?: string | null
           recognition_score: number
           score_reasoning: string
           this_weeks_action: string
           thought_leadership_score: number
+          user_id?: string | null
         }
         Update: {
           authority_audit?: string
@@ -164,11 +166,12 @@ export type Database = {
           framework_strength_score?: number
           framework_structure?: Json
           id?: string
-          member_id?: string
+          member_id?: string | null
           recognition_score?: number
           score_reasoning?: string
           this_weeks_action?: string
           thought_leadership_score?: number
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -182,37 +185,52 @@ export type Database = {
       }
       career_proofs: {
         Row: {
+          category: string | null
           created_at: string
           description: string
           id: string
           impact: string
           metric: string
+          polished_bullet: string
           proof_date: string | null
           proof_type: string
+          quality_note: string
+          quality_score: number | null
+          raw_input: string
           title: string
           updated_at: string
           user_id: string
         }
         Insert: {
+          category?: string | null
           created_at?: string
           description?: string
           id?: string
           impact?: string
           metric?: string
+          polished_bullet?: string
           proof_date?: string | null
           proof_type: string
+          quality_note?: string
+          quality_score?: number | null
+          raw_input?: string
           title: string
           updated_at?: string
           user_id: string
         }
         Update: {
+          category?: string | null
           created_at?: string
           description?: string
           id?: string
           impact?: string
           metric?: string
+          polished_bullet?: string
           proof_date?: string | null
           proof_type?: string
+          quality_note?: string
+          quality_score?: number | null
+          raw_input?: string
           title?: string
           updated_at?: string
           user_id?: string
@@ -230,6 +248,7 @@ export type Database = {
       career_scores: {
         Row: {
           authority: number
+          checked_pillars: string[]
           clarity: number
           energy: number
           evidence: number
@@ -240,6 +259,7 @@ export type Database = {
         }
         Insert: {
           authority?: number
+          checked_pillars?: string[]
           clarity?: number
           energy?: number
           evidence?: number
@@ -250,6 +270,7 @@ export type Database = {
         }
         Update: {
           authority?: number
+          checked_pillars?: string[]
           clarity?: number
           energy?: number
           evidence?: number
@@ -269,7 +290,7 @@ export type Database = {
           id: string
           market_gap_analysis: string
           market_gap_score: number
-          member_id: string
+          member_id: string | null
           north_star_role: string
           persona_statement: string
           positioning_headlines: Json
@@ -277,6 +298,7 @@ export type Database = {
           score_reasoning: string
           specificity_score: number
           upskill_plan: string
+          user_id: string | null
           velocity_score: number
         }
         Insert: {
@@ -287,7 +309,7 @@ export type Database = {
           id?: string
           market_gap_analysis: string
           market_gap_score: number
-          member_id: string
+          member_id?: string | null
           north_star_role: string
           persona_statement: string
           positioning_headlines?: Json
@@ -295,6 +317,7 @@ export type Database = {
           score_reasoning: string
           specificity_score: number
           upskill_plan: string
+          user_id?: string | null
           velocity_score: number
         }
         Update: {
@@ -305,7 +328,7 @@ export type Database = {
           id?: string
           market_gap_analysis?: string
           market_gap_score?: number
-          member_id?: string
+          member_id?: string | null
           north_star_role?: string
           persona_statement?: string
           positioning_headlines?: Json
@@ -313,6 +336,7 @@ export type Database = {
           score_reasoning?: string
           specificity_score?: number
           upskill_plan?: string
+          user_id?: string | null
           velocity_score?: number
         }
         Relationships: [
@@ -377,27 +401,30 @@ export type Database = {
           context_type: string
           created_at: string
           id: string
-          member_id: string
+          member_id: string | null
           original_text: string
           rewritten_text: string
+          user_id: string | null
           what_changed: Json
         }
         Insert: {
           context_type: string
           created_at?: string
           id?: string
-          member_id: string
+          member_id?: string | null
           original_text: string
           rewritten_text: string
+          user_id?: string | null
           what_changed?: Json
         }
         Update: {
           context_type?: string
           created_at?: string
           id?: string
-          member_id?: string
+          member_id?: string | null
           original_text?: string
           rewritten_text?: string
+          user_id?: string | null
           what_changed?: Json
         }
         Relationships: [
@@ -423,10 +450,11 @@ export type Database = {
           followup_transcript: Json
           form_data: Json
           id: string
-          member_id: string
+          member_id: string | null
           practice_checks: Json
           presence_audit: string
           score_reasoning: string
+          user_id: string | null
           weekly_practice: Json
         }
         Insert: {
@@ -441,10 +469,11 @@ export type Database = {
           followup_transcript?: Json
           form_data?: Json
           id?: string
-          member_id: string
+          member_id?: string | null
           practice_checks?: Json
           presence_audit: string
           score_reasoning: string
+          user_id?: string | null
           weekly_practice?: Json
         }
         Update: {
@@ -459,10 +488,11 @@ export type Database = {
           followup_transcript?: Json
           form_data?: Json
           id?: string
-          member_id?: string
+          member_id?: string | null
           practice_checks?: Json
           presence_audit?: string
           score_reasoning?: string
+          user_id?: string | null
           weekly_practice?: Json
         }
         Relationships: [
@@ -854,12 +884,13 @@ export type Database = {
           form_data: Json
           id: string
           insights_score: number
-          member_id: string
+          member_id: string | null
           reach_score: number
           relationships_score: number
           score_reasoning: string
           seven_day_sprint: Json
           thirty_day_trajectory: Json
+          user_id: string | null
           visibility_audit: string
         }
         Insert: {
@@ -870,12 +901,13 @@ export type Database = {
           form_data?: Json
           id?: string
           insights_score: number
-          member_id: string
+          member_id?: string | null
           reach_score: number
           relationships_score: number
           score_reasoning: string
           seven_day_sprint?: Json
           thirty_day_trajectory?: Json
+          user_id?: string | null
           visibility_audit: string
         }
         Update: {
@@ -886,12 +918,13 @@ export type Database = {
           form_data?: Json
           id?: string
           insights_score?: number
-          member_id?: string
+          member_id?: string | null
           reach_score?: number
           relationships_score?: number
           score_reasoning?: string
           seven_day_sprint?: Json
           thirty_day_trajectory?: Json
+          user_id?: string | null
           visibility_audit?: string
         }
         Relationships: [
@@ -916,11 +949,12 @@ export type Database = {
           market_range_high: number
           market_range_low: number
           market_range_median: number
-          member_id: string
+          member_id: string | null
           negotiation_readiness_score: number
           revenue_score: number
           score_reasoning: string
           sources_used: Json
+          user_id: string | null
         }
         Insert: {
           created_at?: string
@@ -933,11 +967,12 @@ export type Database = {
           market_range_high: number
           market_range_low: number
           market_range_median: number
-          member_id: string
+          member_id?: string | null
           negotiation_readiness_score: number
           revenue_score: number
           score_reasoning: string
           sources_used?: Json
+          user_id?: string | null
         }
         Update: {
           created_at?: string
@@ -950,11 +985,12 @@ export type Database = {
           market_range_high?: number
           market_range_low?: number
           market_range_median?: number
-          member_id?: string
+          member_id?: string | null
           negotiation_readiness_score?: number
           revenue_score?: number
           score_reasoning?: string
           sources_used?: Json
+          user_id?: string | null
         }
         Relationships: [
           {

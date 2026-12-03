@@ -3,7 +3,7 @@
 ## 1. Database Migration & Supabase Types
 
 - [x] 1.1 Create `packages/supabase/supabase/migrations/20261203000001_one_clear_cpi_score.sql` adding `checked_pillars text[] NOT NULL DEFAULT '{}'::text[]` to `public.career_scores`, extending `public.career_proofs` with `category`, `raw_input`, `polished_bullet`, `quality_score`, and `quality_note`, adding `user_id uuid REFERENCES auth.users(id) ON DELETE CASCADE` (with nullable `member_id` and active-member RLS policies via `public.is_active_member(auth.uid())`) to `clarity_sessions`, `authority_sessions`, `reach_sessions`, `energy_sessions`, `energy_rewrites`, and `revenue_sessions`, backfilling `checked_pillars` from `reward_claims` / `xp_events`, normalizing legacy `0–25` onboarding area rows to `1–100`, and recomputing `profiles.cpi_score` as `ROUND((clarity + authority + reach + evidence + energy + revenue)::numeric / 6.0)::integer`; verify the migration applies cleanly to Supabase
-- [ ] 1.2 Update [types.ts](file:///home/pavan/proj/bluechip/bluechip/packages/supabase/src/types.ts) with the added `career_scores`, `career_proofs`, `*_sessions`, and `energy_rewrites` columns; verify `pnpm --filter @bluechip/supabase typecheck` passes
+- [x] 1.2 Update [types.ts](file:///home/pavan/proj/bluechip/bluechip/packages/supabase/src/types.ts) with the added `career_scores`, `career_proofs`, `*_sessions`, and `energy_rewrites` columns; verify `pnpm --filter @bluechip/supabase typecheck` passes
 
 ## 2. Shared CPI Math, Score Parser & Unit Tests
 
