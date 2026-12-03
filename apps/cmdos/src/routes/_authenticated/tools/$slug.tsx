@@ -1,5 +1,8 @@
+import { useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, CheckCircle2, Sparkles } from "lucide-react";
+import { EngineModal } from "@/components/engines/EngineModal";
+import { useMe } from "@/components/layout/AppShell";
 import { TOOLS } from "./index";
 
 export const Route = createFileRoute("/_authenticated/tools/$slug")({
@@ -22,7 +25,11 @@ export const Route = createFileRoute("/_authenticated/tools/$slug")({
 
 function ToolDetail() {
   const { tool } = Route.useLoaderData();
+  const { data } = useMe();
+  const [engineOpen, setEngineOpen] = useState(false);
   const Icon = tool.icon;
+  const liveScore = data?.scores[tool.slug] ?? 0;
+
   return (
     <div className="max-w-5xl mx-auto px-6 py-10 space-y-8">
       <Link to="/tools" className="text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
@@ -43,7 +50,7 @@ function ToolDetail() {
             </div>
           </div>
           <div className="text-right">
-            <div className="font-display font-black text-6xl text-gradient-brand">{tool.score}</div>
+            <div className="font-display font-black text-6xl text-gradient-brand">{liveScore}</div>
             <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">your score</div>
           </div>
         </div>
@@ -64,13 +71,23 @@ function ToolDetail() {
         <div className="glass rounded-2xl p-6 flex flex-col">
           <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Recruiter lens</div>
           <p className="font-display font-semibold text-lg mt-2 leading-snug">"Would I shortlist this person first?"</p>
-          <button className="mt-auto pt-6">
-            <span className="block w-full py-3 rounded-xl bg-gradient-brand font-bold text-sm text-white">
+          <button
+            type="button"
+            onClick={() => setEngineOpen(true)}
+            className="mt-auto pt-6 w-full text-left cursor-pointer"
+          >
+            <span className="block w-full py-3 rounded-xl bg-gradient-brand font-bold text-sm text-white text-center hover:opacity-90 transition-opacity">
               Run engine →
             </span>
           </button>
         </div>
       </div>
+
+      <EngineModal
+        pillar={engineOpen ? tool.slug : null}
+        currentScore={liveScore}
+        onClose={() => setEngineOpen(false)}
+      />
     </div>
   );
 }

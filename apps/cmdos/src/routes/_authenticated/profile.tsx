@@ -250,7 +250,7 @@ function CpiBreakdown({ cpi, scores }: { cpi: number; scores: MeScores }) {
               <div className="h-2 rounded-full bg-white/5 overflow-hidden">
                 <div
                   className="h-full bg-gradient-brand transition-all"
-                  style={{ width: `${Math.min(100, (e.value / 25) * 100)}%` }}
+                  style={{ width: `${Math.min(100, Math.max(0, e.value))}%` }}
                 />
               </div>
             </div>
@@ -277,7 +277,7 @@ function RadarChart({ entries }: { entries: { label: string; value: number }[] }
   const n = entries.length;
   const point = (i: number, v: number) => {
     const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
-    const ratio = Math.min(1, v / 25);
+    const ratio = Math.min(1, Math.max(0, v / 100));
     return [cx + Math.cos(angle) * r * ratio, cy + Math.sin(angle) * r * ratio];
   };
   const axis = (i: number) => {

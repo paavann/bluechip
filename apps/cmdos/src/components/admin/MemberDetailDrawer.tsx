@@ -1,3 +1,4 @@
+import { computeCpi } from "@bluechip/shared/cpi";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
@@ -45,7 +46,7 @@ function daysSince(iso: string | null) {
 }
 
 function cpiFromScores(s: AdminMemberRow["scores"]) {
-  return Math.round((s.clarity + s.authority + s.reach + s.evidence + s.energy + s.revenue) / 6);
+  return computeCpi(s);
 }
 
 export function MemberDetailDrawer({

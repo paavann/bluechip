@@ -180,7 +180,7 @@ function CourseDetail() {
       qc.invalidateQueries({ queryKey: ["course-progress"] });
       qc.invalidateQueries({ queryKey: ["me"] });
       if (res.justCompleted) {
-        toast.success("🏆 Course completed! CPI score boosted.");
+        toast.success("🏆 Course completed!");
       } else if (res.completed.includes(moduleIndex)) {
         toast.success("Module marked complete");
         setJustCompleted(moduleIndex);
