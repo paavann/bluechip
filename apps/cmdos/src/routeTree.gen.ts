@@ -13,6 +13,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as CareerRouteImport } from './routes/career'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedStoreRouteImport } from './routes/_authenticated/store'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedMissionsRouteImport } from './routes/_authenticated/missions'
 import { Route as AuthenticatedJourneyRouteImport } from './routes/_authenticated/journey'
@@ -49,6 +50,11 @@ const AuthenticatedRoute = AuthenticatedRouteImport.update({
 const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedStoreRoute = AuthenticatedStoreRouteImport.update({
+  id: '/store',
+  path: '/store',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
@@ -158,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/journey': typeof AuthenticatedJourneyRoute
   '/missions': typeof AuthenticatedMissionsRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/store': typeof AuthenticatedStoreRoute
   '/admin/ai-usage': typeof AuthenticatedAdminAiUsageRoute
   '/admin/members': typeof AuthenticatedAdminMembersRoute
   '/admin/missions': typeof AuthenticatedAdminMissionsRoute
@@ -179,6 +186,7 @@ export interface FileRoutesByTo {
   '/journey': typeof AuthenticatedJourneyRoute
   '/missions': typeof AuthenticatedMissionsRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/store': typeof AuthenticatedStoreRoute
   '/': typeof AuthenticatedIndexRoute
   '/admin/ai-usage': typeof AuthenticatedAdminAiUsageRoute
   '/admin/members': typeof AuthenticatedAdminMembersRoute
@@ -204,6 +212,7 @@ export interface FileRoutesById {
   '/_authenticated/journey': typeof AuthenticatedJourneyRoute
   '/_authenticated/missions': typeof AuthenticatedMissionsRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/_authenticated/store': typeof AuthenticatedStoreRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/admin/ai-usage': typeof AuthenticatedAdminAiUsageRoute
   '/_authenticated/admin/members': typeof AuthenticatedAdminMembersRoute
@@ -230,6 +239,7 @@ export interface FileRouteTypes {
     | '/journey'
     | '/missions'
     | '/profile'
+    | '/store'
     | '/admin/ai-usage'
     | '/admin/members'
     | '/admin/missions'
@@ -251,6 +261,7 @@ export interface FileRouteTypes {
     | '/journey'
     | '/missions'
     | '/profile'
+    | '/store'
     | '/'
     | '/admin/ai-usage'
     | '/admin/members'
@@ -275,6 +286,7 @@ export interface FileRouteTypes {
     | '/_authenticated/journey'
     | '/_authenticated/missions'
     | '/_authenticated/profile'
+    | '/_authenticated/store'
     | '/_authenticated/'
     | '/_authenticated/admin/ai-usage'
     | '/_authenticated/admin/members'
@@ -323,6 +335,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/store': {
+      id: '/_authenticated/store'
+      path: '/store'
+      fullPath: '/store'
+      preLoaderRoute: typeof AuthenticatedStoreRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/profile': {
@@ -491,6 +510,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedJourneyRoute: typeof AuthenticatedJourneyRoute
   AuthenticatedMissionsRoute: typeof AuthenticatedMissionsRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedStoreRoute: typeof AuthenticatedStoreRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedAiSlugRoute: typeof AuthenticatedAiSlugRoute
   AuthenticatedToolsSlugRoute: typeof AuthenticatedToolsSlugRoute
@@ -507,6 +527,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedJourneyRoute: AuthenticatedJourneyRoute,
   AuthenticatedMissionsRoute: AuthenticatedMissionsRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedStoreRoute: AuthenticatedStoreRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedAiSlugRoute: AuthenticatedAiSlugRoute,
   AuthenticatedToolsSlugRoute: AuthenticatedToolsSlugRoute,
