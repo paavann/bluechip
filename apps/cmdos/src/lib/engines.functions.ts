@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { getIstWeekStartIso, REWARD_BY_KEY } from "@bluechip/shared/rewards";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { grantCareerRewardForUser } from "./rewards.functions";
 
 const PILLARS = ["clarity", "authority", "reach", "evidence", "energy", "revenue"] as const;
 
@@ -65,9 +67,13 @@ export const runEngineAnalysis = createServerFn({ method: "POST" })
 
     const score = extractScore(content);
 
-    // Update career_scores + recompute CPI when we got a valid score
+    // Update career_scores + recompute CPI and award weekly pillar check reward when we got a valid score
     let updatedScores: Record<string, number> | null = null;
     let newCpi: number | null = null;
+    let xpAwarded = 0;
+    let coinsAwarded = 0;
+    let dailyCapReached = false;
+    let alreadyClaimed = false;
     if (score !== null) {
       const { supabaseAdmin } = await import("@bluechip/supabase/server");
       const { data: existing } = await supabaseAdmin
@@ -100,6 +106,22 @@ export const runEngineAnalysis = createServerFn({ method: "POST" })
         .eq("id", userId);
       if (pErr) throw new Error(pErr.message);
 
+      const weekStart = getIstWeekStartIso();
+      const rule = REWARD_BY_KEY.pillar_check;
+      const reward = await grantCareerRewardForUser({
+        userId,
+        actionType: "pillar_check",
+        requestedXp: rule.xp,
+        requestedCoins: rule.coins,
+        claimKey: `pillar_check:${data.pillar}:${weekStart}`,
+        source: `pillar_check:${data.pillar}`,
+        reason: `Pillar check: ${engine.domain}`,
+      });
+      xpAwarded = reward.awardedXp;
+      coinsAwarded = reward.awardedCoins;
+      dailyCapReached = reward.dailyCapReached;
+      alreadyClaimed = reward.alreadyClaimed;
+
       updatedScores = next;
       newCpi = cpi;
     }
@@ -110,5 +132,9 @@ export const runEngineAnalysis = createServerFn({ method: "POST" })
       pillar: data.pillar,
       updatedScores,
       cpi: newCpi,
+      xpAwarded,
+      coinsAwarded,
+      dailyCapReached,
+      alreadyClaimed,
     };
   });

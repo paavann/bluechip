@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { getIstDateIso, getIstWeekStartIso, REWARD_BY_KEY } from "@bluechip/shared/rewards";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { grantCareerRewardForUser } from "./rewards.functions";
 
 const milestoneSchema = z.object({
   id: z.string().uuid().optional(),
@@ -83,10 +85,7 @@ const weeklyReviewSchema = z.object({
 });
 
 function startOfWeekIso() {
-  const date = new Date();
-  const day = date.getUTCDay();
-  date.setUTCDate(date.getUTCDate() - (day === 0 ? 6 : day - 1));
-  return date.toISOString().slice(0, 10);
+  return getIstWeekStartIso();
 }
 
 const FOUNDATION_ACTIONS = [
@@ -118,44 +117,51 @@ export const getCommandCenter = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     const weekStart = startOfWeekIso();
-    const [goalRes, completionRes, xpRes, proofRes, reviewRes, weeklyCompletionRes] = await Promise.all([
-      supabase
-        .from("diamond_goals")
-        .select("id, title, target_role, target_date, timeline, progress, status, goal_milestones(id, title, description, target_date, completed, completed_at, sort_order)")
-        .eq("member_id", userId)
-        .order("updated_at", { ascending: false })
-        .limit(1)
-        .maybeSingle(),
-      supabase
-        .from("goal_mission_completions")
-        .select("mission_slug")
-        .eq("user_id", userId)
-        .like("mission_slug", "diamond-foundation:%"),
-      supabase
-        .from("xp_events")
-        .select("id, amount, source, created_at")
-        .eq("user_id", userId)
-        .order("created_at", { ascending: false })
-        .limit(50),
-      supabase
-        .from("career_proofs")
-        .select("id, title, proof_type, description, impact, metric, proof_date, created_at")
-        .eq("user_id", userId)
-        .order("proof_date", { ascending: false, nullsFirst: false })
-        .order("created_at", { ascending: false }),
-      supabase
-        .from("weekly_reviews")
-        .select("id, week_start, moved_forward, blockers, next_priority")
-        .eq("user_id", userId)
-        .eq("week_start", weekStart)
-        .maybeSingle(),
-      supabase
-        .from("goal_mission_completions")
-        .select("mission_slug, xp_awarded, completed_on")
-        .eq("user_id", userId)
-        .like("mission_slug", "%:weekly:%")
-        .gte("completed_on", weekStart),
-    ]);
+    const todayIst = getIstDateIso();
+    const [goalRes, completionRes, xpRes, proofRes, reviewRes, weeklyCompletionRes, claimsRes] =
+      await Promise.all([
+        supabase
+          .from("diamond_goals")
+          .select("id, title, target_role, target_date, timeline, progress, status, goal_milestones(id, title, description, target_date, completed, completed_at, sort_order)")
+          .eq("member_id", userId)
+          .order("updated_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        supabase
+          .from("goal_mission_completions")
+          .select("mission_slug")
+          .eq("user_id", userId)
+          .like("mission_slug", "diamond-foundation:%"),
+        supabase
+          .from("xp_events")
+          .select("id, amount, coins_delta, event_kind, source, reason, ist_date, created_at")
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false })
+          .limit(50),
+        supabase
+          .from("career_proofs")
+          .select("id, title, proof_type, description, impact, metric, proof_date, created_at")
+          .eq("user_id", userId)
+          .order("proof_date", { ascending: false, nullsFirst: false })
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("weekly_reviews")
+          .select("id, week_start, moved_forward, blockers, next_priority")
+          .eq("user_id", userId)
+          .eq("week_start", weekStart)
+          .maybeSingle(),
+        supabase
+          .from("goal_mission_completions")
+          .select("mission_slug, xp_awarded, completed_on")
+          .eq("user_id", userId)
+          .like("mission_slug", "%:weekly:%")
+          .gte("completed_on", weekStart),
+        supabase
+          .from("reward_claims")
+          .select("action_type, claim_key, ist_date")
+          .eq("user_id", userId)
+          .gte("ist_date", weekStart),
+      ]);
 
     if (goalRes.error) throw new Error(goalRes.error.message);
     if (completionRes.error) throw new Error(completionRes.error.message);
@@ -163,6 +169,7 @@ export const getCommandCenter = createServerFn({ method: "GET" })
     if (proofRes.error) throw new Error(proofRes.error.message);
     if (reviewRes.error) throw new Error(reviewRes.error.message);
     if (weeklyCompletionRes.error) throw new Error(weeklyCompletionRes.error.message);
+    if (claimsRes.error) throw new Error(claimsRes.error.message);
 
     const row = goalRes.data as any;
     const goal: DiamondGoal | null = row
@@ -178,6 +185,14 @@ export const getCommandCenter = createServerFn({ method: "GET" })
         }
       : null;
     const completed = new Set((completionRes.data ?? []).map((item: any) => item.mission_slug));
+    const claims = claimsRes.data ?? [];
+    const proofsRewardedToday = claims.filter(
+      (claim) => claim.action_type === "career_proof" && claim.ist_date === todayIst,
+    ).length;
+    const pillarChecksThisWeek = claims
+      .filter((claim) => claim.action_type === "pillar_check" && claim.claim_key)
+      .map((claim) => String(claim.claim_key).split(":")[1] ?? "")
+      .filter(Boolean);
 
     return {
       goal,
@@ -188,12 +203,18 @@ export const getCommandCenter = createServerFn({ method: "GET" })
       recentXp: xpRes.data ?? [],
       proofs: (proofRes.data ?? []) satisfies CareerProof[],
       weeklyReview: (reviewRes.data ?? null) as WeeklyReview | null,
+      proofsRewardedToday,
+      pillarChecksThisWeek,
       weeklyProgress: {
         weekStart,
         completedActions: (weeklyCompletionRes.data ?? []).length,
         completedSlugs: (weeklyCompletionRes.data ?? []).map((item) => item.mission_slug.split(":weekly:")[0]),
         xp: (xpRes.data ?? [])
-          .filter((event) => event.created_at.slice(0, 10) >= weekStart)
+          .filter(
+            (event) =>
+              (event.ist_date ?? event.created_at.slice(0, 10)) >= weekStart &&
+              (event.event_kind === "earn" || event.event_kind === "legacy"),
+          )
           .reduce((sum, event) => sum + event.amount, 0),
       },
     };
@@ -212,12 +233,54 @@ export const saveCareerProof = createServerFn({ method: "POST" })
       metric: data.metric,
       proof_date: data.proofDate ?? null,
     };
-    const query = data.id
-      ? context.supabase.from("career_proofs").update(row).eq("id", data.id).eq("user_id", context.userId)
-      : context.supabase.from("career_proofs").insert(row);
-    const { error } = await query;
+
+    if (data.id) {
+      const { error } = await context.supabase
+        .from("career_proofs")
+        .update(row)
+        .eq("id", data.id)
+        .eq("user_id", context.userId);
+      if (error) throw new Error(error.message);
+      return {
+        ok: true,
+        id: data.id,
+        xpAwarded: 0,
+        coinsAwarded: 0,
+        dailyCapReached: false,
+        actionLimitReached: false,
+        dailyXpUsed: 0,
+        dailyCoinsUsed: 0,
+      };
+    }
+
+    const { data: inserted, error } = await context.supabase
+      .from("career_proofs")
+      .insert(row)
+      .select("id")
+      .single();
     if (error) throw new Error(error.message);
-    return { ok: true };
+
+    const rule = REWARD_BY_KEY.career_proof;
+    const reward = await grantCareerRewardForUser({
+      userId: context.userId,
+      actionType: "career_proof",
+      requestedXp: rule.xp,
+      requestedCoins: rule.coins,
+      claimKey: null,
+      source: "career_proof",
+      reason: `Career Proof: ${data.title}`,
+    });
+
+    return {
+      ok: true,
+      id: inserted.id,
+      xpAwarded: reward.awardedXp,
+      coinsAwarded: reward.awardedCoins,
+      dailyCapReached: reward.dailyCapReached,
+      actionLimitReached: reward.actionLimitReached,
+      dailyXpUsed: reward.dailyXpUsed,
+      dailyCoinsUsed: reward.dailyCoinsUsed,
+    };
   });
 
 export const deleteCareerProof = createServerFn({ method: "POST" })
@@ -233,15 +296,53 @@ export const saveWeeklyReview = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => weeklyReviewSchema.parse(input))
   .handler(async ({ data, context }) => {
+    const weekStart = startOfWeekIso();
     const { error } = await context.supabase.from("weekly_reviews").upsert({
       user_id: context.userId,
-      week_start: startOfWeekIso(),
+      week_start: weekStart,
       moved_forward: data.movedForward,
       blockers: data.blockers,
       next_priority: data.nextPriority,
     }, { onConflict: "user_id,week_start" });
     if (error) throw new Error(error.message);
-    return { ok: true };
+
+    const hasContent = Boolean(
+      data.movedForward.trim() || data.blockers.trim() || data.nextPriority.trim(),
+    );
+    if (!hasContent) {
+      return {
+        ok: true,
+        xpAwarded: 0,
+        coinsAwarded: 0,
+        dailyCapReached: false,
+        alreadyClaimed: false,
+        emptyReflection: true,
+        dailyXpUsed: 0,
+        dailyCoinsUsed: 0,
+      };
+    }
+
+    const rule = REWARD_BY_KEY.weekly_review;
+    const reward = await grantCareerRewardForUser({
+      userId: context.userId,
+      actionType: "weekly_review",
+      requestedXp: rule.xp,
+      requestedCoins: rule.coins,
+      claimKey: `weekly_review:${weekStart}`,
+      source: `weekly_review:${weekStart}`,
+      reason: `Weekly Career Review (${weekStart})`,
+    });
+
+    return {
+      ok: true,
+      xpAwarded: reward.awardedXp,
+      coinsAwarded: reward.awardedCoins,
+      dailyCapReached: reward.dailyCapReached,
+      alreadyClaimed: reward.alreadyClaimed,
+      emptyReflection: false,
+      dailyXpUsed: reward.dailyXpUsed,
+      dailyCoinsUsed: reward.dailyCoinsUsed,
+    };
   });
 
 export const saveDiamondGoal = createServerFn({ method: "POST" })

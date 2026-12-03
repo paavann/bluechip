@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import {
   getJobStageLabel,
+  JOB_STAGE_COINS,
   JOB_STAGE_LABELS,
   JOB_STAGE_XP,
   JOB_STAGES,
@@ -10,6 +11,7 @@ import {
 } from "@bluechip/shared/jobs";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { UrlExtractionResult } from "./job-url-extract";
+import { grantCareerRewardForUser } from "./rewards.functions";
 
 export const STAGES = JOB_STAGES;
 export type Stage = JobStage;
@@ -94,6 +96,7 @@ export const createJob = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@bluechip/supabase/server");
     const now = new Date().toISOString();
     const xp = JOB_STAGE_XP[data.stage] ?? 0;
+    const coins = JOB_STAGE_COINS[data.stage] ?? 0;
 
     const { data: row, error } = await supabaseAdmin
       .from("jobs")
@@ -108,19 +111,44 @@ export const createJob = createServerFn({ method: "POST" })
       .single();
     if (error) throw new Error(error.message);
 
-    if (xp > 0) {
-      const { error: xpErr } = await supabaseAdmin.rpc("award_xp", {
-        _user_id: userId,
-        _amount: xp,
-        _source: `job_stage:${data.stage}`,
-        _coins: 0,
+    let xpAwarded = 0;
+    let coinsAwarded = 0;
+    let dailyCapReached = false;
+    let dailyXpUsed = 0;
+    let dailyCoinsUsed = 0;
+
+    if (xp > 0 || coins > 0) {
+      const stagePrefix =
+        data.stage === "applied"
+          ? "Job Applied"
+          : data.stage === "interview"
+            ? "Reached Interview"
+            : data.stage === "offer"
+              ? "Job Offer Received"
+              : "Job Stage";
+      const reward = await grantCareerRewardForUser({
+        userId,
+        actionType: "job_stage",
+        requestedXp: xp,
+        requestedCoins: coins,
+        claimKey: `job_stage:${row.id}:${data.stage}`,
+        source: `job_stage:${data.stage}`,
+        reason: `${stagePrefix}: ${data.company} — ${data.role}`,
       });
-      if (xpErr) throw new Error(xpErr.message);
+      xpAwarded = reward.awardedXp;
+      coinsAwarded = reward.awardedCoins;
+      dailyCapReached = reward.dailyCapReached;
+      dailyXpUsed = reward.dailyXpUsed;
+      dailyCoinsUsed = reward.dailyCoinsUsed;
     }
 
     return {
       ...(row as unknown as Job),
-      xp_awarded: xp,
+      xp_awarded: xpAwarded,
+      coins_awarded: coinsAwarded,
+      daily_cap_reached: dailyCapReached,
+      daily_xp_used: dailyXpUsed,
+      daily_coins_used: dailyCoinsUsed,
     };
   });
 
@@ -164,6 +192,10 @@ export const moveJobStage = createServerFn({ method: "POST" })
     return {
       ok: true,
       xp: Number(result.xp_awarded ?? 0),
+      coins: Number(result.coins_awarded ?? 0),
+      daily_cap_reached: Boolean(result.daily_cap_reached),
+      daily_xp_used: Number(result.daily_xp_used ?? 0),
+      daily_coins_used: Number(result.daily_coins_used ?? 0),
       stage: (result.new_stage ?? data.stage) as Stage,
       stage_entered_at: result.new_stage_entered_at,
       stage_history: (Array.isArray(result.new_stage_history)
