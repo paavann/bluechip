@@ -3,7 +3,7 @@
 ## 1. Database Migration & Supabase Types
 
 - [x] 1.1 Create `packages/supabase/supabase/migrations/20261203000000_fair_points_and_coins.sql` adding `streak_shields` and `extra_resume_checks` to `public.profiles` (guarded in `guard_profile_privileged_columns()`), extending `public.xp_events` (`coins_delta`, `event_kind`, `reason`, `ist_date` with backfill and `(user_id, ist_date, event_kind)` index), creating `public.reward_claims` with RLS and uniqueness constraints, revoking `authenticated`/`anon` execute on `public.award_xp`, adding `service_role` RPCs (`grant_career_reward`, `touch_daily_streak`, `purchase_store_item`, `consume_extra_resume_check`), and dropping/recreating `move_job_stage_with_xp` to award `applied`/`interview`/`offer` Coins and enforce the 250 XP / 50 Coin IST daily cap; verify migration applies cleanly to Supabase without breaking existing data
-- [ ] 1.2 Update [types.ts](file:///home/pavan/proj/bluechip/bluechip/packages/supabase/src/types.ts) with the updated `profiles` and `xp_events` columns, `reward_claims` table, and new/updated RPC signatures; verify `pnpm --filter @bluechip/supabase typecheck` passes
+- [x] 1.2 Update [types.ts](file:///home/pavan/proj/bluechip/bluechip/packages/supabase/src/types.ts) with the updated `profiles` and `xp_events` columns, `reward_claims` table, and new/updated RPC signatures; verify `pnpm --filter @bluechip/supabase typecheck` passes
 
 ## 2. Shared Domain Constants, IST Helpers & Tests
 

@@ -756,6 +756,7 @@ export type Database = {
           created_at: string
           current_company: string | null
           display_name: string
+          extra_resume_checks: number
           first_name: string | null
           headline: string | null
           id: string
@@ -770,6 +771,7 @@ export type Database = {
           onboarding_completed: boolean
           primary_goal: string | null
           streak_days: number
+          streak_shields: number
           target_role: string | null
           target_timeline: string | null
           tier: string
@@ -786,6 +788,7 @@ export type Database = {
           created_at?: string
           current_company?: string | null
           display_name?: string
+          extra_resume_checks?: number
           first_name?: string | null
           headline?: string | null
           id: string
@@ -800,6 +803,7 @@ export type Database = {
           onboarding_completed?: boolean
           primary_goal?: string | null
           streak_days?: number
+          streak_shields?: number
           target_role?: string | null
           target_timeline?: string | null
           tier?: string
@@ -816,6 +820,7 @@ export type Database = {
           created_at?: string
           current_company?: string | null
           display_name?: string
+          extra_resume_checks?: number
           first_name?: string | null
           headline?: string | null
           id?: string
@@ -830,6 +835,7 @@ export type Database = {
           onboarding_completed?: boolean
           primary_goal?: string | null
           streak_days?: number
+          streak_shields?: number
           target_role?: string | null
           target_timeline?: string | null
           tier?: string
@@ -960,6 +966,33 @@ export type Database = {
           },
         ]
       }
+      reward_claims: {
+        Row: {
+          action_type: string
+          claim_key: string | null
+          created_at: string
+          id: string
+          ist_date: string
+          user_id: string
+        }
+        Insert: {
+          action_type: string
+          claim_key?: string | null
+          created_at?: string
+          id?: string
+          ist_date?: string
+          user_id: string
+        }
+        Update: {
+          action_type?: string
+          claim_key?: string | null
+          created_at?: string
+          id?: string
+          ist_date?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_courses: {
         Row: {
           completed_modules: number[]
@@ -1087,22 +1120,34 @@ export type Database = {
       xp_events: {
         Row: {
           amount: number
+          coins_delta: number
           created_at: string
+          event_kind: string
           id: string
+          ist_date: string
+          reason: string | null
           source: string
           user_id: string
         }
         Insert: {
           amount: number
+          coins_delta?: number
           created_at?: string
+          event_kind?: string
           id?: string
+          ist_date?: string
+          reason?: string | null
           source: string
           user_id: string
         }
         Update: {
           amount?: number
+          coins_delta?: number
           created_at?: string
+          event_kind?: string
           id?: string
+          ist_date?: string
+          reason?: string | null
           source?: string
           user_id?: string
         }
@@ -1125,6 +1170,41 @@ export type Database = {
           new_level: number
           new_streak: number
           new_xp: number
+        }[]
+      }
+      consume_extra_resume_check: {
+        Args: { _user_id: string }
+        Returns: {
+          consumed: boolean
+          remaining_credits: number
+        }[]
+      }
+      grant_career_reward: {
+        Args: {
+          _action_type: string
+          _claim_key?: string
+          _reason?: string
+          _requested_coins: number
+          _requested_xp: number
+          _source?: string
+          _user_id: string
+        }
+        Returns: {
+          action_limit_reached: boolean
+          already_claimed: boolean
+          awarded_coins: number
+          awarded_xp: number
+          coins_capped: boolean
+          daily_cap_reached: boolean
+          daily_coins_used: number
+          daily_xp_used: number
+          new_coins: number
+          new_level: number
+          new_streak: number
+          new_xp: number
+          ok: boolean
+          shield_used: boolean
+          xp_capped: boolean
         }[]
       }
       has_role: {
@@ -1153,12 +1233,37 @@ export type Database = {
           _user_id: string
         }
         Returns: {
+          coins_awarded: number
+          daily_cap_reached: boolean
+          daily_coins_used: number
+          daily_xp_used: number
           new_stage: Database["public"]["Enums"]["job_stage"]
           new_stage_entered_at: string
           new_stage_history: Json
           new_xp_awarded_stages: Database["public"]["Enums"]["job_stage"][]
           ok: boolean
           xp_awarded: number
+        }[]
+      }
+      purchase_store_item: {
+        Args: { _item_slug: string; _user_id: string }
+        Returns: {
+          coins_spent: number
+          extra_resume_checks: number
+          item_slug: string
+          new_coins: number
+          ok: boolean
+          streak_shields: number
+        }[]
+      }
+      touch_daily_streak: {
+        Args: { _user_id: string }
+        Returns: {
+          last_active_date: string
+          prev_streak: number
+          shield_used: boolean
+          streak_days: number
+          streak_shields: number
         }[]
       }
     }
