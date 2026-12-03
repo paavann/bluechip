@@ -120,9 +120,9 @@ export type EnergyRewrite = { id: string; context_type: string; rewritten_text: 
 
 export type WorkspaceSnapshot = {
   member: { id: string; role_title: string | null; industry: string | null; career_goal: string | null; target_timeline: string | null };
-  cpi?: number;
-  checkedPillars?: Pillar[];
-  scores: Partial<Record<Pillar, number>>;
+  cpi: number;
+  checkedPillars: Pillar[];
+  scores: Record<Pillar, number>;
   latest: Partial<Record<Pillar, Assessment>>;
   evidence: EvidenceEntry[];
   rewrites: EnergyRewrite[];
