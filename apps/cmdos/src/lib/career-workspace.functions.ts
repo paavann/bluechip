@@ -2,6 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { createHmac, createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { PILLARS, type Assessment, type JsonValue, type Pillar } from "@bluechip/shared/career-workspace";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { deleteUnifiedProofForUser, saveUnifiedProofForUser } from "./vault-sync.server";
 
 const idSchema = z.string().uuid();
 const tokenInput = z.object({ memberId: idSchema, token: z.string().min(20) });
@@ -155,16 +157,56 @@ export const polishEvidence = createServerFn({ method: "POST" }).inputValidator(
   return { polished_bullet: String(output.polished_bullet ?? ""), quality_score: Number(output.quality_score ?? 0), quality_note: String(output.quality_note ?? "") };
 });
 
-export const saveEvidence = createServerFn({ method: "POST" }).inputValidator((v) => tokenInput.extend({ id: z.string().uuid().optional(), rawInput: z.string().min(1), polishedBullet: z.string().min(1), qualityScore: z.number().min(0).max(100), qualityNote: z.string(), category: z.string() }).parse(v)).handler(async ({ data }) => {
-  assertMember(data.memberId, data.token); const db = await admin();
-  const row = { member_id: data.memberId, raw_input: data.rawInput, polished_bullet: data.polishedBullet, quality_score: data.qualityScore, quality_note: data.qualityNote, category: data.category, edited_at: new Date().toISOString() };
-  const result = data.id ? await db.from("evidence_entries").update(row).eq("id", data.id).eq("member_id", data.memberId) : await db.from("evidence_entries").insert(row);
-  if (result.error) throw new Error(result.error.message); return { ok: true };
-});
+export const saveEvidence = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((v) =>
+    z
+      .object({
+        memberId: idSchema.optional(),
+        token: z.string().optional(),
+        id: z.string().uuid().optional(),
+        title: z.string().trim().max(160).optional(),
+        rawInput: z.string().min(1),
+        polishedBullet: z.string().min(1),
+        qualityScore: z.number().min(0).max(100),
+        qualityNote: z.string(),
+        category: z.string(),
+        metric: z.string().max(160).optional(),
+      })
+      .parse(v),
+  )
+  .handler(async ({ data, context }) => {
+    const derivedTitle =
+      data.title?.trim() || data.polishedBullet.trim().slice(0, 80) || "Career Achievement";
+    return saveUnifiedProofForUser(context.userId, {
+      id: data.id,
+      title: derivedTitle,
+      proofType: data.category || "Achievement",
+      category: data.category,
+      description: data.rawInput,
+      impact: data.polishedBullet,
+      metric: data.metric ?? "",
+      rawInput: data.rawInput,
+      polishedBullet: data.polishedBullet,
+      qualityScore: Math.round(data.qualityScore),
+      qualityNote: data.qualityNote,
+    });
+  });
 
-export const deleteEvidence = createServerFn({ method: "POST" }).inputValidator((v) => tokenInput.extend({ id: z.string().uuid() }).parse(v)).handler(async ({ data }) => {
-  assertMember(data.memberId, data.token); const db = await admin(); const { error } = await db.from("evidence_entries").delete().eq("id", data.id).eq("member_id", data.memberId); if (error) throw new Error(error.message); return { ok: true };
-});
+export const deleteEvidence = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((v) =>
+    z
+      .object({
+        memberId: idSchema.optional(),
+        token: z.string().optional(),
+        id: z.string().uuid(),
+      })
+      .parse(v),
+  )
+  .handler(async ({ data, context }) => {
+    return deleteUnifiedProofForUser(context.userId, data.id);
+  });
 
 export const rewriteExecutiveMessage = createServerFn({ method: "POST" }).inputValidator((v) => tokenInput.extend({ text: z.string().min(10), contextType: z.string().min(1) }).parse(v)).handler(async ({ data }) => {
   assertMember(data.memberId, data.token);

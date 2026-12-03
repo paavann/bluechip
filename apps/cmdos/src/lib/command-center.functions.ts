@@ -1,8 +1,18 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { CPI_PILLARS, isQuantifiedProof } from "@bluechip/shared/cpi";
 import { getIstDateIso, getIstWeekStartIso, REWARD_BY_KEY } from "@bluechip/shared/rewards";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import {
+  evaluateFoundationMilestones,
+  normalizeCheckedPillars,
+  type MilestoneProgress,
+} from "./cpi-helpers";
 import { grantCareerRewardForUser } from "./rewards.functions";
+import {
+  deleteUnifiedProofForUser,
+  saveUnifiedProofForUser,
+} from "./vault-sync.server";
 
 const milestoneSchema = z.object({
   id: z.string().uuid().optional(),
@@ -40,23 +50,21 @@ export type DiamondGoal = {
   }>;
 };
 
-export type FoundationAction = {
-  slug: "career-checkup" | "ninety-day-goal" | "achievement-stack";
-  title: string;
-  description: string;
-  xp: number;
-  completed: boolean;
-  cta: "checkup" | "goal" | "evidence";
-};
+export type FoundationAction = MilestoneProgress;
 
 export type CareerProof = {
   id: string;
   title: string;
   proof_type: string;
+  category: string | null;
   description: string;
   impact: string;
   metric: string;
   proof_date: string | null;
+  polished_bullet: string;
+  quality_score: number | null;
+  quality_note: string;
+  raw_input: string;
   created_at: string;
 };
 
@@ -72,10 +80,15 @@ const proofSchema = z.object({
   id: z.string().uuid().optional(),
   title: z.string().trim().min(1).max(160),
   proofType: z.string().trim().min(1).max(60),
+  category: z.string().trim().max(60).nullable().optional(),
   description: z.string().trim().max(1200).default(""),
   impact: z.string().trim().max(600).default(""),
   metric: z.string().trim().max(160).default(""),
   proofDate: z.string().date().nullable().optional(),
+  rawInput: z.string().trim().max(2000).default(""),
+  polishedBullet: z.string().trim().max(1200).default(""),
+  qualityScore: z.number().min(0).max(100).nullable().optional(),
+  qualityNote: z.string().trim().max(600).default(""),
 });
 
 const weeklyReviewSchema = z.object({
@@ -88,50 +101,27 @@ function startOfWeekIso() {
   return getIstWeekStartIso();
 }
 
-const FOUNDATION_ACTIONS = [
-  {
-    slug: "career-checkup" as const,
-    title: "Complete Career Checkup",
-    description: "Run every C.A.R.E.E.R. pillar to establish your current baseline.",
-    xp: 100,
-    cta: "checkup" as const,
-  },
-  {
-    slug: "ninety-day-goal" as const,
-    title: "Define your 90-Day Goal",
-    description: "Set your North Star and map three to five measurable milestones.",
-    xp: 100,
-    cta: "goal" as const,
-  },
-  {
-    slug: "achievement-stack" as const,
-    title: "Add your first 3 career achievements",
-    description: "Build an evidence stack of three quantified career wins.",
-    xp: 150,
-    cta: "evidence" as const,
-  },
-] as const;
-
 export const getCommandCenter = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     const weekStart = startOfWeekIso();
     const todayIst = getIstDateIso();
-    const [goalRes, completionRes, xpRes, proofRes, reviewRes, weeklyCompletionRes, claimsRes] =
+    const [goalRes, scoresRes, xpRes, proofRes, reviewRes, weeklyCompletionRes, claimsRes] =
       await Promise.all([
         supabase
           .from("diamond_goals")
           .select("id, title, target_role, target_date, timeline, progress, status, goal_milestones(id, title, description, target_date, completed, completed_at, sort_order)")
           .eq("member_id", userId)
+          .eq("status", "active")
           .order("updated_at", { ascending: false })
           .limit(1)
           .maybeSingle(),
         supabase
-          .from("goal_mission_completions")
-          .select("mission_slug")
+          .from("career_scores")
+          .select("clarity, authority, reach, evidence, energy, revenue, checked_pillars")
           .eq("user_id", userId)
-          .like("mission_slug", "diamond-foundation:%"),
+          .maybeSingle(),
         supabase
           .from("xp_events")
           .select("id, amount, coins_delta, event_kind, source, reason, ist_date, created_at")
@@ -140,7 +130,9 @@ export const getCommandCenter = createServerFn({ method: "GET" })
           .limit(50),
         supabase
           .from("career_proofs")
-          .select("id, title, proof_type, description, impact, metric, proof_date, created_at")
+          .select(
+            "id, title, proof_type, category, description, impact, metric, proof_date, polished_bullet, quality_score, quality_note, raw_input, created_at",
+          )
           .eq("user_id", userId)
           .order("proof_date", { ascending: false, nullsFirst: false })
           .order("created_at", { ascending: false }),
@@ -164,7 +156,7 @@ export const getCommandCenter = createServerFn({ method: "GET" })
       ]);
 
     if (goalRes.error) throw new Error(goalRes.error.message);
-    if (completionRes.error) throw new Error(completionRes.error.message);
+    if (scoresRes.error) throw new Error(scoresRes.error.message);
     if (xpRes.error) throw new Error(xpRes.error.message);
     if (proofRes.error) throw new Error(proofRes.error.message);
     if (reviewRes.error) throw new Error(reviewRes.error.message);
@@ -184,7 +176,14 @@ export const getCommandCenter = createServerFn({ method: "GET" })
           milestones: [...(row.goal_milestones ?? [])].sort((a: any, b: any) => a.sort_order - b.sort_order),
         }
       : null;
-    const completed = new Set((completionRes.data ?? []).map((item: any) => item.mission_slug));
+    const proofs = (proofRes.data ?? []) satisfies CareerProof[];
+    const quantifiedProofCount = proofs.filter(isQuantifiedProof).length;
+    const actions = evaluateFoundationMilestones({
+      scores: scoresRes.data,
+      checkedPillars: scoresRes.data?.checked_pillars,
+      hasActiveGoal: Boolean(goal),
+      quantifiedProofCount,
+    });
     const claims = claimsRes.data ?? [];
     const proofsRewardedToday = claims.filter(
       (claim) => claim.action_type === "career_proof" && claim.ist_date === todayIst,
@@ -196,12 +195,10 @@ export const getCommandCenter = createServerFn({ method: "GET" })
 
     return {
       goal,
-      actions: FOUNDATION_ACTIONS.map((action) => ({
-        ...action,
-        completed: completed.has(`diamond-foundation:${action.slug}`),
-      })) satisfies FoundationAction[],
+      actions,
+      quantifiedProofCount,
       recentXp: xpRes.data ?? [],
-      proofs: (proofRes.data ?? []) satisfies CareerProof[],
+      proofs,
       weeklyReview: (reviewRes.data ?? null) as WeeklyReview | null,
       proofsRewardedToday,
       pillarChecksThisWeek,
@@ -224,72 +221,27 @@ export const saveCareerProof = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => proofSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const row = {
-      user_id: context.userId,
+    return saveUnifiedProofForUser(context.userId, {
+      id: data.id,
       title: data.title,
-      proof_type: data.proofType,
+      proofType: data.proofType,
+      category: data.category ?? null,
       description: data.description,
       impact: data.impact,
       metric: data.metric,
-      proof_date: data.proofDate ?? null,
-    };
-
-    if (data.id) {
-      const { error } = await context.supabase
-        .from("career_proofs")
-        .update(row)
-        .eq("id", data.id)
-        .eq("user_id", context.userId);
-      if (error) throw new Error(error.message);
-      return {
-        ok: true,
-        id: data.id,
-        xpAwarded: 0,
-        coinsAwarded: 0,
-        dailyCapReached: false,
-        actionLimitReached: false,
-        dailyXpUsed: 0,
-        dailyCoinsUsed: 0,
-      };
-    }
-
-    const { data: inserted, error } = await context.supabase
-      .from("career_proofs")
-      .insert(row)
-      .select("id")
-      .single();
-    if (error) throw new Error(error.message);
-
-    const rule = REWARD_BY_KEY.career_proof;
-    const reward = await grantCareerRewardForUser({
-      userId: context.userId,
-      actionType: "career_proof",
-      requestedXp: rule.xp,
-      requestedCoins: rule.coins,
-      claimKey: null,
-      source: "career_proof",
-      reason: `Career Proof: ${data.title}`,
+      proofDate: data.proofDate ?? null,
+      rawInput: data.rawInput,
+      polishedBullet: data.polishedBullet,
+      qualityScore: data.qualityScore ?? null,
+      qualityNote: data.qualityNote,
     });
-
-    return {
-      ok: true,
-      id: inserted.id,
-      xpAwarded: reward.awardedXp,
-      coinsAwarded: reward.awardedCoins,
-      dailyCapReached: reward.dailyCapReached,
-      actionLimitReached: reward.actionLimitReached,
-      dailyXpUsed: reward.dailyXpUsed,
-      dailyCoinsUsed: reward.dailyCoinsUsed,
-    };
   });
 
 export const deleteCareerProof = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => z.object({ id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.from("career_proofs").delete().eq("id", data.id).eq("user_id", context.userId);
-    if (error) throw new Error(error.message);
-    return { ok: true };
+    return deleteUnifiedProofForUser(context.userId, data.id);
   });
 
 export const saveWeeklyReview = createServerFn({ method: "POST" })
@@ -445,23 +397,42 @@ export const completeFoundationAction = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { userId } = context;
     const { supabaseAdmin } = await import("@bluechip/supabase/server");
-    const action = FOUNDATION_ACTIONS.find((item) => item.slug === data.slug);
-    if (!action) throw new Error("Unknown action");
 
     if (data.slug === "ninety-day-goal") {
-      const { count } = await supabaseAdmin.from("diamond_goals").select("id", { count: "exact", head: true }).eq("member_id", userId);
-      if (!count) throw new Error("Set your 90-day goal first");
+      const { count, error } = await supabaseAdmin
+        .from("diamond_goals")
+        .select("id", { count: "exact", head: true })
+        .eq("member_id", userId)
+        .eq("status", "active");
+      if (error) throw new Error(error.message);
+      if (!count) throw new Error("Set an active 90-day goal first");
     }
     if (data.slug === "career-checkup") {
-      const { data: scores } = await supabaseAdmin.from("career_scores").select("clarity, authority, reach, evidence, energy, revenue").eq("user_id", userId).single();
-      if (!scores || Object.values(scores).some((score) => Number(score) <= 0)) throw new Error("Complete all six C.A.R.E.E.R. engines first");
+      const { data: scores, error } = await supabaseAdmin
+        .from("career_scores")
+        .select("clarity, authority, reach, evidence, energy, revenue, checked_pillars")
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      const checked = new Set(normalizeCheckedPillars(scores?.checked_pillars));
+      const allDone =
+        Boolean(scores) &&
+        CPI_PILLARS.every((pillar) => checked.has(pillar) && Number(scores![pillar]) > 0);
+      if (!allDone) throw new Error("Complete all six C.A.R.E.E.R. checks first");
     }
     if (data.slug === "achievement-stack") {
-      const { data: evidence } = await supabaseAdmin.from("career_scores").select("evidence").eq("user_id", userId).single();
-      if (!evidence || evidence.evidence <= 0) throw new Error("Run the Evidence engine with at least three achievements first");
+      const { data: proofRows, error } = await supabaseAdmin
+        .from("career_proofs")
+        .select("metric, impact, description, polished_bullet")
+        .eq("user_id", userId);
+      if (error) throw new Error(error.message);
+      const quantifiedCount = (proofRows ?? []).filter(isQuantifiedProof).length;
+      if (quantifiedCount < 3) {
+        throw new Error("Save at least three achievements with numbers first");
+      }
     }
 
-    const missionSlug = `diamond-foundation:${action.slug}`;
+    const missionSlug = `diamond-foundation:${data.slug}`;
     const { error: insertError } = await supabaseAdmin.from("goal_mission_completions").insert({
       user_id: userId,
       mission_slug: missionSlug,

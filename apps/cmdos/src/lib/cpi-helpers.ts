@@ -159,3 +159,60 @@ export function buildUpdatedCareerScores(
     cpi: computeCpi(nextScores),
   };
 }
+
+export type MilestoneProgress = {
+  slug: "career-checkup" | "ninety-day-goal" | "achievement-stack";
+  title: string;
+  description: string;
+  xp: number;
+  completed: boolean;
+  progressLabel: string;
+  cta: "checkup" | "goal" | "evidence";
+};
+
+/** Evaluates all three Command Center foundation milestones from verified member activity. */
+export function evaluateFoundationMilestones(params: {
+  scores: Partial<PillarScores> | null | undefined;
+  checkedPillars: readonly string[] | null | undefined;
+  hasActiveGoal: boolean;
+  quantifiedProofCount: number;
+}): MilestoneProgress[] {
+  const checkedSet = new Set(normalizeCheckedPillars(params.checkedPillars));
+  const completedAreasCount = CPI_PILLARS.filter(
+    (p) => checkedSet.has(p) && Number(params.scores?.[p] ?? 0) > 0,
+  ).length;
+  const checkupDone = completedAreasCount === CPI_PILLARS.length;
+  const goalDone = params.hasActiveGoal;
+  const quantifiedCount = Math.max(0, Math.trunc(params.quantifiedProofCount));
+  const vaultDone = quantifiedCount >= 3;
+
+  return [
+    {
+      slug: "career-checkup",
+      title: "Complete Career Checkup",
+      description: "Complete real checks in all six C.A.R.E.E.R. areas.",
+      xp: 0,
+      completed: checkupDone,
+      progressLabel: `${completedAreasCount}/6 areas checked`,
+      cta: "checkup",
+    },
+    {
+      slug: "ninety-day-goal",
+      title: "Define your 90-Day Goal",
+      description: "Set an active North Star goal and map 3–5 measurable milestones.",
+      xp: 0,
+      completed: goalDone,
+      progressLabel: goalDone ? "Active goal saved" : "No active goal",
+      cta: "goal",
+    },
+    {
+      slug: "achievement-stack",
+      title: "Build your Achievement Vault",
+      description: "Save at least three career results with real numbers.",
+      xp: 0,
+      completed: vaultDone,
+      progressLabel: `${Math.min(3, quantifiedCount)}/3 numbered results`,
+      cta: "evidence",
+    },
+  ];
+}

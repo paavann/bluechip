@@ -4,6 +4,7 @@ import { computeCpi, CPI_PILLARS } from "@bluechip/shared/cpi";
 import {
   buildUpdatedCareerScores,
   computeOnboardingBaseline,
+  evaluateFoundationMilestones,
   normalizeCheckedPillars,
 } from "../src/lib/cpi-helpers.ts";
 
@@ -88,5 +89,56 @@ describe("cmdos CPI server helpers", () => {
       ["clarity", "evidence", "revenue"],
     );
     assert.deepEqual(normalizeCheckedPillars(null), []);
+  });
+
+  it("evaluates foundation milestones strictly from real checks, active goals, and 3+ numbered results", () => {
+    const onboardingScores = {
+      clarity: 80,
+      authority: 32,
+      reach: 80,
+      evidence: 44,
+      energy: 88,
+      revenue: 72,
+    };
+
+    // Baseline scores alone must NOT complete Career Checkup or Achievement Vault
+    const initial = evaluateFoundationMilestones({
+      scores: onboardingScores,
+      checkedPillars: [],
+      hasActiveGoal: false,
+      quantifiedProofCount: 0,
+    });
+    assert.deepEqual(
+      initial.map((m) => ({ slug: m.slug, completed: m.completed, progressLabel: m.progressLabel })),
+      [
+        { slug: "career-checkup", completed: false, progressLabel: "0/6 areas checked" },
+        { slug: "ninety-day-goal", completed: false, progressLabel: "No active goal" },
+        { slug: "achievement-stack", completed: false, progressLabel: "0/3 numbered results" },
+      ],
+    );
+
+    // Partial checks + 2 quantified results still incomplete
+    const partial = evaluateFoundationMilestones({
+      scores: onboardingScores,
+      checkedPillars: ["clarity", "authority", "reach"],
+      hasActiveGoal: true,
+      quantifiedProofCount: 2,
+    });
+    assert.equal(partial[0]?.completed, false);
+    assert.equal(partial[0]?.progressLabel, "3/6 areas checked");
+    assert.equal(partial[1]?.completed, true);
+    assert.equal(partial[2]?.completed, false);
+    assert.equal(partial[2]?.progressLabel, "2/3 numbered results");
+
+    // All 6 real checks + active goal + 3 quantified proofs => all complete
+    const complete = evaluateFoundationMilestones({
+      scores: onboardingScores,
+      checkedPillars: CPI_PILLARS,
+      hasActiveGoal: true,
+      quantifiedProofCount: 4,
+    });
+    assert.equal(complete.every((m) => m.completed), true);
+    assert.equal(complete[0]?.progressLabel, "6/6 areas checked");
+    assert.equal(complete[2]?.progressLabel, "3/3 numbered results");
   });
 });
