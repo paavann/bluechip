@@ -8,7 +8,7 @@
 ## 2. Shared Domain Constants, IST Helpers & Tests
 
 - [x] 2.1 Create `packages/shared/src/rewards.ts` (exported in [package.json](file:///home/pavan/proj/bluechip/bluechip/packages/shared/package.json) and [index.ts](file:///home/pavan/proj/bluechip/bluechip/packages/shared/src/index.ts)) defining the canonical 6-action reward table, `DAILY_XP_CAP` (`250`), `DAILY_COIN_CAP` (`50`), `PROOF_DAILY_LIMIT` (`3`), `MAX_STREAK_SHIELDS` (`2`), `STORE_ITEMS`, `getIstDateIso`, `getIstWeekStartIso`, and `formatTransactionLabel`, and add `JOB_STAGE_COINS` (`applied: 5`, `interview: 10`, `offer: 25`) in [jobs.ts](file:///home/pavan/proj/bluechip/bluechip/packages/shared/src/jobs.ts); verify `pnpm --filter @bluechip/shared typecheck` passes
-- [ ] 2.2 Add unit tests in `packages/shared/tests/rewards.test.ts` covering IST midnight/week boundaries around `00:00 IST` (`18:30 UTC`), independent daily XP/Coin headroom clamping, Coin Store catalog constants, and `formatTransactionLabel` across new and legacy `xp_events` prefixes; verify all tests pass via `node --test`
+- [x] 2.2 Add unit tests in `packages/shared/tests/rewards.test.ts` covering IST midnight/week boundaries around `00:00 IST` (`18:30 UTC`), independent daily XP/Coin headroom clamping, Coin Store catalog constants, and `formatTransactionLabel` across new and legacy `xp_events` prefixes; verify all tests pass via `node --test`
 
 ## 3. Server Functions & Legacy Reward Retirement
 
