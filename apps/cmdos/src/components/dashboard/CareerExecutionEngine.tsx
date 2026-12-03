@@ -146,6 +146,7 @@ export function CareerExecutionEngine({ data, openEngine }: Props) {
       qc.invalidateQueries({ queryKey: ["transactions"] }),
       qc.invalidateQueries({ queryKey: ["daily-reward-status"] }),
       qc.invalidateQueries({ queryKey: ["profile-stats"] }),
+      qc.invalidateQueries({ queryKey: ["career-workspace"] }),
     ]);
   const actionMut = useMutation({
     mutationFn: (slug: string) => completeGoal({ data: { slug, cadence: "weekly" } }),
@@ -199,6 +200,7 @@ export function CareerExecutionEngine({ data, openEngine }: Props) {
     onError: (error: Error) => toast.error(error.message),
   });
 
+  const checkedSet = useMemo(() => new Set(data.checkedPillars ?? []), [data.checkedPillars]);
   const weakest = useMemo(
     () =>
       PILLARS.reduce(
@@ -207,9 +209,21 @@ export function CareerExecutionEngine({ data, openEngine }: Props) {
       ),
     [data.scores],
   );
-  const assessmentComplete = PILLARS.every((pillar) => data.scores[pillar.key] > 0);
+  const assessmentComplete = PILLARS.every(
+    (pillar) => checkedSet.has(pillar.key) && data.scores[pillar.key] > 0,
+  );
+  const priorityPillar = useMemo(() => {
+    const unchecked = PILLARS.filter((pillar) => !checkedSet.has(pillar.key));
+    const pool = unchecked.length > 0 ? unchecked : PILLARS;
+    return pool.reduce(
+      (lowest, item) => (data.scores[item.key] < data.scores[lowest.key] ? item : lowest),
+      pool[0],
+    );
+  }, [checkedSet, data.scores]);
   const track = trackForGoal(data.profile.primary_goal);
   const goal = center.data?.goal ?? null;
+  const foundationMilestones = center.data?.actions ?? [];
+  const completedFoundationCount = foundationMilestones.filter((m) => m.completed).length;
   const proofs = center.data?.proofs ?? [];
   const weeklyDone = new Set(center.data?.weeklyProgress.completedSlugs ?? []);
   const completedMilestones =
@@ -253,6 +267,77 @@ export function CareerExecutionEngine({ data, openEngine }: Props) {
         completedMilestones={completedMilestones}
       />
 
+      {foundationMilestones.length > 0 && (
+        <section aria-labelledby="milestones-title">
+          <SectionHeading
+            eyebrow="Milestones"
+            title="Real progress checklist"
+            aside={
+              <span className="text-sm text-muted-foreground">
+                {completedFoundationCount}/{foundationMilestones.length} complete
+              </span>
+            }
+          />
+          <div className="grid md:grid-cols-3 gap-4">
+            {foundationMilestones.map((milestone) => {
+              const handleOpen = () => {
+                if (milestone.cta === "checkup") openEngine(priorityPillar.key);
+                else if (milestone.cta === "goal") setGoalOpen(true);
+                else {
+                  setProofDraft(emptyProof);
+                  setProofOpen(true);
+                }
+              };
+              const actionLabel =
+                milestone.cta === "checkup"
+                  ? milestone.completed
+                    ? "Review areas"
+                    : "Run checkup"
+                  : milestone.cta === "goal"
+                    ? milestone.completed
+                      ? "Edit goal"
+                      : "Set 90-Day Goal"
+                    : milestone.completed
+                      ? "Open vault"
+                      : "Add result";
+              return (
+                <article
+                  key={milestone.slug}
+                  className={`border rounded-lg p-5 flex flex-col ${
+                    milestone.completed
+                      ? "border-gold/40 bg-gold/5"
+                      : "border-border bg-card/60"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+                      {milestone.progressLabel}
+                    </span>
+                    {milestone.completed ? (
+                      <CheckCircle2 className="size-4 text-gold shrink-0" />
+                    ) : (
+                      <Circle className="size-4 text-muted-foreground shrink-0" />
+                    )}
+                  </div>
+                  <h3 className="mt-3 font-display text-lg font-bold">{milestone.title}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground flex-1">
+                    {milestone.description}
+                  </p>
+                  <Button
+                    variant={milestone.completed ? "ghost" : "outline"}
+                    onClick={handleOpen}
+                    className="mt-5 justify-between"
+                  >
+                    {actionLabel}
+                    <ArrowRight className="size-4" />
+                  </Button>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       <section aria-labelledby="checkup-title">
         <SectionHeading
           eyebrow="Career Checkup 2.0"
@@ -268,31 +353,42 @@ export function CareerExecutionEngine({ data, openEngine }: Props) {
         />
         <div className="grid lg:grid-cols-[1fr_0.45fr] gap-6">
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {PILLARS.map((item) => (
-              <button
-                key={item.key}
-                onClick={() => openEngine(item.key)}
-                className={`border rounded-lg p-4 text-left transition-colors hover:border-electric/50 ${item.key === weakest.key ? "border-gold/40 bg-gold/5" : "border-border bg-card/50"}`}
-              >
-                <div className="flex justify-between text-sm">
-                  <span>
-                    {item.letter} · {item.label}
-                  </span>
-                  <b>{data.scores[item.key]}</b>
-                </div>
-                <Progress value={data.scores[item.key]} className="mt-3 h-1.5" />
-              </button>
-            ))}
+            {PILLARS.map((item) => {
+              const checked = checkedSet.has(item.key);
+              const isFocus = item.key === priorityPillar.key;
+              return (
+                <button
+                  key={item.key}
+                  onClick={() => openEngine(item.key)}
+                  className={`border rounded-lg p-4 text-left transition-colors hover:border-electric/50 ${isFocus ? "border-gold/40 bg-gold/5" : "border-border bg-card/50"}`}
+                >
+                  <div className="flex justify-between text-sm">
+                    <span>
+                      {item.letter} · {item.label}
+                    </span>
+                    <b>{data.scores[item.key]}</b>
+                  </div>
+                  <Progress value={data.scores[item.key]} className="mt-3 h-1.5" />
+                  <div className="mt-2 text-[10px] uppercase text-muted-foreground">
+                    {checked ? "Checked" : "Baseline"}
+                  </div>
+                </button>
+              );
+            })}
           </div>
           <div className="border-l-2 border-gold pl-5 py-2">
-            <p className="text-xs uppercase text-gold">Priority · {weakest.label}</p>
+            <p className="text-xs uppercase text-gold">Priority · {priorityPillar.label}</p>
             <p className="mt-2 text-sm text-muted-foreground">
               {assessmentComplete
                 ? RECOMMENDATIONS[weakest.key]
-                : "Complete all six C.A.R.E.E.R. assessments to establish a reliable baseline and recommendation."}
+                : `Complete all six C.A.R.E.E.R. assessments (${checkedSet.size}/6 done) to establish a reliable baseline and recommendation.`}
             </p>
-            <Button variant="link" className="px-0 mt-2" onClick={() => openEngine(weakest.key)}>
-              {assessmentComplete ? `Strengthen ${weakest.label}` : "Continue checkup"}{" "}
+            <Button
+              variant="link"
+              className="px-0 mt-2"
+              onClick={() => openEngine(priorityPillar.key)}
+            >
+              {assessmentComplete ? `Strengthen ${weakest.label}` : `Check ${priorityPillar.label}`}{" "}
               <ArrowRight className="size-4" />
             </Button>
           </div>

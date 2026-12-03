@@ -72,11 +72,15 @@ export function EngineModal({ pillar, currentScore, onClose }: Props) {
         }
         qc.invalidateQueries({ queryKey: ["me"] });
         qc.invalidateQueries({ queryKey: ["command-center"] });
+        qc.invalidateQueries({ queryKey: ["career-workspace"] });
+        qc.invalidateQueries({ queryKey: ["leaderboard"] });
         qc.invalidateQueries({ queryKey: ["transactions"] });
         qc.invalidateQueries({ queryKey: ["daily-reward-status"] });
         qc.invalidateQueries({ queryKey: ["profile-stats"] });
       } else {
-        toast.success("Analysis ready");
+        toast.info("Analysis ready", {
+          description: "No overall score was detected in this reply, so your CPI did not change.",
+        });
       }
     },
     onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Failed"),
@@ -211,7 +215,7 @@ export function EngineModal({ pillar, currentScore, onClose }: Props) {
 
               {result && (
                 <div className="px-6 py-6 space-y-5">
-                  {result.score !== null && (
+                  {result.score !== null ? (
                     <div className="rounded-2xl bg-gradient-to-r from-electric/15 via-transparent to-purple/15 border border-electric/30 px-5 py-4 flex items-center gap-4">
                       <TrendingUp className="size-5 text-electric shrink-0" />
                       <div className="flex-1">
@@ -232,6 +236,17 @@ export function EngineModal({ pillar, currentScore, onClose }: Props) {
                           )}
                         </div>
                       </div>
+                    </div>
+                  ) : (
+                    <div className="rounded-2xl border border-border bg-card/60 px-5 py-4">
+                      <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                        Coaching ready · score unchanged
+                      </div>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        No overall score was detected in this reply, so your existing{" "}
+                        {engine.domain} score ({currentScore}) and CPI didn&apos;t change. Run again
+                        if you want a fresh score.
+                      </p>
                     </div>
                   )}
 
