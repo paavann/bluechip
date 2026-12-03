@@ -37,6 +37,7 @@ import {
   toLocalDateIso,
   type FollowUpStatus,
 } from "@bluechip/shared/jobs";
+import { formatRewardFeedback } from "@bluechip/shared/rewards";
 import {
   listJobs,
   createJob,
@@ -139,7 +140,11 @@ function JobsPage() {
 
   const [openNew, setOpenNew] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [celebrateXp, setCelebrateXp] = useState<number | null>(null);
+  const [celebration, setCelebration] = useState<{
+    xp: number;
+    coins: number;
+    dailyCapReached: boolean;
+  } | null>(null);
   const [mobileStage, setMobileStage] = useState<Stage>("saved");
   const [draggedJobId, setDraggedJobId] = useState<string | null>(null);
   const [dragOverStage, setDragOverStage] = useState<Stage | null>(null);
@@ -168,14 +173,31 @@ function JobsPage() {
     onSuccess: (res, vars) => {
       qc.invalidateQueries({ queryKey: ["jobs"] });
       qc.invalidateQueries({ queryKey: ["me"] });
-      if (res.xp > 0) {
-        toast.success(`+${res.xp} XP — ${STAGE_LABELS[vars.stage]}`);
+      qc.invalidateQueries({ queryKey: ["transactions"] });
+      qc.invalidateQueries({ queryKey: ["daily-reward-status"] });
+      qc.invalidateQueries({ queryKey: ["profile-stats"] });
+      if (res.xp > 0 || res.coins > 0 || res.daily_cap_reached) {
+        const fb = formatRewardFeedback({
+          actionLabel: STAGE_LABELS[vars.stage],
+          xpAwarded: res.xp,
+          coinsAwarded: res.coins,
+          dailyCapReached: res.daily_cap_reached,
+        });
+        if (res.daily_cap_reached && res.xp === 0 && res.coins === 0) {
+          toast.info(fb.title, fb.detail ? { description: fb.detail } : undefined);
+        } else {
+          toast.success(fb.title, fb.detail ? { description: fb.detail } : undefined);
+        }
       } else {
         toast.success(`Moved to ${STAGE_LABELS[vars.stage]}`);
       }
       if (vars.stage === "offer") {
-        setCelebrateXp(res.xp);
-        setTimeout(() => setCelebrateXp(null), 4000);
+        setCelebration({
+          xp: res.xp,
+          coins: res.coins,
+          dailyCapReached: res.daily_cap_reached,
+        });
+        setTimeout(() => setCelebration(null), 4000);
       }
     },
     onError: (e: unknown, _vars, ctx) => {
@@ -294,7 +316,13 @@ function JobsPage() {
 
   return (
     <div className="px-4 sm:px-6 py-6 sm:py-8 max-w-[1600px] mx-auto">
-      {celebrateXp !== null && <Celebrate xp={celebrateXp} />}
+      {celebration !== null && (
+        <Celebrate
+          xp={celebration.xp}
+          coins={celebration.coins}
+          dailyCapReached={celebration.dailyCapReached}
+        />
+      )}
 
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
@@ -817,10 +845,22 @@ function NewJobPanel({
   const mut = useMutation({
     mutationFn: createFn,
     onSuccess: (res) => {
-      const xpSuffix = res.xp_awarded > 0 ? ` · +${res.xp_awarded} XP` : "";
-      toast.success(`Job added${xpSuffix}`);
+      const fb = formatRewardFeedback({
+        actionLabel: "Job added",
+        xpAwarded: res.xp_awarded,
+        coinsAwarded: res.coins_awarded,
+        dailyCapReached: res.daily_cap_reached,
+      });
+      if (res.daily_cap_reached && res.xp_awarded === 0 && res.coins_awarded === 0) {
+        toast.info(fb.title, fb.detail ? { description: fb.detail } : undefined);
+      } else {
+        toast.success(fb.title, fb.detail ? { description: fb.detail } : undefined);
+      }
       qc.invalidateQueries({ queryKey: ["jobs"] });
       qc.invalidateQueries({ queryKey: ["me"] });
+      qc.invalidateQueries({ queryKey: ["transactions"] });
+      qc.invalidateQueries({ queryKey: ["daily-reward-status"] });
+      qc.invalidateQueries({ queryKey: ["profile-stats"] });
       onClose();
     },
     onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Failed to save job"),
@@ -1782,19 +1822,33 @@ function SlideOver({
   );
 }
 
-function Celebrate({ xp }: { xp: number }) {
+function Celebrate({
+  xp,
+  coins,
+  dailyCapReached,
+}: {
+  xp: number;
+  coins: number;
+  dailyCapReached: boolean;
+}) {
+  const earned = xp > 0 || coins > 0;
+  const rewardParts = [xp > 0 ? `+${xp} XP` : null, coins > 0 ? `+${coins} Coins` : null].filter(
+    Boolean,
+  );
   return (
     <div className="fixed inset-0 z-[60] pointer-events-none grid place-items-center">
       <div className="bg-gradient-brand text-white px-8 py-6 rounded-3xl shadow-2xl flex items-center gap-3 animate-in zoom-in-50">
         <PartyPopper className="size-8" />
         <div>
           <div className="font-display font-black text-2xl">
-            {xp > 0 ? "Offer logged!" : "Moved back to Offer"}
+            {earned || dailyCapReached ? "Offer logged!" : "Moved back to Offer"}
           </div>
           <div className="text-sm opacity-90">
-            {xp > 0
-              ? `+${xp} XP · Your hard work just paid off.`
-              : "XP reward already claimed for this job."}
+            {earned
+              ? `${rewardParts.join(" · ")} · Your hard work just paid off.${dailyCapReached ? " Daily limit reached for remaining headroom." : ""}`
+              : dailyCapReached
+                ? "Daily XP/Coin cap reached for today — offer saved!"
+                : "Offer reward already claimed for this job."}
           </div>
         </div>
       </div>

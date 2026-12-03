@@ -3,7 +3,13 @@ import { useState } from "react";
 import { Play, CheckCircle2 } from "lucide-react";
 import { PageHeader } from "./tools/index";
 import { COURSES } from "@bluechip/shared/courses";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -16,8 +22,15 @@ export const Route = createFileRoute("/_authenticated/courses")({
 });
 
 const cats = [
-  "Mindset Mastery","AI Career Growth","Resume Optimization","LinkedIn Branding",
-  "Interview Mastery","Leadership Growth","Salary Negotiation","Personal Branding","Multiple Income Streams",
+  "Mindset Mastery",
+  "AI Career Growth",
+  "Resume Optimization",
+  "LinkedIn Branding",
+  "Interview Mastery",
+  "Leadership Growth",
+  "Salary Negotiation",
+  "Personal Branding",
+  "Multiple Income Streams",
 ];
 
 function Courses() {
@@ -36,7 +49,7 @@ function Courses() {
         .eq("user_id", me!.profile.id);
       if (error) throw error;
       const map: Record<string, { completed: number[]; completedAt: string | null }> = {};
-      (data ?? []).forEach((r: any) => {
+      (data ?? []).forEach((r) => {
         map[r.course_slug] = {
           completed: r.completed_modules ?? [],
           completedAt: r.course_completed_at ?? null,
@@ -48,11 +61,17 @@ function Courses() {
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-10">
-      <PageHeader eyebrow="Learning Hub" title="Mastery library"
-        subtitle="Cinematic, skill-dense playbooks. Optimized for transformation, not seat time." />
+      <PageHeader
+        eyebrow="Learning Hub"
+        title="Mastery library"
+        subtitle="Cinematic, skill-dense playbooks. Optimized for transformation, not seat time."
+      />
       <div className="mt-8 flex flex-wrap gap-2">
         {cats.map((c, i) => (
-          <span key={c} className={`text-xs font-medium px-3 py-1.5 rounded-full border ${i===0 ? "bg-electric/15 text-electric border-electric/30" : "border-border text-muted-foreground hover:text-foreground hover:border-foreground/30 cursor-pointer"}`}>
+          <span
+            key={c}
+            className={`text-xs font-medium px-3 py-1.5 rounded-full border ${i === 0 ? "bg-electric/15 text-electric border-electric/30" : "border-border text-muted-foreground hover:text-foreground hover:border-foreground/30 cursor-pointer"}`}
+          >
             {c}
           </span>
         ))}
@@ -73,7 +92,9 @@ function Courses() {
               onClick={openCourse}
               className="text-left group glass rounded-2xl overflow-hidden border hover:border-electric/40 transition-all"
             >
-              <div className={`relative aspect-[16/10] bg-gradient-to-br ${c.color} overflow-hidden p-5 flex flex-col justify-between`}>
+              <div
+                className={`relative aspect-[16/10] bg-gradient-to-br ${c.color} overflow-hidden p-5 flex flex-col justify-between`}
+              >
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,white_0,transparent_55%)] opacity-15 pointer-events-none" />
                 <div className="flex items-start justify-between relative">
                   <div className="text-[10px] font-mono uppercase tracking-widest bg-black/40 backdrop-blur px-2 py-1 rounded text-white">
@@ -99,8 +120,9 @@ function Courses() {
               </div>
               <div className="p-5">
                 <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
-                  <span>{c.mins} min · {c.modules.length} modules</span>
-                  <span className="text-gold">+{c.xp} XP</span>
+                  <span>
+                    {c.mins} min · {c.modules.length} modules
+                  </span>
                 </div>
                 <div className="mt-2 text-[10px] font-mono uppercase tracking-widest text-gold">
                   BlueChip Member · {pct}% complete

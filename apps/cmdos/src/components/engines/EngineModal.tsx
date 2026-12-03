@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
+import { formatRewardFeedback } from "@bluechip/shared/rewards";
 import ReactMarkdown from "react-markdown";
 import { ArrowLeft, Copy, Loader2, Sparkles, TrendingUp, X } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -10,7 +11,11 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select";
 import { ENGINES, type PillarKey } from "@bluechip/shared/engines";
 import { runEngineAnalysis } from "@/lib/engines.functions";
@@ -25,7 +30,11 @@ export function EngineModal({ pillar, currentScore, onClose }: Props) {
   const qc = useQueryClient();
   const run = useServerFn(runEngineAnalysis);
   const [values, setValues] = useState<Record<string, string>>({});
-  const [result, setResult] = useState<{ analysis: string; score: number | null; cpi: number | null } | null>(null);
+  const [result, setResult] = useState<{
+    analysis: string;
+    score: number | null;
+    cpi: number | null;
+  } | null>(null);
 
   const engine = pillar ? ENGINES[pillar] : null;
 
@@ -43,13 +52,34 @@ export function EngineModal({ pillar, currentScore, onClose }: Props) {
     onSuccess: (res) => {
       setResult({ analysis: res.analysis, score: res.score, cpi: res.cpi });
       if (res.score !== null) {
-        toast.success(`${engine!.domain} score updated to ${res.score}`);
+        const actionLabel = `${engine!.domain} score updated to ${res.score}`;
+        if (res.alreadyClaimed) {
+          toast.success(actionLabel, {
+            description: "Weekly pillar reward already claimed this week.",
+          });
+        } else {
+          const fb = formatRewardFeedback({
+            actionLabel,
+            xpAwarded: res.xpAwarded,
+            coinsAwarded: res.coinsAwarded,
+            dailyCapReached: res.dailyCapReached,
+          });
+          if (res.dailyCapReached && res.xpAwarded === 0 && res.coinsAwarded === 0) {
+            toast.info(fb.title, fb.detail ? { description: fb.detail } : undefined);
+          } else {
+            toast.success(fb.title, fb.detail ? { description: fb.detail } : undefined);
+          }
+        }
         qc.invalidateQueries({ queryKey: ["me"] });
+        qc.invalidateQueries({ queryKey: ["command-center"] });
+        qc.invalidateQueries({ queryKey: ["transactions"] });
+        qc.invalidateQueries({ queryKey: ["daily-reward-status"] });
+        qc.invalidateQueries({ queryKey: ["profile-stats"] });
       } else {
         toast.success("Analysis ready");
       }
     },
-    onError: (e: any) => toast.error(e?.message ?? "Failed"),
+    onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Failed"),
   });
 
   const handleClose = () => {
@@ -105,8 +135,12 @@ export function EngineModal({ pillar, currentScore, onClose }: Props) {
                   <div className="space-y-4">
                     {engine.fields.map((f) => (
                       <div key={f.name} className="space-y-1.5">
-                        <Label htmlFor={f.name} className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
-                          {f.label}{f.required && <span className="text-electric ml-1">*</span>}
+                        <Label
+                          htmlFor={f.name}
+                          className="text-xs font-mono uppercase tracking-widest text-muted-foreground"
+                        >
+                          {f.label}
+                          {f.required && <span className="text-electric ml-1">*</span>}
                         </Label>
                         {f.kind === "text" && (
                           <Input
@@ -141,10 +175,14 @@ export function EngineModal({ pillar, currentScore, onClose }: Props) {
                             value={values[f.name] ?? ""}
                             onValueChange={(val) => setValues((v) => ({ ...v, [f.name]: val }))}
                           >
-                            <SelectTrigger><SelectValue placeholder="Select…" /></SelectTrigger>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select…" />
+                            </SelectTrigger>
                             <SelectContent>
                               {f.options.map((o) => (
-                                <SelectItem key={o} value={o}>{o}</SelectItem>
+                                <SelectItem key={o} value={o}>
+                                  {o}
+                                </SelectItem>
                               ))}
                             </SelectContent>
                           </Select>
@@ -159,9 +197,13 @@ export function EngineModal({ pillar, currentScore, onClose }: Props) {
                     className="w-full bg-gradient-brand text-white font-bold hover:opacity-90"
                   >
                     {mut.isPending ? (
-                      <><Loader2 className="size-4 mr-2 animate-spin" /> BlueChip AI is analyzing…</>
+                      <>
+                        <Loader2 className="size-4 mr-2 animate-spin" /> BlueChip AI is analyzing…
+                      </>
                     ) : (
-                      <><Sparkles className="size-4 mr-2" /> {engine.cta}</>
+                      <>
+                        <Sparkles className="size-4 mr-2" /> {engine.cta}
+                      </>
                     )}
                   </Button>
                 </div>
@@ -177,8 +219,12 @@ export function EngineModal({ pillar, currentScore, onClose }: Props) {
                           {engine.domain} score updated
                         </div>
                         <div className="text-sm">
-                          <span className="text-muted-foreground line-through mr-2">{currentScore}</span>
-                          <span className="font-display font-bold text-xl text-foreground">{result.score}</span>
+                          <span className="text-muted-foreground line-through mr-2">
+                            {currentScore}
+                          </span>
+                          <span className="font-display font-bold text-xl text-foreground">
+                            {result.score}
+                          </span>
                           {result.cpi !== null && (
                             <span className="ml-3 text-xs text-muted-foreground">
                               · CPI is now <span className="text-gold font-bold">{result.cpi}</span>
@@ -198,7 +244,10 @@ export function EngineModal({ pillar, currentScore, onClose }: Props) {
                       <Copy className="size-4 mr-2" /> Copy output
                     </Button>
                     <Button
-                      onClick={() => { setResult(null); mut.reset(); }}
+                      onClick={() => {
+                        setResult(null);
+                        mut.reset();
+                      }}
                       className="flex-1 bg-gradient-brand text-white"
                     >
                       Run again
@@ -218,7 +267,9 @@ function ScoreMeter({ current, next }: { current: number; next: number | null })
   const display = next ?? current;
   return (
     <div className="hidden sm:flex items-center gap-2 rounded-lg bg-card border border-border px-3 py-1.5">
-      <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground">Score</div>
+      <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground">
+        Score
+      </div>
       <div className="font-display font-black text-lg text-electric leading-none">{display}</div>
       <div className="w-12 h-1 rounded-full bg-white/10 overflow-hidden">
         <div className="h-full bg-electric" style={{ width: `${display}%` }} />
