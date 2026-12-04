@@ -142,11 +142,9 @@ export function CareerExecutionEngine({ data, openEngine }: Props) {
     Promise.all([
       qc.invalidateQueries({ queryKey: ["command-center"] }),
       qc.invalidateQueries({ queryKey: ["me"] }),
-      qc.invalidateQueries({ queryKey: ["leaderboard"] }),
       qc.invalidateQueries({ queryKey: ["transactions"] }),
       qc.invalidateQueries({ queryKey: ["daily-reward-status"] }),
       qc.invalidateQueries({ queryKey: ["profile-stats"] }),
-      qc.invalidateQueries({ queryKey: ["career-workspace"] }),
     ]);
   const actionMut = useMutation({
     mutationFn: (slug: string) => completeGoal({ data: { slug, cadence: "weekly" } }),

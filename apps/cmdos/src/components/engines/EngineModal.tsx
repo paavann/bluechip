@@ -72,8 +72,6 @@ export function EngineModal({ pillar, currentScore, onClose }: Props) {
         }
         qc.invalidateQueries({ queryKey: ["me"] });
         qc.invalidateQueries({ queryKey: ["command-center"] });
-        qc.invalidateQueries({ queryKey: ["career-workspace"] });
-        qc.invalidateQueries({ queryKey: ["leaderboard"] });
         qc.invalidateQueries({ queryKey: ["transactions"] });
         qc.invalidateQueries({ queryKey: ["daily-reward-status"] });
         qc.invalidateQueries({ queryKey: ["profile-stats"] });

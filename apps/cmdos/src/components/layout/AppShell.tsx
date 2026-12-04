@@ -5,10 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import {
   LayoutDashboard,
   Compass,
-  Sparkles,
   GraduationCap,
-  Users,
-  CalendarDays,
   Trophy,
   User,
   Flame,
@@ -28,12 +25,9 @@ type NavRoute =
   | "/"
   | "/missions"
   | "/journey"
-  | "/career"
   | "/courses"
   | "/ai"
   | "/jobs"
-  | "/community"
-  | "/events"
   | "/store"
   | "/profile"
   | "/admin";
@@ -50,10 +44,7 @@ const baseGroups: NavGroup[] = [
   },
   {
     label: "Strategize",
-    items: [
-      { to: "/journey", label: "Journey", icon: Compass },
-      { to: "/career", label: "C.A.R.E.E.R.", icon: Sparkles },
-    ],
+    items: [{ to: "/journey", label: "Journey", icon: Compass }],
   },
   {
     label: "Build",
@@ -65,13 +56,6 @@ const baseGroups: NavGroup[] = [
   {
     label: "Convert",
     items: [{ to: "/jobs", label: "Job Tracker", icon: Briefcase }],
-  },
-  {
-    label: "Compound",
-    items: [
-      { to: "/community", label: "Community", icon: Users },
-      { to: "/events", label: "Live", icon: CalendarDays },
-    ],
   },
   {
     label: "You",

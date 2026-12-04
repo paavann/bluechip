@@ -33,7 +33,6 @@ function Missions() {
       if (res.alreadyDone) toast.info("Already completed today");
       else toast.success("Mission completed — habit consistency logged");
       qc.invalidateQueries({ queryKey: ["me"] });
-      qc.invalidateQueries({ queryKey: ["leaderboard"] });
     },
     onError: (e: unknown) => toast.error(e instanceof Error ? e.message : "Failed"),
   });

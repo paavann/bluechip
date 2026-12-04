@@ -341,21 +341,7 @@ export const getProfileStats = createServerFn({ method: "GET" })
       applicationsCount,
       interviewsCount,
       weeklyReviewsCount: reviewsRes.count ?? 0,
-      liveSessionsAttended: 0,
     };
-  });
-
-export const getLeaderboard = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { supabase, userId } = context;
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("id, display_name, xp, level, streak_days, cpi_score")
-      .order("xp", { ascending: false })
-      .limit(25);
-    if (error) throw new Error(error.message);
-    return { rows: data ?? [], me: userId };
   });
 
 const onboardingSchema = z.object({

@@ -42,7 +42,7 @@ function Overview() {
 
       <div className="glass rounded-2xl border overflow-hidden">
         <div className="px-6 py-4 border-b border-border">
-          <h2 className="font-display font-bold text-lg">Leaderboard</h2>
+          <h2 className="font-display font-bold text-lg">Top Operators</h2>
         </div>
         <table className="w-full text-sm">
           <thead className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">

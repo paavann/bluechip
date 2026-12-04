@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   Sparkles,
@@ -9,17 +9,14 @@ import {
   Target,
   Radio,
   Award,
-  BarChart3,
   Banknote,
   CheckCircle2,
-  Trophy,
-  Radar,
   Activity,
   Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useMe } from "@/components/layout/AppShell";
-import { completeMission, getLeaderboard } from "@/lib/me.functions";
+import { completeMission } from "@/lib/me.functions";
 import { TodaysBrief } from "@/components/dashboard/TodaysBrief";
 import { EngineModal } from "@/components/engines/EngineModal";
 import { CareerExecutionEngine } from "@/components/dashboard/CareerExecutionEngine";
@@ -137,19 +134,12 @@ function Dashboard() {
   const { data, isLoading } = useMe();
   const qc = useQueryClient();
   const complete = useServerFn(completeMission);
-  const fetchLb = useServerFn(getLeaderboard);
-  const { data: lb } = useQuery({
-    queryKey: ["leaderboard"],
-    queryFn: () => fetchLb(),
-    staleTime: 30_000,
-  });
   const [openEngine, setOpenEngine] = useState<PillarKey | null>(null);
 
   const onSuccess = (res: { alreadyDone?: boolean }) => {
     if (res.alreadyDone) toast.info("Already done today");
     else toast.success("Mission completed — habit consistency logged");
     qc.invalidateQueries({ queryKey: ["me"] });
-    qc.invalidateQueries({ queryKey: ["leaderboard"] });
   };
   const onError = (e: unknown) => toast.error(e instanceof Error ? e.message : "Failed");
 
@@ -170,7 +160,6 @@ function Dashboard() {
   const s = data.scores;
   const currentLevelIdx = Math.min(journey.length - 1, Math.max(0, p.level - 1));
   const progressPct = (currentLevelIdx / (journey.length - 1)) * 100;
-  const lbRows = (lb?.rows ?? []).slice(0, 5);
 
   // Weakest pillar
   const pillars = [
@@ -211,7 +200,7 @@ function Dashboard() {
   const line2 = `Start with: ${pillarAction[weakest.key]} — ${authoritySignal}.`;
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-8 space-y-10">
+    <div className="max-w-7xl mx-auto px-6 py-8 pb-16 space-y-10">
       <section className="animate-slide-up">
         <p className="text-xs font-mono uppercase tracking-[0.25em] text-electric mb-3">
           Intelligence Briefing ·{" "}
@@ -454,78 +443,6 @@ function Dashboard() {
         currentScore={openEngine ? s[openEngine] : 0}
         onClose={() => setOpenEngine(null)}
       />
-
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 pb-12 animate-slide-up [animation-delay:400ms]">
-        <div className="glass rounded-3xl p-6">
-          <div className="flex items-center justify-between mb-5">
-            <h3 className="text-sm font-semibold flex items-center gap-2">
-              <Trophy className="size-4 text-gold" /> Community Leaderboard
-            </h3>
-            <Link to="/community" className="text-[10px] font-mono uppercase text-electric">
-              view all
-            </Link>
-          </div>
-          <div className="space-y-1">
-            {lbRows.length === 0 && (
-              <div className="text-sm text-muted-foreground py-4 text-center">
-                Loading operators…
-              </div>
-            )}
-            {lbRows.map((u, i) => {
-              const isMe = u.id === lb?.me;
-              return (
-                <div
-                  key={u.id}
-                  className={`flex items-center gap-4 p-3 rounded-lg ${isMe ? "bg-electric/10 border border-electric/30" : "hover:bg-accent/30"}`}
-                >
-                  <span
-                    className={`font-mono text-xs w-5 ${i === 0 ? "text-gold" : "text-muted-foreground"}`}
-                  >
-                    #{i + 1}
-                  </span>
-                  <div className="size-8 rounded-full bg-gradient-to-tr from-purple to-electric grid place-items-center text-[10px] font-bold uppercase">
-                    {u.display_name?.slice(0, 1)}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium truncate">
-                      {u.display_name}
-                      {isMe && " (you)"}
-                    </div>
-                    <div className="text-[10px] font-mono text-gold uppercase">BlueChip Member</div>
-                  </div>
-                  <span className="text-xs font-mono text-gold">{u.xp.toLocaleString()} XP</span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="rounded-3xl p-6 bg-gradient-to-br from-gold/20 to-purple/20 border border-gold/30 relative overflow-hidden">
-          <div className="absolute -right-10 -top-10 size-40 rounded-full bg-gold/30 blur-3xl" />
-          <div className="relative">
-            <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-gold font-bold flex items-center gap-2">
-              <Radar className="size-3 animate-pulse" /> Upcoming
-            </div>
-            <h3 className="font-display font-bold text-2xl mt-3 leading-tight">
-              Executive Presence Boot Camp
-            </h3>
-            <p className="text-sm text-muted-foreground mt-2">
-              with Dr. Aris Thorne · BlueChip Member · 90 min
-            </p>
-            <div className="flex items-center gap-3 mt-6">
-              <Link
-                to="/events"
-                className="flex-1 py-3 rounded-xl bg-foreground text-background font-bold text-sm hover:opacity-90 transition-opacity text-center"
-              >
-                See all events
-              </Link>
-            </div>
-            <div className="mt-6 flex items-center gap-2 text-[10px] font-mono uppercase text-muted-foreground">
-              <BarChart3 className="size-3" /> Community-only
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

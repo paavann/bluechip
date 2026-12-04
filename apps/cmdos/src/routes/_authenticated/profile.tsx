@@ -385,10 +385,10 @@ function ProgressTracker({ stats }: { stats: ProfileStatsData | undefined }) {
           sub={inProgress.length ? `${inProgress.length} in progress` : "Pick a course to start"}
         />
         <StatTile
-          icon={<Calendar className="size-4 text-emerald-400" />}
-          label="Live sessions"
-          value={`${stats?.liveSessionsAttended ?? 0}`}
-          sub="Attended"
+          icon={<Briefcase className="size-4 text-emerald-400" />}
+          label="Interviews landed"
+          value={`${stats?.interviewsCount ?? 0}`}
+          sub={`${stats?.applicationsCount ?? 0} tracked apps`}
         />
         <StatTile
           icon={<Bot className="size-4 text-fuchsia-400" />}
