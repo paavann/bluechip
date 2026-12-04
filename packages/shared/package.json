@@ -13,6 +13,7 @@
     "./membership": "./src/membership.ts",
     "./jobs": "./src/jobs.ts",
     "./rewards": "./src/rewards.ts",
+    "./resume-studio": "./src/resume-studio.ts",
     "./cpi": "./src/cpi.ts"
   },
   "scripts": {
