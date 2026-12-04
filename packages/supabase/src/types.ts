@@ -937,6 +937,27 @@ export type Database = {
           },
         ]
       }
+      resume_check_usage: {
+        Row: {
+          free_checks_used: number
+          ist_date: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          free_checks_used?: number
+          ist_date?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          free_checks_used?: number
+          ist_date?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       revenue_sessions: {
         Row: {
           created_at: string
@@ -1215,6 +1236,32 @@ export type Database = {
           remaining_credits: number
         }[]
       }
+      finalize_resume_check_slot: {
+        Args: {
+          _ist_date: string
+          _slot_kind: string
+          _succeeded: boolean
+          _user_id: string
+        }
+        Returns: {
+          coins: number
+          extra_credits: number
+          free_remaining: number
+          free_used: number
+          ist_date: string
+          ok: boolean
+        }[]
+      }
+      get_resume_check_quota: {
+        Args: { _user_id: string }
+        Returns: {
+          coins: number
+          extra_credits: number
+          free_remaining: number
+          free_used: number
+          ist_date: string
+        }[]
+      }
       grant_career_reward: {
         Args: {
           _action_type: string
@@ -1290,6 +1337,19 @@ export type Database = {
           new_coins: number
           ok: boolean
           streak_shields: number
+        }[]
+      }
+      reserve_resume_check_slot: {
+        Args: { _allow_coin_spend?: boolean; _user_id: string }
+        Returns: {
+          allowed: boolean
+          coins: number
+          extra_credits: number
+          free_remaining: number
+          free_used: number
+          ist_date: string
+          reason: string | null
+          slot_kind: string | null
         }[]
       }
       touch_daily_streak: {

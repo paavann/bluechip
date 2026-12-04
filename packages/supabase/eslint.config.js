@@ -1,1 +1,5 @@
-export { default } from "@bluechip/eslint-config/base.js";
+import { createBaseConfig } from "@bluechip/eslint-config/base.js";
+
+export default createBaseConfig({
+  ignores: ["src/types.ts"],
+});

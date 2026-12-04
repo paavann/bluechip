@@ -1,6 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
 import { createSupabaseFetch, requireSupabaseEnv } from "./fetch";
-import { brokeredPreviewStorage } from "./previewAuthStorage";
 import type { Database } from "./types";
 
 export interface SupabaseClientConfig {
@@ -54,7 +53,7 @@ export function createSupabaseClient(config?: SupabaseClientConfig) {
       fetch: createSupabaseFetch(key, serverUrl ? { publicUrl, serverUrl } : undefined),
     },
     auth: {
-      storage: brokeredPreviewStorage(),
+      storage: typeof window !== "undefined" ? localStorage : undefined,
       persistSession: true,
       autoRefreshToken: true,
     },
