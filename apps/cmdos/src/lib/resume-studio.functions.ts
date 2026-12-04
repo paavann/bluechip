@@ -116,7 +116,7 @@ export const analyzeResumeCheck = createServerFn({ method: "POST" })
         prompt,
         schema: resumeCheckAiOutputSchema,
         timeoutMs: DEFAULT_RESUME_ANALYSIS_TIMEOUT_MS,
-        maxOutputTokens: 1200,
+        maxOutputTokens: 3200,
         temperature: 0.2,
       });
 

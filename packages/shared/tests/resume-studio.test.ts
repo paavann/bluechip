@@ -39,6 +39,8 @@ describe("resume-studio shared domain helpers", () => {
       "Experience",
       "- Led migration of 14 microservices cutting latency by 38%",
       "• Managed quarterly hiring roadmap across 3 product squads",
+      "■ Built automated aerospace test consoles reducing verification time 45%",
+      "■Languages: TypeScript, Python",
       "Education",
       "B.Tech Computer Science",
       "Skills",
@@ -48,8 +50,8 @@ describe("resume-studio shared domain helpers", () => {
 
     const meta = analyzeTextStructure(sample, 2);
     assert.equal(meta.pageCount, 2);
-    assert.equal(meta.lineCount, 8);
-    assert.equal(meta.bulletLineCount, 2);
+    assert.equal(meta.lineCount, 10);
+    assert.equal(meta.bulletLineCount, 4);
     assert.deepEqual(meta.detectedHeadings, ["Experience", "Education", "Skills"]);
     assert.equal(meta.hasVeryLongParagraphs, true);
     assert.ok(meta.wordCount >= 90);

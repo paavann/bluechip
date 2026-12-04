@@ -1,5 +1,12 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import { APICallError, generateText, Output, streamText, type ModelMessage } from "ai";
+import {
+  APICallError,
+  generateText,
+  NoObjectGeneratedError,
+  Output,
+  streamText,
+  type ModelMessage,
+} from "ai";
 import type { z } from "zod";
 
 const DEFAULT_BASE_URL = "https://integrate.api.nvidia.com/v1";
@@ -74,6 +81,11 @@ export function mapAiError(err: unknown): Error {
       return new AiConfigurationError("AI provider authentication failed. Check LLM_API_KEY.");
     }
     return new Error(`AI service error (${err.statusCode ?? "upstream"})`);
+  }
+  if (NoObjectGeneratedError.isInstance(err)) {
+    return new Error(
+      "The AI model returned an incomplete response. Please try again — no check or Coins were used.",
+    );
   }
   if (
     err instanceof Error &&
@@ -172,19 +184,37 @@ export async function generateAiObject<TSchema extends z.ZodTypeAny>(params: {
     });
     return result.output;
   } catch (err) {
-    // Fallback to plain JSON prompt + Zod validation if an upstream OpenAI-compatible model rejects json_schema
-    if (APICallError.isInstance(err) && err.statusCode === 400) {
-      const fallback = await generateText({
-        model: getAiLanguageModel(modelId, { supportsStructuredOutputs: false }),
-        providerOptions: getDefaultProviderOptions(modelId),
-        system: `${params.system}\nRespond ONLY with a valid JSON object matching the requested fields. No markdown fences or prose.`,
-        prompt: params.prompt,
-        maxOutputTokens: params.maxOutputTokens,
-        temperature: params.temperature,
-        maxRetries: 1,
-        abortSignal: controller.signal,
-      });
-      return params.schema.parse(extractFirstJsonObject(fallback.text));
+    if (NoObjectGeneratedError.isInstance(err) && err.text && err.finishReason !== "length") {
+      try {
+        return params.schema.parse(extractFirstJsonObject(err.text));
+      } catch {
+        // Fall through to compact JSON retry with expanded token budget.
+      }
+    }
+
+    const canRetryCompactJson =
+      !controller.signal.aborted &&
+      ((APICallError.isInstance(err) && err.statusCode === 400) ||
+        NoObjectGeneratedError.isInstance(err));
+
+    // Fallback to compact JSON prompt + Zod validation if json_schema is rejected or truncated
+    if (canRetryCompactJson) {
+      try {
+        const retryTokens = Math.max(params.maxOutputTokens ?? 2400, 3600);
+        const fallback = await generateText({
+          model: getAiLanguageModel(modelId, { supportsStructuredOutputs: false }),
+          providerOptions: getDefaultProviderOptions(modelId),
+          system: `${params.system}\nRespond ONLY with compact single-line JSON (no markdown fences, indentation, or prose) matching the requested schema.`,
+          prompt: params.prompt,
+          maxOutputTokens: retryTokens,
+          temperature: params.temperature,
+          maxRetries: 1,
+          abortSignal: controller.signal,
+        });
+        return params.schema.parse(extractFirstJsonObject(fallback.text));
+      } catch (fallbackErr) {
+        throw mapAiError(fallbackErr);
+      }
     }
     throw mapAiError(err);
   } finally {

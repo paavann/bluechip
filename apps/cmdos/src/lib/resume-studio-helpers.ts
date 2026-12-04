@@ -14,7 +14,7 @@ import {
   type ResumeQuotaStatus,
 } from "@bluechip/shared/resume-studio";
 
-export const DEFAULT_RESUME_ANALYSIS_TIMEOUT_MS = 25_000;
+export const DEFAULT_RESUME_ANALYSIS_TIMEOUT_MS = 28_000;
 
 export const resumeLayoutMetaSchema = z.object({
   pageCount: z.number().int().min(1).max(30),
@@ -46,29 +46,29 @@ export type ResumeCheckInput = z.infer<typeof resumeCheckInputSchema>;
 export const criterionScoreAiSchema = z.object({
   key: z.enum(["results_with_numbers", "confident_tone", "clear_layout", "field_fit"]),
   score: z.number().min(1).max(100),
-  verdict: z.string().trim().min(1).max(260),
-  improvementHint: z.string().trim().min(1).max(260),
+  verdict: z.string().trim().min(1).max(360),
+  improvementHint: z.string().trim().min(1).max(360),
 });
 
 export const qstarRewriteAiSchema = z.object({
-  sectionLabel: z.string().trim().min(1).max(80),
-  whyWeak: z.string().trim().min(1).max(220),
-  before: z.string().trim().min(1).max(600),
-  afterQStar: z.string().trim().min(1).max(700),
+  sectionLabel: z.string().trim().min(1).max(100),
+  whyWeak: z.string().trim().min(1).max(280),
+  before: z.string().trim().min(1).max(1000),
+  afterQStar: z.string().trim().min(1).max(1000),
 });
 
 export const jobMatchAiSchema = z.object({
   matchPercent: z.number().min(0).max(100),
-  matchingStrengths: z.array(z.string().trim().min(1).max(180)).min(1).max(6),
-  missingSkills: z.array(z.string().trim().min(1).max(180)).max(6),
-  honestEdits: z.array(z.string().trim().min(1).max(280)).min(1).max(5),
+  matchingStrengths: z.array(z.string().trim().min(1).max(240)).min(1).max(6),
+  missingSkills: z.array(z.string().trim().min(1).max(240)).max(6),
+  honestEdits: z.array(z.string().trim().min(1).max(360)).min(1).max(5),
 });
 
 export const resumeCheckAiOutputSchema = z.object({
   overallScore: z.number().min(1).max(100),
-  summary: z.string().trim().min(1).max(520),
+  summary: z.string().trim().min(1).max(650),
   criteria: z.array(criterionScoreAiSchema).min(4).max(4),
-  topFixes: z.array(z.string().trim().min(1).max(260)).min(3).max(3),
+  topFixes: z.array(z.string().trim().min(1).max(320)).min(3).max(3),
   qstarRewrites: z.array(qstarRewriteAiSchema).min(3).max(4),
   jobMatch: jobMatchAiSchema.nullable(),
 });
@@ -116,7 +116,7 @@ export function buildResumeAnalysisPrompts(params: {
     "- summary: crisp 2 concise sentences (~25-35 words).",
     "- criteria: exact 4 items [results_with_numbers, confident_tone, clear_layout, field_fit], verdict <= 22 words, improvementHint <= 16 words.",
     "- topFixes: exact 3 short high-leverage action bullets.",
-    "- qstarRewrites: 3 to 4 weak bullets verbatim in `before` and rewritten in `afterQStar` as natural, polished single-sentence Quantified Q-STAR statements (Quantified Situation, Task, Action, Result — no bracketed labels like [SITUATION:]). STRICT RULE: NEVER invent numeric values (like 22% or $45k) not present in the original resume — ALWAYS write [X%], [$Y], or [N] placeholders where exact numbers are missing! Also preserve honest scope (never change 'Assisted' to 'Led'; say 'Partnered with senior architects to...').",
+    "- qstarRewrites: find 3 to 4 of the weakest lines/bullets verbatim in `before` (keep each `before` concise <= 260 chars by picking a crisp sentence/bullet, and `afterQStar` <= 280 chars) rewritten as natural, polished single-sentence Quantified Q-STAR statements (Quantified Situation, Task, Action, Result — no bracketed labels like [SITUATION:]). STRICT RULE: NEVER invent numeric values (like 22% or $45k) not present in the original resume — ALWAYS write [X%], [$Y], or [N] placeholders where exact numbers are missing! Also preserve honest scope (never change 'Assisted' to 'Led'; say 'Partnered with senior architects to...').",
     "- TRUTHFULNESS & ANTI-FABRICATION: Never invent companies, titles, degrees, certifications, tools, invented metrics, or inflated seniority claims not grounded in the resume text.",
     hasJobContext
       ? "- jobMatch: REQUIRED non-null object scoring 0..100 matchPercent, <= 4 matchingStrengths, <= 4 honest missingSkills, and <= 4 honestEdits grounded strictly in real resume experience."

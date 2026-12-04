@@ -115,7 +115,7 @@ const KNOWN_SECTION_HEADINGS = new Set([
   "languages",
 ]);
 
-const BULLET_LINE_RE = /^([•●◦▪▫–—*-]|\d+[.)])\s+\S/;
+const BULLET_LINE_RE = /^(?:[•●◦▪▫■□▸►▻‣⁃➢➣➤✓✔✦◆◇❖\uE000-\uF8FF]\s*\S|(?:[–—*-]|\d+[.)])\s+\S)/;
 
 export function normalizeResumeText(text: string): string {
   const normalized = text
