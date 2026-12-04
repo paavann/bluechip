@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState, useEffect, useId, useRef, type ReactNode } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -11,6 +11,7 @@ import {
   Sparkles,
   Mail,
   FileSearch,
+  FileCheck2,
   Download,
   Trash2,
   ExternalLink,
@@ -772,56 +773,90 @@ function JobCard({
       )}
 
       {isBoard ? (
-        <div className="mt-2.5 flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-          {stageIdx > 0 && (
-            <button
-              type="button"
-              onClick={() => onMove(job.id, STAGES[stageIdx - 1])}
-              className="min-h-7 min-w-7 text-[10px] px-2 py-1 rounded-md border border-border hover:bg-accent/50 shrink-0"
-              title={`Move to ${STAGE_LABELS[STAGES[stageIdx - 1]]}`}
-              aria-label={`Move ${job.company} to ${STAGE_LABELS[STAGES[stageIdx - 1]]}`}
-            >
-              ←
-            </button>
-          )}
-          {stageIdx < STAGES.length - 1 && (
-            <button
-              type="button"
-              onClick={() => onMove(job.id, STAGES[stageIdx + 1])}
-              className="min-h-7 text-[10px] px-2 py-1 rounded-md border border-border hover:bg-accent/50 ml-auto inline-flex items-center gap-0.5 max-w-full truncate"
-              title={`Move to ${STAGE_LABELS[STAGES[stageIdx + 1]]}`}
-              aria-label={`Move ${job.company} to ${STAGE_LABELS[STAGES[stageIdx + 1]]}`}
-            >
-              <span className="truncate">{STAGE_LABELS[STAGES[stageIdx + 1]]}</span>
-              <ChevronRight className="inline size-3 shrink-0" />
-            </button>
-          )}
+        <div className="mt-2.5 space-y-1.5" onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-center gap-1">
+            {stageIdx > 0 && (
+              <button
+                type="button"
+                onClick={() => onMove(job.id, STAGES[stageIdx - 1])}
+                className="min-h-7 min-w-7 text-[10px] px-2 py-1 rounded-md border border-border hover:bg-accent/50 shrink-0"
+                title={`Move to ${STAGE_LABELS[STAGES[stageIdx - 1]]}`}
+                aria-label={`Move ${job.company} to ${STAGE_LABELS[STAGES[stageIdx - 1]]}`}
+              >
+                ←
+              </button>
+            )}
+            {stageIdx < STAGES.length - 1 && (
+              <button
+                type="button"
+                onClick={() => onMove(job.id, STAGES[stageIdx + 1])}
+                className="min-h-7 text-[10px] px-2 py-1 rounded-md border border-border hover:bg-accent/50 ml-auto inline-flex items-center gap-0.5 max-w-full truncate"
+                title={`Move to ${STAGE_LABELS[STAGES[stageIdx + 1]]}`}
+                aria-label={`Move ${job.company} to ${STAGE_LABELS[STAGES[stageIdx + 1]]}`}
+              >
+                <span className="truncate">{STAGE_LABELS[STAGES[stageIdx + 1]]}</span>
+                <ChevronRight className="inline size-3 shrink-0" />
+              </button>
+            )}
+          </div>
+          <Link
+            to="/resume-studio"
+            search={{ jobId: job.id }}
+            onClick={(e) => e.stopPropagation()}
+            className="min-h-8 w-full px-2.5 py-1 rounded-md border border-electric/30 bg-electric/10 hover:bg-electric/20 text-[11px] font-medium text-electric inline-flex items-center justify-center gap-1.5 transition-colors"
+          >
+            <FileCheck2 className="size-3 shrink-0" aria-hidden="true" />
+            <span>
+              Tailor Resume
+              <span className="sr-only">
+                {" "}
+                for {job.role} at {job.company}
+              </span>
+            </span>
+          </Link>
         </div>
       ) : (
-        <div className="mt-3 flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-          <label className="sr-only" htmlFor={`mobile-move-${job.id}`}>
-            Move {job.company} – {job.role} to stage
-          </label>
-          <select
-            id={`mobile-move-${job.id}`}
-            value={job.stage}
-            onChange={(e) => onMove(job.id, e.target.value as Stage)}
-            aria-label={`Move ${job.company} – ${job.role} to stage`}
-            className="min-h-11 flex-1 min-w-0 rounded-xl border border-border bg-card/70 px-3 text-sm font-medium text-foreground focus:outline-none focus:border-electric"
+        <div className="mt-3 space-y-2" onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-center gap-2">
+            <label className="sr-only" htmlFor={`mobile-move-${job.id}`}>
+              Move {job.company} – {job.role} to stage
+            </label>
+            <select
+              id={`mobile-move-${job.id}`}
+              value={job.stage}
+              onChange={(e) => onMove(job.id, e.target.value as Stage)}
+              aria-label={`Move ${job.company} – ${job.role} to stage`}
+              className="min-h-11 flex-1 min-w-0 rounded-xl border border-border bg-card/70 px-3 text-sm font-medium text-foreground focus:outline-none focus:border-electric"
+            >
+              {STAGES.map((s) => (
+                <option key={s} value={s}>
+                  Stage: {STAGE_LABELS[s]}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => onOpen(job.id)}
+              className="min-h-11 px-3.5 rounded-xl border border-border bg-card/50 hover:bg-accent/50 text-xs font-semibold shrink-0"
+            >
+              Details
+            </button>
+          </div>
+          <Link
+            to="/resume-studio"
+            search={{ jobId: job.id }}
+            onClick={(e) => e.stopPropagation()}
+            className="min-h-11 w-full px-3.5 rounded-xl border border-electric/30 bg-electric/10 hover:bg-electric/20 text-xs font-semibold text-electric inline-flex items-center justify-center gap-2 transition-colors"
           >
-            {STAGES.map((s) => (
-              <option key={s} value={s}>
-                Stage: {STAGE_LABELS[s]}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            onClick={() => onOpen(job.id)}
-            className="min-h-11 px-3.5 rounded-xl border border-border bg-card/50 hover:bg-accent/50 text-xs font-semibold shrink-0"
-          >
-            Details
-          </button>
+            <FileCheck2 className="size-4 shrink-0" aria-hidden="true" />
+            <span>
+              Tailor Resume
+              <span className="sr-only">
+                {" "}
+                for {job.role} at {job.company}
+              </span>
+            </span>
+          </Link>
         </div>
       )}
     </div>
@@ -1631,6 +1666,15 @@ function JobDetailPanel({
           label="Draft Follow-up"
         />
       </div>
+
+      <Link
+        to="/resume-studio"
+        search={{ jobId: job.id }}
+        className="mt-2.5 w-full min-h-11 px-4 rounded-xl border border-electric/40 bg-electric/10 hover:bg-electric/20 text-xs font-semibold text-electric inline-flex items-center justify-center gap-2 transition-colors"
+      >
+        <FileCheck2 className="size-4" aria-hidden="true" />
+        <span>Tailor Resume for {job.company}</span>
+      </Link>
 
       {aiOut && (
         <div className="mt-4 glass rounded-xl p-4 border border-electric/30">
