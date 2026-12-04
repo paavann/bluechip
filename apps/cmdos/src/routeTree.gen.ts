@@ -13,6 +13,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedStoreRouteImport } from './routes/_authenticated/store'
+import { Route as AuthenticatedResumeStudioRouteImport } from './routes/_authenticated/resume-studio'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedMissionsRouteImport } from './routes/_authenticated/missions'
 import { Route as AuthenticatedJourneyRouteImport } from './routes/_authenticated/journey'
@@ -49,6 +50,12 @@ const AuthenticatedStoreRoute = AuthenticatedStoreRouteImport.update({
   path: '/store',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedResumeStudioRoute =
+  AuthenticatedResumeStudioRouteImport.update({
+    id: '/resume-studio',
+    path: '/resume-studio',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -143,6 +150,7 @@ export interface FileRoutesByFullPath {
   '/journey': typeof AuthenticatedJourneyRoute
   '/missions': typeof AuthenticatedMissionsRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/resume-studio': typeof AuthenticatedResumeStudioRoute
   '/store': typeof AuthenticatedStoreRoute
   '/admin/ai-usage': typeof AuthenticatedAdminAiUsageRoute
   '/admin/members': typeof AuthenticatedAdminMembersRoute
@@ -162,6 +170,7 @@ export interface FileRoutesByTo {
   '/journey': typeof AuthenticatedJourneyRoute
   '/missions': typeof AuthenticatedMissionsRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/resume-studio': typeof AuthenticatedResumeStudioRoute
   '/store': typeof AuthenticatedStoreRoute
   '/': typeof AuthenticatedIndexRoute
   '/admin/ai-usage': typeof AuthenticatedAdminAiUsageRoute
@@ -185,6 +194,7 @@ export interface FileRoutesById {
   '/_authenticated/journey': typeof AuthenticatedJourneyRoute
   '/_authenticated/missions': typeof AuthenticatedMissionsRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/_authenticated/resume-studio': typeof AuthenticatedResumeStudioRoute
   '/_authenticated/store': typeof AuthenticatedStoreRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/admin/ai-usage': typeof AuthenticatedAdminAiUsageRoute
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
     | '/journey'
     | '/missions'
     | '/profile'
+    | '/resume-studio'
     | '/store'
     | '/admin/ai-usage'
     | '/admin/members'
@@ -228,6 +239,7 @@ export interface FileRouteTypes {
     | '/journey'
     | '/missions'
     | '/profile'
+    | '/resume-studio'
     | '/store'
     | '/'
     | '/admin/ai-usage'
@@ -250,6 +262,7 @@ export interface FileRouteTypes {
     | '/_authenticated/journey'
     | '/_authenticated/missions'
     | '/_authenticated/profile'
+    | '/_authenticated/resume-studio'
     | '/_authenticated/store'
     | '/_authenticated/'
     | '/_authenticated/admin/ai-usage'
@@ -298,6 +311,13 @@ declare module '@tanstack/react-router' {
       path: '/store'
       fullPath: '/store'
       preLoaderRoute: typeof AuthenticatedStoreRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/resume-studio': {
+      id: '/_authenticated/resume-studio'
+      path: '/resume-studio'
+      fullPath: '/resume-studio'
+      preLoaderRoute: typeof AuthenticatedResumeStudioRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/profile': {
@@ -450,6 +470,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedJourneyRoute: typeof AuthenticatedJourneyRoute
   AuthenticatedMissionsRoute: typeof AuthenticatedMissionsRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedResumeStudioRoute: typeof AuthenticatedResumeStudioRoute
   AuthenticatedStoreRoute: typeof AuthenticatedStoreRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedAiSlugRoute: typeof AuthenticatedAiSlugRoute
@@ -465,6 +486,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedJourneyRoute: AuthenticatedJourneyRoute,
   AuthenticatedMissionsRoute: AuthenticatedMissionsRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedResumeStudioRoute: AuthenticatedResumeStudioRoute,
   AuthenticatedStoreRoute: AuthenticatedStoreRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedAiSlugRoute: AuthenticatedAiSlugRoute,
