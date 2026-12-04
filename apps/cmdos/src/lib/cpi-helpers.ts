@@ -39,90 +39,17 @@ export function normalizeCheckedPillars(raw: unknown): CpiPillar[] {
 }
 
 /**
- * Computes starting 1-100 area scores directly from onboarding answers without
- * any post-average multiplier.
+ * Returns zeroed starting area scores on onboarding so CPI begins at 0 until
+ * the member completes real pillar checks or adds Achievement Vault entries.
  */
-export function computeOnboardingBaseline(d: OnboardingBaselineInput): PillarScores {
-  let clarity = 5;
-  let authority = 5;
-  let reach = 5;
-  let evidence = 5;
-  let energy = 10;
-  let revenue = 5;
-
-  if (d.linkedin_status === "Active") reach = 20;
-  else if (d.linkedin_status === "Needs work") reach = 10;
-  else reach = 3;
-
-  if (d.last_promotion === "Within 1 year") {
-    clarity = 20;
-    revenue = 18;
-  } else if (d.last_promotion === "1–3 years") {
-    clarity = 15;
-    revenue = 12;
-  } else if (d.last_promotion === "3+ years") {
-    clarity = 10;
-    revenue = 5;
-  } else {
-    clarity = 7;
-    revenue = 4;
-  }
-
-  switch (d.primary_goal) {
-    case "Get promoted":
-      authority += 8;
-      evidence += 6;
-      break;
-    case "Find a new job":
-      clarity += 5;
-      reach += 4;
-      break;
-    case "Get a salary raise":
-      revenue += 8;
-      evidence += 5;
-      break;
-    case "Build external visibility":
-      reach += 8;
-      authority += 6;
-      break;
-    case "Grow my consulting income":
-      revenue += 10;
-      authority += 5;
-      break;
-  }
-
-  switch (d.biggest_challenge) {
-    case "Invisible to leadership":
-      authority = Math.max(2, authority - 5);
-      break;
-    case "Stuck in same role 3+ years":
-      clarity = Math.max(2, clarity - 4);
-      break;
-    case "Job search not converting":
-      evidence = Math.max(2, evidence - 4);
-      break;
-    case "No personal brand online":
-      reach = Math.max(2, reach - 5);
-      break;
-    case "Can't negotiate my worth":
-      revenue = Math.max(2, revenue - 4);
-      break;
-  }
-
-  if (d.target_timeline === "3 months") energy = 22;
-  else if (d.target_timeline === "6 months") energy = 16;
-  else energy = 12;
-
-  const toScale100 = (n: number) =>
-    clampScore(Math.min(25, Math.max(1, Math.round(n))) * 4, 1, 100);
-
+export function computeOnboardingBaseline(_d: OnboardingBaselineInput): PillarScores {
   return {
-    clarity: toScale100(clarity),
-    authority: toScale100(authority),
-    reach: toScale100(reach),
-    evidence: toScale100(evidence),
-    energy: toScale100(energy),
-    revenue: toScale100(revenue),
+    clarity: 0,
+    authority: 0,
+    reach: 0,
+    evidence: 0,
+    energy: 0,
+    revenue: 0,
   };
 }
 
