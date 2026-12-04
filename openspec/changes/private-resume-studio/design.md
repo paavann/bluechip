@@ -19,7 +19,7 @@ See [proposal.md](file:///home/pavan/proj/bluechip/bluechip/openspec/changes/pri
 - Process PDF resumes strictly in ephemeral memory (browser extraction -> stateless server AI analysis -> immediate disposal) with zero persistence in database tables, cloud storage, disk, browser storage, URLs, or logs.
 - Deliver `< 10s` single-pass structured results (1–100 score across 4 criteria, summary, top 3 fixes, 3–4 Q-STAR side-by-side rewrites, and optional Job Tracker / pasted-JD matching).
 - Enforce `2` free checks per IST day with zero-content accounting, honoring stored `extra_resume_checks` credits and seamless inline `50 Career Coins` unlocking while protecting members from losing checks/Coins on failed calls.
-- Remove every Lovable dependency repo-wide and unify all AI calls on the bundled TypeScript Vercel AI SDK (`ai` + `@ai-sdk/*`).
+- Remove every Lovable dependency repo-wide and unify all AI calls on the bundled TypeScript Vercel AI SDK (`ai` + `@ai-sdk/openai-compatible`).
 
 **Non-Goals:**
 - Adding OCR for scanned image-only PDFs or persisting resume versions/history ("Resume Vault").
@@ -46,10 +46,10 @@ See [proposal.md](file:///home/pavan/proj/bluechip/bluechip/openspec/changes/pri
 - **Rationale:** Satisfies 3.1 and 3.7 cleanly across browser memory, server memory, logs, and database.
 - **Alternatives considered:** Leaving `/ai/resume-reviewer` live alongside `/resume-studio` would leave a persisted chat path that contradicts zero-storage positioning.
 
-### 3. Single-Pass Structured Output via Vercel AI SDK (`ai` + `@ai-sdk/*`) & Full Lovable Removal
+### 3. Single-Pass Structured Output via Vercel AI SDK (`ai` + `@ai-sdk/openai-compatible`) & Full Lovable Removal
 - **Choice:**
-  - **Shared AI Provider Module (`apps/cmdos/src/lib/ai-provider.server.ts`):** Bundle Vercel AI SDK (`ai`, `@ai-sdk/google`, plus optional `@ai-sdk/openai` / `@ai-sdk/anthropic` / `@ai-sdk/openai-compatible` or clean provider factory driven by `AI_PROVIDER` and `AI_MODEL` env vars, defaulting to Google Gemini via `GOOGLE_GENERATIVE_AI_API_KEY` with a current Flash model such as `gemini-3.6-flash` or `gemini-3.5-flash-lite`).
-  - **Resume Studio Analysis (`generateText` + `Output.object`):** Execute **one** non-streaming structured-output call using a strict Zod schema returning:
+  - **Shared AI Provider Module (`apps/cmdos/src/lib/ai-provider.server.ts`):** Bundle Vercel AI SDK (`ai` + `@ai-sdk/openai-compatible`) using `createOpenAICompatible` configured by `LLM_API_KEY` (defaulting `AI_BASE_URL` to NVIDIA NIM `https://integrate.api.nvidia.com/v1` and `AI_MODEL` to `nvidia/nemotron-3.5-lightning-30b-a3b` with `reasoningEffort: "none"`, while also supporting LiteLLM Proxy, OpenRouter, or OpenAI via `AI_BASE_URL`/`AI_MODEL` env overrides). Enable `supportsStructuredOutputs: true` / JSON-mode schema parsing with Zod validation so structured output works cleanly across NIM instruct models in ~2–5s.
+  - **Resume Studio Analysis (`generateText` + `Output.object` / JSON fallback):** Execute **one** non-streaming structured-output call using a strict Zod schema returning:
     - `overallScore` (`1–100`), `dimensions` (`resultsWithNumbers`, `confidentTone`, `clearLayout`, `fieldFit` — each `{ score: 1..100, note: string }`), `summary`, `topFixes` (`[string, string, string]`)
     - `rewrites` (`3–4` items: `{ section, before, after, qstarBreakdown: { situation, task, action, result } }`)
     - `jobMatch` (included when JD text is provided: `{ matchPercent: 0..100, matchingStrengths: string[], missingSkills: string[], suggestedChanges: string[] }`)
@@ -98,7 +98,7 @@ See [proposal.md](file:///home/pavan/proj/bluechip/bluechip/openspec/changes/pri
 
 1. Create and apply Supabase migration `packages/supabase/supabase/migrations/20261204000001_private_resume_studio.sql` creating `public.resume_check_usage` with RLS and adding `get_resume_check_quota`, `reserve_resume_check_slot`, and `finalize_resume_check_slot` RPCs; update [types.ts](file:///home/pavan/proj/bluechip/bluechip/packages/supabase/src/types.ts).
 2. Remove `previewAuthStorage.ts` and `cron-auth.ts` from `packages/supabase` and update `client.ts`, `index.ts`, `package.json`.
-3. Replace `@lovable.dev/vite-tanstack-config` in `apps/cmdos/package.json` & `vite.config.ts`, install `ai`, `@ai-sdk/google`, `pdfjs-dist`, and `zod-to-json-schema` (if needed by SDK version), and update `.env.example` and `__root.tsx`.
+3. Replace `@lovable.dev/vite-tanstack-config` in `apps/cmdos/package.json` & `vite.config.ts`, install `ai`, `@ai-sdk/openai-compatible`, and `pdfjs-dist`, and update `.env.example` and `__root.tsx`.
 4. Implement `ai-provider.server.ts`, migrate `chat.ts`, `engines.functions.ts`, and `jobs.functions.ts` onto Vercel AI SDK, and implement `resume-studio.functions.ts` + pure client PDF extraction/layout helpers.
 5. Build `/resume-studio`, redirect `/ai/resume-reviewer`, update `AppShell.tsx`, `profile.tsx`, `ai/index.tsx`, `copilots.ts`, and `jobs.tsx` (`Tailor Resume`).
 6. Verify with `node --test`, `pnpm turbo typecheck`, `pnpm turbo lint`, `pnpm turbo build`, grep verification for zero remaining Lovable runtime/build dependencies, and browser end-to-end checks.

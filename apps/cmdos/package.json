@@ -12,7 +12,7 @@
     "clean": "rm -rf dist .output .vinxi .nitro .tanstack"
   },
   "dependencies": {
-    "@ai-sdk/google": "^4.0.132",
+    "@ai-sdk/openai-compatible": "^3.0.99",
     "@bluechip/shared": "workspace:*",
     "@bluechip/supabase": "workspace:*",
     "@radix-ui/react-accordion": "^1.2.12",

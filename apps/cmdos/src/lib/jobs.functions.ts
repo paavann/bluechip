@@ -10,6 +10,7 @@ import {
   type JobStage,
 } from "@bluechip/shared/jobs";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { generateAiText } from "./ai-provider.server";
 import type { UrlExtractionResult } from "./job-url-extract";
 import { grantCareerRewardForUser } from "./rewards.functions";
 
@@ -255,26 +256,10 @@ export const extractJobFromUrl = createServerFn({ method: "POST" })
   });
 
 async function callAI(systemPrompt: string, userPrompt: string) {
-  const key = process.env.LOVABLE_API_KEY;
-  if (!key) throw new Error("AI is not configured");
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: "google/gemini-3-flash-preview",
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userPrompt },
-      ],
-    }),
+  return generateAiText({
+    system: systemPrompt,
+    prompt: userPrompt,
   });
-  if (!res.ok) {
-    if (res.status === 429) throw new Error("AI rate limit reached. Please try again shortly.");
-    if (res.status === 402) throw new Error("AI credits exhausted. Add funds in Workspace settings.");
-    throw new Error(`AI error ${res.status}`);
-  }
-  const json: any = await res.json();
-  return String(json?.choices?.[0]?.message?.content ?? "");
 }
 
 export const aiPrepStage = createServerFn({ method: "POST" })

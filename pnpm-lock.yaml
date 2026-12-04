@@ -20,9 +20,9 @@ importers:
 
   apps/cmdos:
     dependencies:
-      '@ai-sdk/google':
-        specifier: ^4.0.132
-        version: 4.0.132(zod@3.25.76)
+      '@ai-sdk/openai-compatible':
+        specifier: ^3.0.99
+        version: 3.0.99(zod@3.25.76)
       '@bluechip/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -321,8 +321,8 @@ packages:
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
 
-  '@ai-sdk/google@4.0.132':
-    resolution: {integrity: sha512-kuajpfojt+3eCbNzxm/I1wH9+YMKEVsKDXEYpbimQJ0Oc0GniLEApigR3uj7iX17qGPe0veL3ENUHrFZeghJ5A==}
+  '@ai-sdk/openai-compatible@3.0.99':
+    resolution: {integrity: sha512-oDXVjjKyWNyQ400uUg3UAKQ/tnVx1KhZIuq1egfK7VEJ68avWc+9VVneQWofyzCEb/8GyB2M6rrCxsltyGQawQ==}
     engines: {node: '>=22'}
     peerDependencies:
       zod: ^3.25.76 || ^4.1.8
@@ -3769,7 +3769,7 @@ snapshots:
       '@vercel/oidc': 3.2.0
       zod: 3.25.76
 
-  '@ai-sdk/google@4.0.132(zod@3.25.76)':
+  '@ai-sdk/openai-compatible@3.0.99(zod@3.25.76)':
     dependencies:
       '@ai-sdk/provider': 4.0.40
       '@ai-sdk/provider-utils': 5.0.88(zod@3.25.76)

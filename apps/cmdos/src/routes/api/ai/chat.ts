@@ -5,6 +5,12 @@ import {
   MEMBERSHIP_ERROR_CODES,
   parseMembershipLockReason,
 } from "@bluechip/shared/membership";
+import {
+  AiConfigurationError,
+  AiRateLimitError,
+  mapAiError,
+  streamAiMessages,
+} from "@/lib/ai-provider.server";
 import { assertActiveMemberAccess } from "@/lib/membership-guard.server";
 
 export const Route = createFileRoute("/api/ai/chat")({
@@ -89,68 +95,47 @@ export const Route = createFileRoute("/api/ai/chat")({
           content: message,
         });
 
-        const messages = [
-          { role: "system", content: copilot.systemPrompt },
-          ...(prior || []).map((m) => ({ role: m.role, content: m.content })),
-          { role: "user", content: message },
+        const conversationMessages = [
+          ...(prior || []).map((m) => ({
+            role: (m.role === "assistant" ? "assistant" : "user") as "user" | "assistant",
+            content: m.content,
+          })),
+          { role: "user" as const, content: message },
         ];
 
-        const LOVABLE_API_KEY = process.env.LOVABLE_API_KEY;
-        if (!LOVABLE_API_KEY) return new Response("AI Gateway not configured", { status: 500 });
-
-        const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${LOVABLE_API_KEY}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            model: "google/gemini-2.5-flash",
-            messages,
-            stream: true,
-          }),
-        });
-
-        if (aiRes.status === 429) return new Response("Rate limit reached. Try again shortly.", { status: 429 });
-        if (aiRes.status === 402) return new Response("AI credits exhausted. Add credits in Lovable settings.", { status: 402 });
-        if (!aiRes.ok || !aiRes.body) {
-          const errText = await aiRes.text().catch(() => "");
-          return new Response(`AI error: ${errText}`, { status: 500 });
+        let aiStream: ReturnType<typeof streamAiMessages>;
+        try {
+          aiStream = streamAiMessages({
+            system: copilot.systemPrompt,
+            messages: conversationMessages,
+          });
+        } catch (err) {
+          const mapped = mapAiError(err);
+          if (mapped instanceof AiRateLimitError) {
+            return new Response(mapped.message, { status: 429 });
+          }
+          if (mapped instanceof AiConfigurationError) {
+            return new Response(mapped.message, { status: 500 });
+          }
+          return new Response(mapped.message, { status: 500 });
         }
 
         // Pipe SSE through, accumulate assistant text, save on close
         const encoder = new TextEncoder();
-        const decoder = new TextDecoder();
         let assistantText = "";
-        let leftover = "";
 
         const stream = new ReadableStream({
           async start(controller) {
             // First, send the conversation id as a meta event
-            controller.enqueue(encoder.encode(`event: meta\ndata: ${JSON.stringify({ conversationId })}\n\n`));
+            controller.enqueue(
+              encoder.encode(`event: meta\ndata: ${JSON.stringify({ conversationId })}\n\n`),
+            );
 
-            const reader = aiRes.body!.getReader();
             try {
-              while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-                const chunk = leftover + decoder.decode(value, { stream: true });
-                const lines = chunk.split("\n");
-                leftover = lines.pop() || "";
-                for (const line of lines) {
-                  if (!line.startsWith("data: ")) continue;
-                  const data = line.slice(6).trim();
-                  if (data === "[DONE]") continue;
-                  try {
-                    const json = JSON.parse(data);
-                    const delta = json.choices?.[0]?.delta?.content;
-                    if (delta) {
-                      assistantText += delta;
-                      controller.enqueue(encoder.encode(`data: ${JSON.stringify({ delta })}\n\n`));
-                    }
-                  } catch {
-                    // ignore
-                  }
+              for await (const delta of aiStream.textStream) {
+                if (delta) {
+                  assistantText += delta;
+                  controller.enqueue(encoder.encode(`data: ${JSON.stringify({ delta })}\n\n`));
                 }
               }
               // persist final assistant message
@@ -168,7 +153,12 @@ export const Route = createFileRoute("/api/ai/chat")({
               }
               controller.enqueue(encoder.encode(`event: done\ndata: {}\n\n`));
             } catch (e) {
-              controller.enqueue(encoder.encode(`event: error\ndata: ${JSON.stringify({ message: String(e) })}\n\n`));
+              const mapped = mapAiError(e);
+              controller.enqueue(
+                encoder.encode(
+                  `event: error\ndata: ${JSON.stringify({ message: mapped.message })}\n\n`,
+                ),
+              );
             } finally {
               controller.close();
             }
