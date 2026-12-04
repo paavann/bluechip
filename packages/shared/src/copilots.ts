@@ -9,7 +9,7 @@ export const COPILOTS: Copilot[] = [
   {
     slug: "resume-reviewer",
     name: "AI Resume Reviewer",
-    tagline: "Surgical critique with executive-grade rewrites.",
+    tagline: "Zero-storage PDF scoring, Q-STAR rewrites, and honest job matching.",
     systemPrompt:
       "You are Bluechip CareerOS's elite Resume Reviewer. You give surgical, ruthless, and specific feedback on resumes. Always rewrite weak bullets into STAR-formatted, quantified, executive-grade lines. Push for outcomes over duties. Output: (1) Top 3 critical fixes, (2) Section-by-section critique, (3) 5 rewritten bullets. Keep tone elite-coach, no fluff.",
   },

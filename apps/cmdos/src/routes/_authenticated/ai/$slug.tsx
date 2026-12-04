@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { ArrowLeft, Send, Sparkles, Plus, Trash2 } from "lucide-react";
@@ -11,6 +11,11 @@ import { getCopilot, COPILOTS } from "@bluechip/shared/copilots";
 import { listConversations, getConversation, deleteConversation } from "@/lib/ai.functions";
 
 export const Route = createFileRoute("/_authenticated/ai/$slug")({
+  beforeLoad: ({ params }) => {
+    if (params.slug === "resume-reviewer") {
+      throw redirect({ to: "/resume-studio" });
+    }
+  },
   head: ({ params }) => {
     const c = getCopilot(params.slug);
     return { meta: [{ title: `${c?.name ?? "AI Copilot"} — Bluechip CareerOS™` }] };

@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   Briefcase,
   Award,
+  FileCheck2,
 } from "lucide-react";
 import { supabase } from "@bluechip/supabase";
 import { getMe } from "@/lib/me.functions";
@@ -26,6 +27,7 @@ type NavRoute =
   | "/missions"
   | "/journey"
   | "/courses"
+  | "/resume-studio"
   | "/ai"
   | "/jobs"
   | "/store"
@@ -50,6 +52,7 @@ const baseGroups: NavGroup[] = [
     label: "Build",
     items: [
       { to: "/courses", label: "Learn", icon: GraduationCap },
+      { to: "/resume-studio", label: "Resume Studio", icon: FileCheck2 },
       { to: "/ai", label: "AI Hub", icon: Zap },
     ],
   },

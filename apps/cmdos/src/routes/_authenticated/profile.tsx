@@ -778,7 +778,7 @@ function SelectField({
 }
 
 /* ---------- 6. Quick Links ---------- */
-type QuickLinkRoute = "/courses" | "/jobs" | "/store";
+type QuickLinkRoute = "/courses" | "/jobs" | "/store" | "/resume-studio";
 
 function QuickLinks({ linkedinUrl }: { linkedinUrl: string | null }) {
   return (
@@ -788,8 +788,8 @@ function QuickLinks({ linkedinUrl }: { linkedinUrl: string | null }) {
         <QuickBtn
           icon={<FileText className="size-4" />}
           label="My Resume"
-          sub="Upload PDF"
-          onClick={() => toast.info("Resume vault coming soon")}
+          sub="Private PDF check"
+          to="/resume-studio"
         />
         <QuickBtn
           icon={<Linkedin className="size-4" />}
