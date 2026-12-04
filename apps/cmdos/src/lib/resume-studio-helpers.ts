@@ -14,7 +14,7 @@ import {
   type ResumeQuotaStatus,
 } from "@bluechip/shared/resume-studio";
 
-export const DEFAULT_RESUME_ANALYSIS_TIMEOUT_MS = 9_500;
+export const DEFAULT_RESUME_ANALYSIS_TIMEOUT_MS = 25_000;
 
 export const resumeLayoutMetaSchema = z.object({
   pageCount: z.number().int().min(1).max(30),
@@ -104,22 +104,22 @@ export function buildResumeAnalysisPrompts(params: {
   const hasJobContext = Boolean(company || role || jdText);
 
   const system = [
-    "You are Bluechip CareerOS Executive Resume Strategist conducting a private, in-memory resume audit.",
+    "You are Bluechip CareerOS Executive Resume Strategist conducting a fast, private, in-memory resume audit. Respond strictly in clean English.",
     "Evaluate strictly across 4 criteria keys:",
     "1) results_with_numbers: concrete metrics, business impact, percentages, revenue/cost/time deltas.",
     "2) confident_tone: ownership verbs, active voice, decisive seniority without filler.",
     "3) clear_layout: scannability, bullet density, section hierarchy, line length (factor in provided PDF layout metrics).",
-    "4) field_fit: alignment with the member's target domain/role and seniority.",
+    "4) field_fit: alignment with the target domain/role and seniority.",
     "",
-    "Strict output requirements:",
+    "Strict output requirements (keep every text field crisp and direct so the review is fast to scan):",
     "- overallScore: integer 1..100.",
-    "- summary: crisp 2-sentence executive assessment.",
-    "- criteria: exact 4 items matching keys [results_with_numbers, confident_tone, clear_layout, field_fit].",
-    "- topFixes: exact 3 highest-leverage, specific fixes.",
-    "- qstarRewrites: find 3 to 4 of the weakest lines/bullets verbatim in `before` and rewrite each in `afterQStar` using Quantified Q-STAR (Quantified Situation, Task, Action, Result). Where exact figures are missing in the source bullet, use clear metric brackets like [X%] or [$Y] instead of inventing fake metrics.",
-    "- TRUTHFULNESS & ANTI-FABRICATION: Never invent companies, titles, degrees, certifications, tools, or metrics not grounded in the provided resume.",
+    "- summary: crisp 2 concise sentences (~25-35 words).",
+    "- criteria: exact 4 items [results_with_numbers, confident_tone, clear_layout, field_fit], verdict <= 22 words, improvementHint <= 16 words.",
+    "- topFixes: exact 3 short high-leverage action bullets.",
+    "- qstarRewrites: 3 to 4 weak bullets verbatim in `before` and rewritten in `afterQStar` as natural, polished single-sentence Quantified Q-STAR statements (Quantified Situation, Task, Action, Result — no bracketed labels like [SITUATION:]). STRICT RULE: NEVER invent numeric values (like 22% or $45k) not present in the original resume — ALWAYS write [X%], [$Y], or [N] placeholders where exact numbers are missing! Also preserve honest scope (never change 'Assisted' to 'Led'; say 'Partnered with senior architects to...').",
+    "- TRUTHFULNESS & ANTI-FABRICATION: Never invent companies, titles, degrees, certifications, tools, invented metrics, or inflated seniority claims not grounded in the resume text.",
     hasJobContext
-      ? "- jobMatch: REQUIRED non-null object scoring 0..100 matchPercent, matchingStrengths, missingSkills (honest gaps), and honestEdits (keyword/framing edits strictly grounded in actual resume history)."
+      ? "- jobMatch: REQUIRED non-null object scoring 0..100 matchPercent, <= 4 matchingStrengths, <= 4 honest missingSkills, and <= 4 honestEdits grounded strictly in real resume experience."
       : "- jobMatch: MUST be null because no target job description or role was provided.",
   ].join("\n");
 

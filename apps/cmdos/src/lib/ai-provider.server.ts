@@ -75,7 +75,12 @@ export function mapAiError(err: unknown): Error {
     }
     return new Error(`AI service error (${err.statusCode ?? "upstream"})`);
   }
-  if (err instanceof Error && err.name === "AbortError") {
+  if (
+    err instanceof Error &&
+    (err.name === "AbortError" ||
+      err.name === "TimeoutError" ||
+      /aborted|timed out/i.test(err.message))
+  ) {
     return new Error("AI request timed out. Please try again.");
   }
   if (err instanceof Error) {
@@ -147,6 +152,8 @@ export async function generateAiObject<TSchema extends z.ZodTypeAny>(params: {
   schema: TSchema;
   model?: string;
   timeoutMs?: number;
+  maxOutputTokens?: number;
+  temperature?: number;
 }): Promise<z.infer<TSchema>> {
   const modelId = getAiModelId(params.model);
   const controller = new AbortController();
@@ -157,6 +164,9 @@ export async function generateAiObject<TSchema extends z.ZodTypeAny>(params: {
       providerOptions: getDefaultProviderOptions(modelId),
       system: params.system,
       prompt: params.prompt,
+      maxOutputTokens: params.maxOutputTokens,
+      temperature: params.temperature,
+      maxRetries: 1,
       output: Output.object({ schema: params.schema }),
       abortSignal: controller.signal,
     });
@@ -169,6 +179,9 @@ export async function generateAiObject<TSchema extends z.ZodTypeAny>(params: {
         providerOptions: getDefaultProviderOptions(modelId),
         system: `${params.system}\nRespond ONLY with a valid JSON object matching the requested fields. No markdown fences or prose.`,
         prompt: params.prompt,
+        maxOutputTokens: params.maxOutputTokens,
+        temperature: params.temperature,
+        maxRetries: 1,
         abortSignal: controller.signal,
       });
       return params.schema.parse(extractFirstJsonObject(fallback.text));
