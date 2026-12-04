@@ -1,29 +1,60 @@
-// @lovable.dev/vite-tanstack-config already includes tanstackStart, viteReact, tailwindcss,
-// tsConfigPaths, nitro, VITE_* env injection, @ path alias, React/TanStack dedupe, and error loggers.
-import { defineConfig } from "@lovable.dev/vite-tanstack-config";
-import { loadEnv, type ConfigEnv } from "vite";
+import { defineConfig, loadEnv, type ConfigEnv } from "vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import viteReact from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import viteTsConfigPaths from "vite-tsconfig-paths";
+import { nitro } from "nitro/vite";
 
 const monorepoRoot = new URL("../..", import.meta.url).pathname.replace(/\/$/, "");
+const appSrcDir = new URL("./src", import.meta.url).pathname.replace(/\/$/, "");
 
-const tanstackViteConfig = defineConfig({
-  tanstackStart: {
-    server: { entry: "server" },
-  },
-  vite: {
-    envDir: monorepoRoot,
-  },
-});
-
-// Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper),
-// and hydrate server process.env from monorepo root .env* files during `vite dev`.
-export default async (env: ConfigEnv) => {
-  if (env.command === "serve") {
-    const loaded = loadEnv(env.mode, monorepoRoot, "");
+export default ({ command, mode }: ConfigEnv) => {
+  if (command === "serve") {
+    const loaded = loadEnv(mode, monorepoRoot, "");
     for (const [key, value] of Object.entries(loaded)) {
       if (process.env[key] === undefined) {
         process.env[key] = value;
       }
     }
   }
-  return tanstackViteConfig(env);
+
+  return defineConfig({
+    envDir: monorepoRoot,
+    resolve: {
+      alias: {
+        "@": appSrcDir,
+      },
+      dedupe: [
+        "react",
+        "react-dom",
+        "react/jsx-runtime",
+        "react/jsx-dev-runtime",
+        "@tanstack/react-query",
+        "@tanstack/query-core",
+      ],
+    },
+    server: {
+      host: "::",
+      port: 8080,
+    },
+    plugins: [
+      tailwindcss(),
+      viteTsConfigPaths({ projects: ["./tsconfig.json"] }),
+      tanstackStart({
+        server: { entry: "server" },
+      }),
+      ...(command === "build"
+        ? [
+            nitro({
+              preset: "cloudflare-module",
+              cloudflare: {
+                deployConfig: true,
+                nodeCompat: true,
+              },
+            }),
+          ]
+        : []),
+      viteReact(),
+    ],
+  });
 };

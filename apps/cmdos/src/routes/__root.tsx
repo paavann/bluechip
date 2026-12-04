@@ -68,11 +68,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "Bluechip CareerOS™ — Build Your Career Market Power" },
       { property: "og:description", content: "The AI-powered gamified career transformation operating system. Build authority, visibility, and revenue with the C.A.R.E.E.R.™ Framework." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "Bluechip CareerOS™ — Build Your Career Market Power" },
       { name: "twitter:description", content: "The AI-powered gamified career transformation operating system. Build authority, visibility, and revenue with the C.A.R.E.E.R.™ Framework." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/ff2fd7f8-abd2-4a83-ad3e-8f4ba399021d/id-preview-ad1f648a--4a0f7128-2ea5-45dc-93c3-279f83cdac7a.lovable.app-1779620724781.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/ff2fd7f8-abd2-4a83-ad3e-8f4ba399021d/id-preview-ad1f648a--4a0f7128-2ea5-45dc-93c3-279f83cdac7a.lovable.app-1779620724781.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
