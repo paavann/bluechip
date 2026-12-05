@@ -5,21 +5,21 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { z } from "zod";
 import {
-  AlertTriangle,
+  Warning as AlertTriangle,
   ArrowRight,
   Briefcase,
-  Check,
-  CheckCircle2,
+  CheckFat as Check,
+  CheckCircle as CheckCircle2,
   Clock,
   Coins,
   Copy,
-  FileCheck2,
-  FileUp,
-  Loader2,
+  SealCheck as FileCheck2,
+  FileArrowUp as FileUp,
+  CircleNotch as Loader2,
   ShieldCheck,
-  Sparkles,
-  Trash2,
-} from "lucide-react";
+  Sparkle as Sparkles,
+  Trash as Trash2,
+} from "@phosphor-icons/react";
 import { toast } from "sonner";
 import {
   PRIVACY_GUARANTEE_TEXT,

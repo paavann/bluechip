@@ -1,7 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useRef, useState } from "react";
-import { CheckCircle2, FileSpreadsheet, Loader2, Upload } from "lucide-react";
+import {
+  CheckCircle as CheckCircle2,
+  FileXls as FileSpreadsheet,
+  CircleNotch as Loader2,
+  UploadSimple as Upload,
+} from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { buildExpiryPayload, type ExpirySelection } from "@bluechip/shared/membership";
 import { Button } from "@/components/ui/button";

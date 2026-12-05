@@ -4,20 +4,20 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowRight,
-  Check,
-  CheckCircle2,
+  CheckFat as Check,
+  CheckCircle as CheckCircle2,
   Circle,
-  ClipboardCheck,
+  ClipboardText as ClipboardCheck,
   FileText,
   Flag,
-  Gem,
-  Loader2,
-  Pencil,
+  Diamond as Gem,
+  CircleNotch as Loader2,
+  PencilSimple as Pencil,
   Plus,
   Target,
-  Trash2,
-  Zap,
-} from "lucide-react";
+  Trash as Trash2,
+  Lightning as Zap,
+} from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {

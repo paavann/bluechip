@@ -4,7 +4,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { formatRewardFeedback } from "@bluechip/shared/rewards";
 import ReactMarkdown from "react-markdown";
-import { ArrowLeft, Copy, Loader2, Sparkles, TrendingUp, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Copy,
+  CircleNotch as Loader2,
+  Sparkle as Sparkles,
+  TrendUp as TrendingUp,
+  X,
+} from "@phosphor-icons/react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

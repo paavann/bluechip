@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Plus, Trash2, Save, X } from "lucide-react";
+import { Plus, Trash as Trash2, FloppyDisk as Save, X } from "@phosphor-icons/react";
 import { adminListMissions, adminUpsertMission, adminDeleteMission } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/missions")({

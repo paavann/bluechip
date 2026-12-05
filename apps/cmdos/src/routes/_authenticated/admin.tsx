@@ -3,14 +3,14 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowLeft,
-  BarChart3,
+  ChartBar as BarChart3,
   Brain,
-  CalendarClock,
+  CalendarDots as CalendarClock,
   GraduationCap,
   Shield,
   Trophy,
   Users,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { getMe } from "@/lib/me.functions";
 import { supabase } from "@bluechip/supabase";
 

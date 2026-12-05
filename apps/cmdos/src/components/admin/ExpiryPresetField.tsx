@@ -1,5 +1,5 @@
 import type { ExpiryMode, ExpirySelection } from "@bluechip/shared/membership";
-import { Calendar } from "lucide-react";
+import { CalendarBlank as Calendar } from "@phosphor-icons/react";
 
 const OPTIONS: Array<{ value: ExpiryMode; label: string }> = [
   { value: "none", label: "No expiry" },

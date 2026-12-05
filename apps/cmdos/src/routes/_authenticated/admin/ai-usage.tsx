@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { adminAiUsage } from "@/lib/admin.functions";
-import { Brain, MessageSquare, Users } from "lucide-react";
+import { Brain, ChatText as MessageSquare, Users } from "@phosphor-icons/react";
 import { COPILOTS } from "@bluechip/shared/copilots";
 
 export const Route = createFileRoute("/_authenticated/admin/ai-usage")({

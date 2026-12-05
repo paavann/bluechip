@@ -4,25 +4,25 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import {
   Briefcase,
-  Building2,
-  Calendar,
-  ExternalLink,
+  Buildings as Building2,
+  CalendarBlank as Calendar,
+  ArrowSquareOut as ExternalLink,
   Flame,
   GraduationCap,
-  Linkedin,
+  LinkedinLogo as Linkedin,
   MapPin,
-  MessageSquare,
+  ChatText as MessageSquare,
   PauseCircle,
   PlayCircle,
-  Save,
+  FloppyDisk as Save,
   Shield,
-  ShieldOff,
+  ShieldSlash as ShieldOff,
   Target,
-  TrendingUp,
+  TrendUp as TrendingUp,
   Trophy,
   X,
-  type LucideIcon,
-} from "lucide-react";
+  type Icon as LucideIcon,
+} from "@phosphor-icons/react";
 import { toast } from "sonner";
 import {
   buildExpiryPayload,

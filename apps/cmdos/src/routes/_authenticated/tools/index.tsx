@@ -1,5 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Target, Sparkles, Radio, Award, Activity, Banknote, ArrowUpRight } from "lucide-react";
+import {
+  Target,
+  Sparkle as Sparkles,
+  Broadcast as Radio,
+  Medal as Award,
+  Pulse as Activity,
+  Money as Banknote,
+  ArrowUpRight,
+} from "@phosphor-icons/react";
 import type { PillarKey } from "@bluechip/shared/engines";
 import { useMe } from "@/components/layout/AppShell";
 

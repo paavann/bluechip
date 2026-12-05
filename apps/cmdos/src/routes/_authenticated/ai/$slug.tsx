@@ -1,7 +1,13 @@
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import { ArrowLeft, Send, Sparkles, Plus, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  PaperPlaneTilt as Send,
+  Sparkle as Sparkles,
+  Plus,
+  Trash as Trash2,
+} from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { handlePossibleLockoutError } from "@/lib/membership-lockout";
 import { useQuery, useQueryClient } from "@tanstack/react-query";

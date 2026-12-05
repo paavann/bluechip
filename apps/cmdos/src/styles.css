@@ -34,8 +34,16 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
+  --color-border-control: var(--border-control);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-royal: var(--royal);
+  --color-royal-text: var(--royal-text);
+  --color-gold-muted: var(--gold-muted);
+  --color-success: var(--success);
 
   --color-navy: var(--navy);
   --color-navy-soft: var(--navy-soft);
@@ -51,6 +59,7 @@
 }
 
 :root {
+  color-scheme: dark;
   --radius: 0.875rem;
 
   --navy: oklch(0.16 0.04 265);
@@ -77,12 +86,66 @@
   --destructive: oklch(0.62 0.23 25);
   --destructive-foreground: oklch(0.99 0 0);
   --border: oklch(1 0 0 / 8%);
+  --border-control: oklch(1 0 0 / 16%);
   --input: oklch(1 0 0 / 12%);
   --ring: var(--electric);
+  --surface: var(--card);
+  --surface-elevated: var(--secondary);
+  --royal: var(--electric);
+  --royal-text: var(--electric);
+  --gold-muted: oklch(0.6 0.12 92);
+  --success: oklch(0.7 0.17 150);
 }
 
 .dark {
   /* same as :root; app is dark-first */
+}
+
+/* BlueChip editorial-functional theme scope (reference: Deep Navy + Burnished Gold + Royal Blue) */
+.bc-theme {
+  color-scheme: dark;
+  --radius: 0.75rem;
+
+  --background: #031222;
+  --surface: #091b2f;
+  --surface-elevated: #12253c;
+  --foreground: #f8f8f8;
+  --card: #091b2f;
+  --card-foreground: #f8f8f8;
+  --popover: #091b2f;
+  --popover-foreground: #f8f8f8;
+  --royal: #2a5dfa;
+  --royal-text: #82a6ff;
+  --primary: #daa843;
+  --primary-foreground: #031222;
+  --gold: #daa843;
+  --gold-muted: #8c6c2d;
+  --secondary: #172a41;
+  --secondary-foreground: #f8f8f8;
+  --muted: #172a41;
+  --muted-foreground: #9ba6b1;
+  --accent: #172a41;
+  --accent-foreground: #f8f8f8;
+  --success: #28bc5e;
+  --destructive: #f87171;
+  --destructive-foreground: #f8f8f8;
+  --border: #2b3c4f99;
+  --border-control: #546d87;
+  --input: #1f2f41;
+  --ring: #daa843;
+
+  --bc-font-display: "Playfair Display", ui-serif, Georgia, serif;
+  --bc-gradient-hero: radial-gradient(ellipse 80% 55% at 50% 0%, #0b265499, transparent 70%);
+  --bc-shadow-card: 0 8px 30px -12px #000002b3;
+
+  background-color: var(--background);
+  background-image: var(--bc-gradient-hero);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+.bc-theme .font-display {
+  font-family: var(--bc-font-display);
 }
 
 @layer base {
@@ -125,4 +188,200 @@
     to { opacity: 1; transform: translateY(0); }
   }
   .animate-slide-up { animation: slide-up 0.6s cubic-bezier(0.16,1,0.3,1) both; }
+
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+}
+
+@layer components {
+  .bc-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--bc-shadow-card);
+  }
+
+  .bc-input {
+    font: inherit;
+    font-size: max(1rem, 1em);
+    line-height: 1.5;
+    min-block-size: 3rem;
+    background-color: var(--input);
+    color: var(--foreground);
+    border: 1px solid var(--border-control);
+    transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .bc-input::placeholder {
+    color: color-mix(in oklab, var(--muted-foreground) 75%, transparent);
+  }
+
+  .bc-input:hover:not(:disabled) {
+    border-color: #6e89a6;
+  }
+
+  .bc-input:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+    border-color: var(--gold);
+  }
+
+  .bc-input:is(:user-invalid, [aria-invalid="true"]) {
+    border-color: var(--destructive);
+    background-color: color-mix(in oklab, var(--destructive) 10%, var(--input));
+  }
+
+  .bc-input:is(:user-invalid, [aria-invalid="true"]):focus-visible {
+    outline-color: var(--destructive);
+  }
+
+  @keyframes bc-click-wave {
+    0% {
+      opacity: 0.32;
+      transform: translate(-50%, -50%) scale(0);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1);
+    }
+  }
+
+  .bc-btn-motion {
+    position: relative;
+    overflow: hidden;
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease,
+      opacity 180ms ease;
+  }
+
+  .bc-btn-gold {
+    min-block-size: 2.875rem;
+    background-color: var(--gold);
+    color: var(--primary-foreground);
+  }
+
+  .bc-btn-gold:hover:not(:disabled) {
+    background-color: #e6b652;
+  }
+
+  .bc-btn-gold:active:not(:disabled) {
+    background-color: #c99835;
+  }
+
+  .bc-btn-gold:focus-visible,
+  .bc-btn-secondary:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  .bc-btn-secondary {
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease,
+      opacity 180ms ease;
+  }
+
+  .bc-click-wave {
+    position: absolute;
+    border-radius: 9999px;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .bc-btn-gold .bc-click-wave {
+    background-color: #031222;
+  }
+
+  .bc-btn-secondary .bc-click-wave {
+    background-color: var(--gold);
+  }
+
+  .bc-otp-slot {
+    min-block-size: 3rem;
+    background-color: var(--input);
+    color: var(--foreground);
+    border: 1px solid var(--border-control);
+    font-variant-numeric: tabular-nums;
+    transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+  }
+
+  .bc-otp-slot[data-active="true"] {
+    border-color: var(--gold);
+    background-color: color-mix(in oklab, var(--surface-elevated) 70%, var(--input));
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--gold) 28%, transparent);
+  }
+
+  .bc-otp-slot[data-invalid="true"] {
+    border-color: var(--destructive);
+    background-color: color-mix(in oklab, var(--destructive) 10%, var(--input));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .bc-btn-motion,
+    .bc-btn-secondary {
+      transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease,
+        opacity 180ms ease,
+        transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bc-btn-motion:active:not(:disabled),
+    .bc-btn-secondary:active:not(:disabled) {
+      transform: scale(0.975);
+    }
+
+    .bc-click-wave {
+      animation: bc-click-wave 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .bc-otp-slot {
+      transition:
+        border-color 160ms ease,
+        background-color 160ms ease,
+        box-shadow 160ms ease,
+        transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bc-otp-slot[data-active="true"] {
+      transform: translateY(-1px);
+    }
+  }
+
+  @media (pointer: coarse) {
+    .bc-input,
+    .bc-otp-slot {
+      min-block-size: 3.25rem;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .bc-btn-gold {
+      border: 1px solid ButtonText;
+    }
+
+    .bc-otp-slot[data-active="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: 1px;
+    }
+
+    .bc-input:focus-visible,
+    .bc-btn-gold:focus-visible,
+    .bc-btn-secondary:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
 }

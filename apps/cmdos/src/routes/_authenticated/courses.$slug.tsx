@@ -2,14 +2,14 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
   ArrowLeft,
-  CheckCircle2,
+  CheckCircle as CheckCircle2,
   Circle,
-  Save,
+  FloppyDisk as Save,
   Trophy,
   Lightbulb,
   Target,
-  MessageCircle,
-} from "lucide-react";
+  ChatCircle as MessageCircle,
+} from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getCourse } from "@bluechip/shared/courses";

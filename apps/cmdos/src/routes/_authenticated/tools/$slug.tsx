@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, CheckCircle2, Sparkles } from "lucide-react";
+import { ArrowLeft, CheckCircle as CheckCircle2, Sparkle as Sparkles } from "@phosphor-icons/react";
 import { EngineModal } from "@/components/engines/EngineModal";
 import { useMe } from "@/components/layout/AppShell";
 import { TOOLS } from "./index";

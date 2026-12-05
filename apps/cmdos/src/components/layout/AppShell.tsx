@@ -3,21 +3,21 @@ import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
-  LayoutDashboard,
+  SquaresFour as LayoutDashboard,
   Compass,
   GraduationCap,
   Trophy,
   User,
   Flame,
   Coins,
-  Zap,
-  LogOut,
+  Lightning as Zap,
+  SignOut as LogOut,
   Shield,
   ShieldCheck,
   Briefcase,
-  Award,
-  FileCheck2,
-} from "lucide-react";
+  Medal as Award,
+  SealCheck as FileCheck2,
+} from "@phosphor-icons/react";
 import { supabase } from "@bluechip/supabase";
 import { getMe } from "@/lib/me.functions";
 import { toast } from "sonner";

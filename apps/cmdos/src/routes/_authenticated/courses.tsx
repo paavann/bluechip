@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Play, CheckCircle2 } from "lucide-react";
+import { Play, CheckCircle as CheckCircle2 } from "@phosphor-icons/react";
 import { PageHeader } from "./tools/index";
 import { COURSES } from "@bluechip/shared/courses";
 import {

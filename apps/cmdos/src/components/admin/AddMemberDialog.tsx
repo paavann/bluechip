@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { Loader2, UserPlus } from "lucide-react";
+import { CircleNotch as Loader2, UserPlus } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import {
   buildExpiryPayload,

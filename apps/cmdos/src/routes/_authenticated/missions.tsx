@@ -1,5 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CheckCircle2, Circle, Flame, Loader2 } from "lucide-react";
+import {
+  CheckCircle as CheckCircle2,
+  Circle,
+  Flame,
+  CircleNotch as Loader2,
+} from "@phosphor-icons/react";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { COPILOTS } from "@bluechip/shared/copilots";
-import { Brain, ShieldCheck } from "lucide-react";
+import { Brain, ShieldCheck } from "@phosphor-icons/react";
 import { PageHeader } from "../tools/index";
 
 export const Route = createFileRoute("/_authenticated/ai/")({

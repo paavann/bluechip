@@ -2,7 +2,13 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { ArrowRight, ArrowLeft, Loader2, Sparkles, Check } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowLeft,
+  CircleNotch as Loader2,
+  Sparkle as Sparkles,
+  CheckFat as Check,
+} from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
 import { completeOnboarding } from "@/lib/me.functions";
 

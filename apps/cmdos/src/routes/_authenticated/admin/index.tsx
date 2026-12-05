@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { adminOverview } from "@/lib/admin.functions";
-import { Users, Zap, Activity, Trophy } from "lucide-react";
+import { Users, Lightning as Zap, Pulse as Activity, Trophy } from "@phosphor-icons/react";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   head: () => ({ meta: [{ title: "Admin Overview — Bluechip CareerOS™" }] }),

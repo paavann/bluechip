@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CheckCircle2, Lock, Star } from "lucide-react";
+import { CheckCircle as CheckCircle2, Lock, Star } from "@phosphor-icons/react";
 import { PageHeader } from "./tools/index";
 
 export const Route = createFileRoute("/_authenticated/journey")({

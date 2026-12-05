@@ -1,4 +1,4 @@
-import { Target, Compass, Lightbulb } from "lucide-react";
+import { Target, Compass, Lightbulb } from "@phosphor-icons/react";
 import type { MeData } from "@/lib/me.functions";
 
 const PILLARS = [

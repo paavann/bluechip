@@ -3,17 +3,17 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
-  Sparkles,
-  type LucideIcon,
+  Sparkle as Sparkles,
+  type Icon as LucideIcon,
   ArrowUpRight,
   Target,
-  Radio,
-  Award,
-  Banknote,
-  CheckCircle2,
-  Activity,
-  Loader2,
-} from "lucide-react";
+  Broadcast as Radio,
+  Medal as Award,
+  Money as Banknote,
+  CheckCircle as CheckCircle2,
+  Pulse as Activity,
+  CircleNotch as Loader2,
+} from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { useMe } from "@/components/layout/AppShell";
 import { completeMission } from "@/lib/me.functions";

@@ -4,28 +4,28 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import {
-  Loader2,
-  Save,
+  CircleNotch as Loader2,
+  FloppyDisk as Save,
   Flame,
-  Calendar,
-  Sparkles,
+  CalendarBlank as Calendar,
+  Sparkle as Sparkles,
   GraduationCap,
-  Bot,
-  Zap,
+  Robot as Bot,
+  Lightning as Zap,
   Lock,
-  Award,
+  Medal as Award,
   Target,
-  TrendingUp,
+  TrendUp as TrendingUp,
   FileText,
-  Linkedin,
+  LinkedinLogo as Linkedin,
   Briefcase,
   ArrowUpRight,
   Coins,
   ShieldCheck,
-  ReceiptText,
+  Receipt as ReceiptText,
   ArrowDownLeft,
   ArrowUpRight as ArrowSpend,
-} from "lucide-react";
+} from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { useMe } from "@/components/layout/AppShell";
 import { getProfileStats, updateProfile } from "@/lib/me.functions";

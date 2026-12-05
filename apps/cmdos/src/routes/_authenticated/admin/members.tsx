@@ -3,16 +3,16 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
 import {
-  CheckCircle2,
+  CheckCircle as CheckCircle2,
   Clock,
   PauseCircle,
   PlayCircle,
-  Search,
-  Upload,
+  MagnifyingGlass as Search,
+  UploadSimple as Upload,
   UserPlus,
   Users,
-  type LucideIcon,
-} from "lucide-react";
+  type Icon as LucideIcon,
+} from "@phosphor-icons/react";
 import { toast } from "sonner";
 import type { ExpiryPreset } from "@bluechip/shared/membership";
 import { AddMemberDialog } from "@/components/admin/AddMemberDialog";

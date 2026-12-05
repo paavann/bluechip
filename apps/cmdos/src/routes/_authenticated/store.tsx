@@ -3,14 +3,14 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowRight,
-  CheckCircle2,
+  CheckCircle as CheckCircle2,
   Coins,
-  FileCheck2,
-  Loader2,
+  SealCheck as FileCheck2,
+  CircleNotch as Loader2,
   ShieldCheck,
-  Sparkles,
-  Zap,
-} from "lucide-react";
+  Sparkle as Sparkles,
+  Lightning as Zap,
+} from "@phosphor-icons/react";
 import { toast } from "sonner";
 import {
   DAILY_COIN_CAP,
