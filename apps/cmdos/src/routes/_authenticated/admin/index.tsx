@@ -29,23 +29,23 @@ function Overview() {
         {stats.map((s) => {
           const Icon = s.icon;
           return (
-            <div key={s.label} className="glass rounded-2xl p-5 border">
+            <div key={s.label} className="bc-card rounded-xl p-5">
               <div className="flex items-center justify-between">
-                <Icon className="size-4 text-electric" />
-                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">{s.label}</div>
+                <Icon className="size-4 text-gold" />
+                <div className="bc-eyebrow text-muted-foreground">{s.label}</div>
               </div>
-              <div className="font-display font-black text-3xl mt-3">{s.value}</div>
+              <div className="font-display font-bold text-3xl tabular-nums mt-3">{s.value}</div>
             </div>
           );
         })}
       </div>
 
-      <div className="glass rounded-2xl border overflow-hidden">
+      <div className="bc-card rounded-xl overflow-hidden">
         <div className="px-6 py-4 border-b border-border">
           <h2 className="font-display font-bold text-lg">Top Operators</h2>
         </div>
         <table className="w-full text-sm">
-          <thead className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+          <thead className="bc-eyebrow text-muted-foreground bg-surface-elevated">
             <tr className="border-b border-border">
               <th className="text-left px-6 py-3">Operator</th>
               <th className="text-right px-6 py-3">Level</th>
@@ -57,7 +57,7 @@ function Overview() {
               <tr key={u.id} className="border-b border-border last:border-0">
                 <td className="px-6 py-3 font-medium">{u.display_name}</td>
                 <td className="px-6 py-3 text-right">{u.level}</td>
-                <td className="px-6 py-3 text-right font-mono text-electric">{u.xp.toLocaleString()}</td>
+                <td className="px-6 py-3 text-right font-semibold tabular-nums text-gold">{u.xp.toLocaleString()}</td>
               </tr>
             ))}
           </tbody>

@@ -155,16 +155,16 @@ function CopilotChat() {
     <div className="max-w-7xl mx-auto px-6 py-6 flex gap-6 h-[calc(100vh-5rem)]">
       {/* Sidebar */}
       <aside className="hidden lg:flex w-72 flex-col gap-3 shrink-0">
-        <Link to="/ai" className="text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-foreground inline-flex items-center gap-2">
+        <Link to="/ai" className="bc-eyebrow text-muted-foreground hover:text-foreground inline-flex items-center gap-2">
           <ArrowLeft className="size-3" /> AI Hub
         </Link>
-        <button onClick={newChat} className="bg-gradient-brand text-white rounded-xl py-3 text-sm font-bold inline-flex items-center justify-center gap-2">
+        <button type="button" onClick={newChat} className="bc-btn-motion bc-btn-gold rounded-lg py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer">
           <Plus className="size-4" /> New conversation
         </button>
-        <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-2">History</div>
+        <div className="bc-eyebrow text-muted-foreground mt-2">History</div>
         <div className="flex-1 overflow-y-auto space-y-1 pr-1">
           {(convQuery.data ?? []).map((c: any) => (
-            <div key={c.id} className={`group flex items-center gap-2 rounded-lg px-3 py-2 text-sm cursor-pointer ${c.id === conversationId ? "bg-electric/10 text-foreground" : "hover:bg-muted/50 text-muted-foreground"}`}
+            <div key={c.id} className={`group flex items-center gap-2 rounded-lg px-3 py-2 text-sm cursor-pointer border ${c.id === conversationId ? "bg-royal/15 border-royal/40 text-foreground" : "border-transparent hover:bg-surface-elevated text-muted-foreground"}`}
               onClick={() => setConversationId(c.id)}>
               <span className="flex-1 truncate">{c.title}</span>
               <button onClick={(e) => { e.stopPropagation(); removeConv(c.id); }} className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive">
@@ -179,10 +179,10 @@ function CopilotChat() {
       </aside>
 
       {/* Chat */}
-      <section className="flex-1 flex flex-col glass rounded-2xl border overflow-hidden">
+      <section className="flex-1 flex flex-col bc-card rounded-xl overflow-hidden">
         <header className="px-6 py-4 border-b border-border flex items-center gap-3">
-          <div className="size-10 rounded-lg bg-gradient-brand grid place-items-center">
-            <Sparkles className="size-5 text-white" />
+          <div className="size-10 rounded-lg bg-gold/15 border border-gold/40 grid place-items-center">
+            <Sparkles className="size-5 text-gold" />
           </div>
           <div>
             <h1 className="font-display font-bold text-lg">{copilot.name}</h1>
@@ -211,12 +211,12 @@ function CopilotChat() {
             onChange={(e) => setInput(e.target.value)}
             disabled={streaming}
             placeholder={`Message ${copilot.name}…`}
-            className="flex-1 bg-background/50 border border-border rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-electric/60"
+            className="bc-input flex-1 rounded-lg px-4 py-2.5 text-sm"
           />
           <button
             type="submit"
             disabled={streaming || !input.trim()}
-            className="bg-gradient-brand text-white rounded-xl px-5 font-bold text-sm inline-flex items-center gap-2 disabled:opacity-50"
+            className="bc-btn-motion bc-btn-gold rounded-lg px-5 font-semibold text-sm inline-flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
           >
             <Send className="size-4" /> Send
           </button>
@@ -230,13 +230,13 @@ function MessageBubble({ role, content, streaming }: { role: string; content: st
   const isUser = role === "user";
   return (
     <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
-      <div className={`max-w-[80%] rounded-2xl px-5 py-3 ${isUser ? "bg-gradient-brand text-white" : "bg-muted/40 border border-border"}`}>
+      <div className={`max-w-[80%] rounded-xl px-5 py-3 ${isUser ? "bg-surface-elevated border border-gold/45 text-foreground" : "bg-surface border border-border text-foreground"}`}>
         {isUser ? (
           <p className="text-sm whitespace-pre-wrap">{content}</p>
         ) : (
           <div className="prose prose-sm prose-invert max-w-none prose-p:my-2 prose-headings:font-display">
             <ReactMarkdown>{content}</ReactMarkdown>
-            {streaming && <span className="inline-block size-2 rounded-full bg-electric animate-pulse ml-1" />}
+            {streaming && <span className="inline-block size-2 rounded-full bg-gold ml-1" />}
           </div>
         )}
       </div>

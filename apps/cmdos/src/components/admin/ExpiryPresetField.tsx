@@ -20,7 +20,7 @@ export function ExpiryPresetField({
 }) {
   return (
     <div className="space-y-2">
-      <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground flex items-center gap-1.5">
+      <div className="bc-eyebrow text-muted-foreground flex items-center gap-1.5">
         <Calendar className="size-3" /> {label}
       </div>
       <div className="flex flex-wrap gap-1.5">
@@ -33,7 +33,7 @@ export function ExpiryPresetField({
               onClick={() => onChange({ ...value, mode: opt.value })}
               className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                 active
-                  ? "border-electric bg-electric/15 text-electric"
+                  ? "border-gold bg-gold/15 text-gold font-semibold"
                   : "border-border bg-background/60 text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -47,7 +47,7 @@ export function ExpiryPresetField({
           type="date"
           value={value.customDate}
           onChange={(e) => onChange({ ...value, customDate: e.target.value })}
-          className="w-full sm:w-56 bg-background border border-border rounded-lg px-3 py-2 text-sm focus:border-electric outline-none"
+          className="w-full sm:w-56 bg-input border border-border-control rounded-lg px-3 py-2 text-sm text-foreground focus-visible:border-gold focus-visible:outline-2 focus-visible:outline-gold/30"
         />
       )}
     </div>

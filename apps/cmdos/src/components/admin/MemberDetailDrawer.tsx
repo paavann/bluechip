@@ -153,24 +153,24 @@ export function MemberDetailDrawer({
   const weakest = pillars.reduce((a, b) => (b.v < a.v ? b : a), pillars[0]);
 
   return (
-    <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-[#020a14]/80 overscroll-contain" onClick={onClose}>
       <div
         className="absolute right-0 top-0 h-full w-full max-w-2xl bg-card border-l border-border overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 z-10 bg-card/95 backdrop-blur border-b border-border px-6 py-4 flex items-start justify-between">
+        <div className="sticky top-0 z-10 bg-surface border-b border-border px-6 py-4 flex items-start justify-between">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="size-10 rounded-full bg-gradient-to-br from-electric/40 to-purple/40 grid place-items-center font-bold shrink-0">
+            <div className="size-10 rounded-full bg-surface-elevated border border-gold/45 text-gold grid place-items-center font-bold shrink-0">
               {(m.first_name?.[0] ?? m.display_name?.[0] ?? m.email[0]).toUpperCase()}
             </div>
             <div className="min-w-0">
               <h2 className="font-display font-bold text-xl flex items-center gap-2 flex-wrap">
                 <span className="truncate">{m.display_name}</span>
-                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-gold/20 text-gold">
+                <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-gold/15 border border-gold/40 text-gold">
                   BlueChip Member
                 </span>
                 {m.is_admin && (
-                  <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-electric/20 text-electric">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-royal/20 text-royal-text">
                     Staff Admin
                   </span>
                 )}
@@ -201,7 +201,7 @@ export function MemberDetailDrawer({
                       type="button"
                       disabled={statusMut.isPending}
                       onClick={() => statusMut.mutate("active")}
-                      className="px-3 py-1.5 rounded-lg bg-emerald-600/90 hover:bg-emerald-600 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                      className="bc-btn-motion px-3 py-1.5 rounded-lg bg-success hover:bg-success/90 text-[#031222] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                     >
                       <PlayCircle className="size-3.5" />
                       {m.effective_status === "expired" ? "Reactivate (No expiry)" : "Reactivate"}
@@ -243,14 +243,14 @@ export function MemberDetailDrawer({
                   type="button"
                   disabled={expiryMut.isPending || (expiry.mode === "custom" && !expiry.customDate)}
                   onClick={() => expiryMut.mutate()}
-                  className="px-3 py-1.5 rounded-lg bg-electric text-background text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+                  className="bc-btn-motion bc-btn-gold px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
                 >
                   <Save className="size-3" /> Save end date
                 </button>
               </div>
 
               <div className="space-y-2 border-t border-border pt-3">
-                <label className="block text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                <label className="block bc-eyebrow text-muted-foreground">
                   Administrative note
                 </label>
                 <div className="flex gap-2">
@@ -258,7 +258,7 @@ export function MemberDetailDrawer({
                     value={noteInput}
                     onChange={(e) => setNoteInput(e.target.value)}
                     placeholder="Batch year, referrer, billing note…"
-                    className="flex-1 bg-background border border-border rounded-lg px-3 py-1.5 text-sm outline-none focus:border-electric"
+                    className="flex-1 bg-input border border-border-control rounded-lg px-3 py-1.5 text-sm text-foreground focus:border-gold outline-none"
                   />
                   <button
                     type="button"
@@ -278,25 +278,25 @@ export function MemberDetailDrawer({
               <Section title="Gamification & Adjustments">
                 <div className="rounded-xl border border-border bg-background/40 p-4 flex flex-wrap items-end gap-3">
                   <label className="text-xs">
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground block mb-1">
+                    <span className="bc-eyebrow text-muted-foreground block mb-1">
                       XP (Lvl {m.level})
                     </span>
                     <input
                       type="number"
                       value={xpInput}
                       onChange={(e) => setXpInput(e.target.value)}
-                      className="w-28 bg-background border border-border rounded-lg px-3 py-1.5 text-sm font-mono"
+                      className="w-28 bg-input border border-border-control rounded-lg px-3 py-1.5 text-sm tabular-nums text-foreground focus:border-gold outline-none"
                     />
                   </label>
                   <label className="text-xs">
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground block mb-1">
+                    <span className="bc-eyebrow text-muted-foreground block mb-1">
                       Coins
                     </span>
                     <input
                       type="number"
                       value={coinsInput}
                       onChange={(e) => setCoinsInput(e.target.value)}
-                      className="w-24 bg-background border border-border rounded-lg px-3 py-1.5 text-sm font-mono"
+                      className="w-24 bg-input border border-border-control rounded-lg px-3 py-1.5 text-sm tabular-nums text-foreground focus:border-gold outline-none"
                     />
                   </label>
                   <button
@@ -333,7 +333,7 @@ export function MemberDetailDrawer({
                         href={m.linkedin_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-electric inline-flex items-center gap-1"
+                        className="text-royal-text hover:underline inline-flex items-center gap-1"
                       >
                         Open <ExternalLink className="size-3" />
                       </a>
@@ -367,13 +367,13 @@ export function MemberDetailDrawer({
                           : "border-border"
                       }`}
                     >
-                      <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                      <div className="bc-eyebrow text-muted-foreground">
                         {p.k}
                       </div>
-                      <div className="font-display font-black text-2xl mt-1">{p.v}</div>
+                      <div className="font-display font-bold text-2xl tabular-nums mt-1">{p.v}</div>
                       <div className="h-1 mt-2 rounded bg-muted overflow-hidden">
                         <div
-                          className="h-full bg-electric"
+                          className="h-full bg-royal"
                           style={{ width: `${Math.min(100, p.v)}%` }}
                         />
                       </div>
@@ -421,7 +421,7 @@ export function MemberDetailDrawer({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <div className="text-[10px] font-mono uppercase tracking-widest text-electric mb-2">
+      <div className="bc-eyebrow text-gold mb-2">
         {title}
       </div>
       {children}
@@ -444,7 +444,7 @@ function Item({
 }) {
   return (
     <div className="rounded-lg border border-border p-3 bg-background/40">
-      <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+      <div className="flex items-center gap-1.5 bc-eyebrow text-muted-foreground">
         <Icon className="size-3" /> {label}
       </div>
       <div className="text-sm font-medium mt-1">{children}</div>
@@ -455,7 +455,7 @@ function Item({
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-baseline gap-3 border-b border-border/50 pb-2 last:border-0">
-      <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground w-32 shrink-0">
+      <span className="bc-eyebrow text-muted-foreground w-32 shrink-0">
         {label}
       </span>
       <span className="text-sm flex-1">{children}</span>

@@ -28,22 +28,22 @@ function JourneyPage() {
           const locked = l.state === "locked";
           return (
             <div key={l.name} className={`relative rounded-2xl p-6 border transition-all flex items-center gap-6
-              ${active ? "bg-gradient-to-r from-gold/15 to-transparent border-gold/40 ring-glow-gold"
-              : done ? "glass" : "glass opacity-70"}`}>
-              <div className={`size-14 rounded-xl grid place-items-center font-mono font-bold shrink-0
-                ${active ? "bg-gold text-navy animate-pulse-gold" :
-                  done ? "bg-electric text-white" : "bg-secondary text-muted-foreground"}`}>
+              ${active ? "bg-surface-elevated border-gold/55"
+              : done ? "bc-card" : "bc-card opacity-75"}`}>
+              <div className={`size-14 rounded-xl grid place-items-center font-semibold tabular-nums shrink-0
+                ${active ? "bg-gold text-primary-foreground" :
+                  done ? "bg-royal text-white" : "bg-secondary text-muted-foreground"}`}>
                 {done ? <CheckCircle2 className="size-6" /> : locked ? <Lock className="size-5" /> : l.tier}
               </div>
               <div className="flex-1">
                 <div className="flex items-center gap-2">
                   <h3 className="font-display font-bold text-xl">{l.name}</h3>
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">{l.tier}</span>
-                  {active && <span className="ml-2 text-[10px] font-mono uppercase bg-gold/20 text-gold px-2 py-0.5 rounded flex items-center gap-1"><Star className="size-3" />current</span>}
+                  <span className="bc-eyebrow text-muted-foreground">{l.tier}</span>
+                  {active && <span className="ml-2 bc-eyebrow bg-gold/15 border border-gold/40 text-gold px-2 py-0.5 rounded inline-flex items-center gap-1"><Star className="size-3" />current</span>}
                 </div>
                 <p className="text-sm text-muted-foreground mt-1">{l.desc}</p>
               </div>
-              <div className="text-right text-xs font-mono text-muted-foreground hidden md:block">
+              <div className="text-right text-xs font-medium tabular-nums text-muted-foreground hidden md:block">
                 <div className="uppercase tracking-widest text-[10px]">xp range</div>
                 <div className="text-foreground">{l.xp}</div>
               </div>

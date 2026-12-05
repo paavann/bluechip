@@ -120,7 +120,7 @@ export function BatchImportDialog({
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-display text-xl flex items-center gap-2">
-            <FileSpreadsheet className="size-5 text-electric" /> Batch import members
+            <FileSpreadsheet className="size-5 text-gold" /> Batch import members
           </DialogTitle>
           <DialogDescription>
             Upload a `.csv` or `.xlsx` spreadsheet or paste emails directly. Invalid entries and
@@ -209,13 +209,13 @@ export function BatchImportDialog({
           />
 
           {activeSummary && (
-            <div className="rounded-xl border border-electric/30 bg-electric/5 p-4 space-y-2">
+            <div className="rounded-xl border border-success/40 bg-success/10 p-4 space-y-2">
               <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                <CheckCircle2 className="size-4 text-electric shrink-0" />
+                <CheckCircle2 className="size-4 text-success shrink-0" />
                 <span>{activeSummary.summaryText}</span>
               </div>
               {activeSummary.validEntries.length > 0 && (
-                <div className="max-h-36 overflow-y-auto rounded-lg border border-border bg-background/70 p-2 text-xs font-mono space-y-1">
+                <div className="max-h-36 overflow-y-auto rounded-lg border border-border bg-surface-elevated p-2 text-xs font-mono space-y-1">
                   {activeSummary.validEntries.slice(0, 50).map((entry) => (
                     <div
                       key={entry.email}

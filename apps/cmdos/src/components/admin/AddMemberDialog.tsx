@@ -80,7 +80,7 @@ export function AddMemberDialog({
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="font-display text-xl flex items-center gap-2">
-            <UserPlus className="size-5 text-electric" /> Add approved member
+            <UserPlus className="size-5 text-gold" /> Add approved member
           </DialogTitle>
           <DialogDescription>
             Enroll an active member by email. They will sign in passwordlessly with a 6-digit code.

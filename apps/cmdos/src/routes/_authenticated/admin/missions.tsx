@@ -76,14 +76,14 @@ function MissionsAdmin() {
         </p>
         <button
           onClick={() => setEditing({ ...empty })}
-          className="bg-gradient-brand text-white rounded-xl px-4 py-2 text-sm font-bold inline-flex items-center gap-2"
+          className="bc-btn-motion bc-btn-gold rounded-lg px-4 py-2 text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
         >
           <Plus className="size-4" /> New mission
         </button>
       </div>
 
       {editing && (
-        <div className="glass rounded-2xl border p-5 space-y-3">
+        <div className="bc-card rounded-xl p-5 space-y-3">
           <h3 className="font-display font-bold">{editing.id ? "Edit mission" : "New mission"}</h3>
           <input
             value={editing.title}
@@ -132,7 +132,7 @@ function MissionsAdmin() {
             </button>
             <button
               onClick={save}
-              className="bg-gradient-brand text-white px-4 py-2 text-sm rounded-lg inline-flex items-center gap-2"
+              className="bc-btn-motion bc-btn-gold px-4 py-2 text-sm font-semibold rounded-lg inline-flex items-center gap-2 cursor-pointer"
             >
               <Save className="size-3" /> Save
             </button>
@@ -140,9 +140,9 @@ function MissionsAdmin() {
         </div>
       )}
 
-      <div className="glass rounded-2xl border overflow-hidden">
+      <div className="bc-card rounded-xl overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+          <thead className="bc-eyebrow text-muted-foreground bg-surface-elevated">
             <tr className="border-b border-border">
               <th className="text-left px-4 py-3">Title</th>
               <th className="text-left px-4 py-3">Category</th>
@@ -171,7 +171,7 @@ function MissionsAdmin() {
                 <td className="px-4 py-3 text-muted-foreground">{m.category}</td>
                 <td className="px-4 py-3 text-center">
                   <span
-                    className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded ${m.active ? "bg-electric/20 text-electric" : "bg-muted text-muted-foreground"}`}
+                    className={`bc-eyebrow px-2 py-0.5 rounded border ${m.active ? "bg-success/15 border-success/35 text-success" : "bg-secondary border-border text-muted-foreground"}`}
                   >
                     {m.active ? "Live" : "Off"}
                   </span>
@@ -189,7 +189,7 @@ function MissionsAdmin() {
                         active: m.active,
                       })
                     }
-                    className="text-xs text-electric hover:underline"
+                    className="text-xs font-medium text-royal-text hover:underline cursor-pointer"
                   >
                     Edit
                   </button>

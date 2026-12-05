@@ -72,7 +72,7 @@ const fmtCTC = (min: number | null, max: number | null) => {
 function stageColor(days: number) {
   if (days >= 14) return "bg-red-500";
   if (days >= 7) return "bg-amber-400";
-  return "bg-emerald-500";
+  return "bg-success";
 }
 
 function fmtFollowUpDate(isoDate: string) {
@@ -104,7 +104,7 @@ function followUpBadgeMeta(
   }
   return {
     label: `Follow-up · ${formatted}`,
-    className: "bg-emerald-500/15 text-emerald-300 border-emerald-500/35",
+    className: "bg-success/15 text-success border-success/35",
   };
 }
 
@@ -328,10 +328,10 @@ function JobsPage() {
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div className="min-w-0">
-          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-electric flex items-center gap-2">
+          <div className="bc-eyebrow text-gold flex items-center gap-2">
             <Briefcase className="size-3" /> Pipeline
           </div>
-          <h1 className="font-display font-extrabold text-3xl md:text-4xl tracking-tight mt-1">
+          <h1 className="font-display font-bold text-3xl md:text-4xl tracking-tight mt-1">
             Job Tracker
           </h1>
           <p className="text-muted-foreground mt-1 text-sm">
@@ -349,7 +349,7 @@ function JobsPage() {
           <button
             type="button"
             onClick={() => setOpenNew(true)}
-            className="min-h-11 px-4 py-2 rounded-xl bg-gradient-brand text-white text-sm font-bold inline-flex items-center gap-2"
+            className="bc-btn-motion bc-btn-gold min-h-11 px-4 py-2 rounded-lg text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
           >
             <Plus className="size-4" /> Add Job
           </button>
@@ -365,7 +365,7 @@ function JobsPage() {
       </div>
 
       {/* This week */}
-      <div className="glass rounded-2xl p-5 mb-6 grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="bc-card rounded-xl p-5 mb-6 grid grid-cols-2 md:grid-cols-4 gap-4">
         <Mini label="Added this week" value={addedThisWeek} />
         <Mini label="Stages moved" value={movedThisWeek} />
         <Mini
@@ -422,16 +422,16 @@ function JobsPage() {
                         selectMobileStage(STAGES[STAGES.length - 1], true);
                       }
                     }}
-                    className={`min-h-11 px-3 py-2 shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 text-xs border-b-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric ${
+                    className={`min-h-11 px-3 py-2 shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 text-xs border-b-2 transition-colors focus-visible:outline-2 focus-visible:outline-gold ${
                       selected
-                        ? "border-electric text-foreground font-semibold"
+                        ? "border-gold text-foreground font-semibold"
                         : "border-transparent text-muted-foreground hover:text-foreground font-medium"
                     }`}
                   >
                     <span>{STAGE_LABELS[s]}</span>
                     <span
-                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono ${
-                        selected ? "bg-electric/20 text-electric" : "bg-card text-muted-foreground"
+                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-semibold tabular-nums ${
+                        selected ? "bg-gold/20 text-gold" : "bg-secondary text-muted-foreground"
                       }`}
                     >
                       {byStage[s].length}
@@ -448,7 +448,7 @@ function JobsPage() {
               className="pt-3 space-y-2.5"
             >
               {byStage[mobileStage].length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-border bg-card/30 px-4 py-8 text-center text-xs text-muted-foreground">
+                <div className="rounded-xl border border-dashed border-border bg-surface/60 px-4 py-8 text-center text-xs text-muted-foreground">
                   No jobs in {STAGE_LABELS[mobileStage]} yet.
                 </div>
               ) : (
@@ -494,10 +494,10 @@ function JobsPage() {
       )}
 
       {/* 8-week chart */}
-      <div className="glass rounded-2xl p-5 mt-8">
+      <div className="bc-card rounded-xl p-5 mt-8">
         <div className="flex items-center justify-between mb-3">
           <h3 className="font-display font-bold">Applications · last 8 weeks</h3>
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+          <div className="bc-eyebrow text-muted-foreground">
             Trend
           </div>
         </div>
@@ -505,11 +505,11 @@ function JobsPage() {
           {weeks.map((w, i) => (
             <div key={i} className="flex-1 min-w-0 flex flex-col items-center gap-1">
               <div
-                className="w-full rounded-t-md bg-gradient-to-t from-electric/60 to-electric"
+                className="w-full rounded-t-md bg-royal"
                 style={{ height: `${(w.count / maxCount) * 100}%`, minHeight: 2 }}
                 title={`${w.count} applications`}
               />
-              <div className="text-[10px] font-mono text-muted-foreground truncate max-w-full">
+              <div className="text-[10px] font-medium text-muted-foreground truncate max-w-full">
                 {w.label}
               </div>
             </div>
@@ -544,11 +544,11 @@ function JobsPage() {
 
 function Kpi({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="glass rounded-2xl p-5">
-      <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+    <div className="bc-card rounded-xl p-5">
+      <div className="bc-eyebrow text-muted-foreground">
         {label}
       </div>
-      <div className="font-display font-black text-3xl text-gradient-brand mt-1">{value}</div>
+      <div className="font-display font-bold text-3xl text-gold tabular-nums mt-1">{value}</div>
     </div>
   );
 }
@@ -622,13 +622,13 @@ function Column({
         onDragEnd();
         if (droppedId) onMove(droppedId, stage);
       }}
-      className={`min-w-0 bg-card/40 border rounded-2xl flex flex-col max-h-[72vh] transition-colors ${
-        isDropTarget ? "border-electric bg-electric/10 ring-1 ring-electric/40" : "border-border"
+      className={`min-w-0 bg-surface border rounded-xl flex flex-col max-h-[72vh] transition-colors ${
+        isDropTarget ? "border-gold bg-gold/10" : "border-border"
       }`}
     >
       <div className="px-3.5 py-3 border-b border-border flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground truncate">
+          <div className="bc-eyebrow text-muted-foreground truncate">
             {STAGE_LABELS[stage]}
           </div>
           <div className="font-display font-bold text-lg">{jobs.length}</div>
@@ -636,7 +636,7 @@ function Column({
       </div>
       <div className="flex-1 overflow-y-auto p-2 space-y-2">
         {isDropTarget && (
-          <div className="rounded-lg border border-dashed border-electric/60 bg-electric/10 px-2 py-1.5 text-center text-[11px] font-medium text-electric">
+          <div className="rounded-lg border border-dashed border-gold/60 bg-gold/15 px-2 py-1.5 text-center text-[11px] font-medium text-gold">
             Drop to move to {STAGE_LABELS[stage]}
           </div>
         )}
@@ -702,9 +702,9 @@ function JobCard({
         if (isBoard) onDragEnd?.();
       }}
       onClick={() => onOpen(job.id)}
-      className={`bg-background/60 border rounded-xl cursor-pointer hover:border-electric/50 transition-all ${
+      className={`bg-surface-elevated border rounded-xl cursor-pointer hover:border-border-control transition-colors ${
         isBoard ? "p-3" : "p-4"
-      } ${isDragging ? "opacity-50 border-electric/60" : "border-border"}`}
+      } ${isDragging ? "opacity-50 border-gold/60" : "border-border"}`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-start gap-1.5 min-w-0">
@@ -720,7 +720,7 @@ function JobCard({
               e.stopPropagation();
               onOpen(job.id);
             }}
-            className="font-display font-bold text-base leading-tight text-left hover:text-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric rounded min-w-0 break-words"
+            className="font-display font-bold text-base leading-tight text-left hover:text-gold focus-visible:outline-2 focus-visible:outline-gold rounded min-w-0 break-words"
           >
             {job.company}
           </button>
@@ -747,7 +747,7 @@ function JobCard({
           </span>
         )}
       </div>
-      <div className="text-[11px] mt-2 text-electric font-mono">
+      <div className="text-[11px] mt-2 text-royal-text font-medium tabular-nums">
         {fmtCTC(job.ctc_min, job.ctc_max)}
       </div>
       <div className="text-[10px] text-muted-foreground mt-1">
@@ -803,7 +803,7 @@ function JobCard({
             to="/resume-studio"
             search={{ jobId: job.id }}
             onClick={(e) => e.stopPropagation()}
-            className="min-h-8 w-full px-2.5 py-1 rounded-md border border-electric/30 bg-electric/10 hover:bg-electric/20 text-[11px] font-medium text-electric inline-flex items-center justify-center gap-1.5 transition-colors"
+            className="min-h-8 w-full px-2.5 py-1 rounded-md border border-royal/35 bg-royal/15 hover:bg-royal/25 text-[11px] font-medium text-royal-text inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
           >
             <FileCheck2 className="size-3 shrink-0" aria-hidden="true" />
             <span>
@@ -826,7 +826,7 @@ function JobCard({
               value={job.stage}
               onChange={(e) => onMove(job.id, e.target.value as Stage)}
               aria-label={`Move ${job.company} – ${job.role} to stage`}
-              className="min-h-11 flex-1 min-w-0 rounded-xl border border-border bg-card/70 px-3 text-sm font-medium text-foreground focus:outline-none focus:border-electric"
+              className="min-h-11 flex-1 min-w-0 rounded-lg border border-border-control bg-input px-3 text-sm font-medium text-foreground focus-visible:outline-2 focus-visible:outline-gold focus-visible:border-gold"
             >
               {STAGES.map((s) => (
                 <option key={s} value={s}>
@@ -846,7 +846,7 @@ function JobCard({
             to="/resume-studio"
             search={{ jobId: job.id }}
             onClick={(e) => e.stopPropagation()}
-            className="min-h-11 w-full px-3.5 rounded-xl border border-electric/30 bg-electric/10 hover:bg-electric/20 text-xs font-semibold text-electric inline-flex items-center justify-center gap-2 transition-colors"
+            className="bc-btn-motion min-h-11 w-full px-3.5 rounded-lg border border-royal/40 bg-royal/15 hover:bg-royal/25 text-xs font-semibold text-royal-text inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <FileCheck2 className="size-4 shrink-0" aria-hidden="true" />
             <span>
@@ -1069,7 +1069,7 @@ function NewJobPanel({
               {extracting ? (
                 <Loader2 className="size-3.5 animate-spin" />
               ) : (
-                <Wand2 className="size-3.5 text-electric" />
+                <Wand2 className="size-3.5 text-gold" />
               )}
               {extracting ? "Reading…" : "Auto-fill"}
             </button>
@@ -1283,7 +1283,7 @@ function NewJobPanel({
         <button
           type="submit"
           disabled={mut.isPending}
-          className="w-full min-h-11 py-3 rounded-xl bg-gradient-brand text-white font-bold mt-2 disabled:opacity-50"
+          className="bc-btn-motion bc-btn-gold w-full min-h-11 py-3 rounded-lg font-semibold mt-2 disabled:opacity-50 cursor-pointer"
         >
           {mut.isPending ? "Saving…" : "Save job"}
         </button>
@@ -1638,7 +1638,7 @@ function JobDetailPanel({
             type="button"
             disabled={saving}
             onClick={() => void persistPatch(false)}
-            className="min-h-10 px-5 py-2 rounded-xl bg-gradient-brand text-white text-xs font-bold disabled:opacity-50"
+            className="bc-btn-motion bc-btn-gold min-h-10 px-5 py-2 rounded-lg text-xs font-semibold disabled:opacity-50 cursor-pointer"
           >
             {saving ? "Saving…" : "Save changes"}
           </button>
@@ -1670,16 +1670,16 @@ function JobDetailPanel({
       <Link
         to="/resume-studio"
         search={{ jobId: job.id }}
-        className="mt-2.5 w-full min-h-11 px-4 rounded-xl border border-electric/40 bg-electric/10 hover:bg-electric/20 text-xs font-semibold text-electric inline-flex items-center justify-center gap-2 transition-colors"
+        className="bc-btn-motion mt-2.5 w-full min-h-11 px-4 rounded-lg border border-royal/40 bg-royal/15 hover:bg-royal/25 text-xs font-semibold text-royal-text inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
       >
         <FileCheck2 className="size-4" aria-hidden="true" />
         <span>Tailor Resume for {job.company}</span>
       </Link>
 
       {aiOut && (
-        <div className="mt-4 glass rounded-xl p-4 border border-electric/30">
+        <div className="mt-4 bc-card-elevated rounded-xl p-4 border-royal/40">
           <div className="flex items-center justify-between mb-2">
-            <div className="text-[10px] font-mono uppercase tracking-widest text-electric">
+            <div className="bc-eyebrow text-royal-text">
               AI · {aiOut.kind}
             </div>
             <button
@@ -1700,13 +1700,13 @@ function JobDetailPanel({
       {/* Stage history */}
       <div className="mt-6">
         <h4 className="font-display font-bold text-sm mb-2 flex items-center gap-2">
-          <CalendarClock className="size-4 text-electric" /> Stage history
+          <CalendarClock className="size-4 text-gold" /> Stage history
         </h4>
         <div className="space-y-1.5 text-xs">
           {[...(job.stage_history ?? [])].reverse().map((h, i) => (
             <div
               key={i}
-              className="flex items-center justify-between border-l-2 border-electric/40 pl-3 py-1 gap-2"
+              className="flex items-center justify-between border-l-2 border-royal/50 pl-3 py-1 gap-2"
             >
               <span className="font-medium">
                 {getJobStageLabel(h.stage)}
@@ -1739,7 +1739,7 @@ function JobDetailPanel({
           <button
             type="button"
             onClick={() => void addNote()}
-            className="min-h-10 px-4 rounded-lg bg-electric/20 border border-electric/40 text-sm"
+            className="bc-btn-motion min-h-10 px-4 rounded-lg bg-royal/20 border border-royal/40 text-royal-text font-medium text-sm cursor-pointer"
           >
             Add
           </button>
@@ -1747,7 +1747,7 @@ function JobDetailPanel({
         <div className="mt-3 space-y-2 max-h-48 overflow-y-auto">
           {(job.notes_log ?? []).map((n, i) => (
             <div key={i} className="text-xs bg-card/40 border border-border rounded-lg p-2">
-              <div className="text-[10px] font-mono text-muted-foreground">
+              <div className="text-[11px] font-medium tabular-nums text-muted-foreground">
                 {new Date(n.at).toLocaleString()}
               </div>
               <div>{n.text}</div>
@@ -1847,7 +1847,7 @@ function SlideOver({
       >
         <div className="flex items-start justify-between gap-3 mb-5">
           <div className="min-w-0">
-            <h2 className="font-display font-extrabold text-2xl break-words">{title}</h2>
+            <h2 className="font-display font-bold text-2xl break-words">{title}</h2>
             {subtitle && <p className="text-sm text-muted-foreground break-words">{subtitle}</p>}
           </div>
           <button
@@ -1860,7 +1860,7 @@ function SlideOver({
           </button>
         </div>
         {children}
-        <style>{`.inp{width:100%;background:hsl(var(--background)/0.5);border:1px solid hsl(var(--border));border-radius:0.625rem;padding:0.55rem 0.75rem;font-size:1rem;outline:none}@media(min-width:640px){.inp{font-size:0.875rem}}.inp:focus{border-color:rgb(34,211,238)}`}</style>
+        <style>{`.inp{width:100%;background:var(--input);color:var(--foreground);border:1px solid var(--border-control);border-radius:0.5rem;padding:0.55rem 0.75rem;font-size:1rem;outline:none;transition:border-color 150ms ease}@media(min-width:640px){.inp{font-size:0.875rem}}.inp:focus{border-color:var(--gold);outline:2px solid var(--gold);outline-offset:1px}`}</style>
       </div>
     </div>
   );
@@ -1881,10 +1881,10 @@ function Celebrate({
   );
   return (
     <div className="fixed inset-0 z-[60] pointer-events-none grid place-items-center">
-      <div className="bg-gradient-brand text-white px-8 py-6 rounded-3xl shadow-2xl flex items-center gap-3 animate-in zoom-in-50">
+      <div className="bg-gold text-primary-foreground px-8 py-6 rounded-xl shadow-2xl border border-[#f8f8f8]/20 flex items-center gap-3 animate-in zoom-in-50">
         <PartyPopper className="size-8" />
         <div>
-          <div className="font-display font-black text-2xl">
+          <div className="font-display font-bold text-2xl">
             {earned || dailyCapReached ? "Offer logged!" : "Moved back to Offer"}
           </div>
           <div className="text-sm opacity-90">

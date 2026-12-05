@@ -31,18 +31,18 @@ function AiUsage() {
         {stats.map((s) => {
           const Icon = s.icon;
           return (
-            <div key={s.label} className="glass rounded-2xl p-5 border">
+            <div key={s.label} className="bc-card rounded-xl p-5">
               <div className="flex items-center justify-between">
-                <Icon className="size-4 text-electric" />
-                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">{s.label}</div>
+                <Icon className="size-4 text-gold" />
+                <div className="bc-eyebrow text-muted-foreground">{s.label}</div>
               </div>
-              <div className="font-display font-black text-3xl mt-3">{s.value}</div>
+              <div className="font-display font-bold text-3xl tabular-nums mt-3">{s.value}</div>
             </div>
           );
         })}
       </div>
 
-      <div className="glass rounded-2xl border p-6">
+      <div className="bc-card rounded-xl p-6">
         <h2 className="font-display font-bold text-lg mb-4">Top copilots</h2>
         <div className="space-y-3">
           {data.byCopilot.length === 0 && (
@@ -54,10 +54,10 @@ function AiUsage() {
               <div key={b.slug}>
                 <div className="flex justify-between text-sm mb-1">
                   <span className="font-medium">{meta?.name ?? b.slug}</span>
-                  <span className="font-mono text-electric">{b.count}</span>
+                  <span className="font-semibold tabular-nums text-gold">{b.count}</span>
                 </div>
-                <div className="h-2 bg-muted rounded-full overflow-hidden">
-                  <div className="h-full bg-gradient-brand" style={{ width: `${(b.count / max) * 100}%` }} />
+                <div className="h-2 bg-secondary rounded-full overflow-hidden">
+                  <div className="h-full bg-royal" style={{ width: `${(b.count / max) * 100}%` }} />
                 </div>
               </div>
             );

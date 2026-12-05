@@ -24,20 +24,19 @@ function AIHub() {
               key={c.slug}
               to={isPrivateResumeStudio ? "/resume-studio" : "/ai/$slug"}
               params={isPrivateResumeStudio ? undefined : { slug: c.slug }}
-              className="group text-left glass rounded-2xl p-6 border hover:border-electric/40 transition-all relative overflow-hidden"
+              className="group bc-card bc-btn-motion text-left rounded-xl p-6 hover:border-border-control transition-colors relative overflow-hidden"
             >
-              <div className="absolute -top-10 -right-10 size-32 rounded-full bg-electric/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
               <div className="relative">
-                <div className="size-10 rounded-lg bg-gradient-brand grid place-items-center mb-5">
+                <div className="size-10 rounded-lg bg-gold/15 border border-gold/40 grid place-items-center mb-5">
                   {isPrivateResumeStudio ? (
-                    <ShieldCheck className="size-5 text-white" />
+                    <ShieldCheck className="size-5 text-gold" />
                   ) : (
-                    <Brain className="size-5 text-white" />
+                    <Brain className="size-5 text-gold" />
                   )}
                 </div>
                 <h3 className="font-display font-bold text-lg">{c.name}</h3>
                 <p className="text-sm text-muted-foreground mt-2">{c.tagline}</p>
-                <div className="mt-5 text-[10px] font-mono uppercase tracking-widest text-electric">
+                <div className="mt-5 bc-eyebrow text-gold">
                   {isPrivateResumeStudio ? "Open Resume Studio →" : "Launch →"}
                 </div>
               </div>

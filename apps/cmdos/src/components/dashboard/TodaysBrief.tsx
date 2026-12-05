@@ -93,21 +93,21 @@ export function TodaysBrief({ data }: { data: MeData }) {
     : `Nothing shipped yet today, ${firstName}. One mission unlocks the day.`;
 
   return (
-    <div className="mt-4 max-w-3xl rounded-2xl border border-border bg-card/40 backdrop-blur-sm overflow-hidden">
-      <div className="px-5 py-3 border-b border-border/60 flex items-center justify-between bg-gradient-to-r from-electric/10 via-transparent to-purple/10">
+    <div className="bc-card mt-4 max-w-3xl rounded-xl overflow-hidden">
+      <div className="px-5 py-3 border-b border-border flex items-center justify-between bg-surface-elevated">
         <div className="flex items-center gap-2">
-          <span className="size-1.5 rounded-full bg-electric animate-pulse" />
-          <span className="text-[10px] font-mono uppercase tracking-[0.25em] text-electric">Today's Brief · from Deepa</span>
+          <span className="size-2 rounded-full bg-gold" aria-hidden="true" />
+          <span className="bc-eyebrow text-gold">Today's Brief · from Deepa</span>
         </div>
-        <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
           Day {day}{totalWeeks > 0 ? ` / ${totalWeeks * 7}` : ""}
         </span>
       </div>
 
       <div className="divide-y divide-border/60">
-        <BriefRow icon={<Target className="size-3.5 text-electric" />} label="Focus today" body={focus} />
+        <BriefRow icon={<Target className="size-3.5 text-royal-text" />} label="Focus today" body={focus} />
         <BriefRow icon={<Compass className="size-3.5 text-gold" />}    label="Where you stand" body={stand} />
-        <BriefRow icon={<Lightbulb className="size-3.5 text-purple" />} label="Your edge this week" body={edge} />
+        <BriefRow icon={<Lightbulb className="size-3.5 text-gold" />} label="Your edge this week" body={edge} />
       </div>
 
       <div className="px-5 py-3 bg-background/30 border-t border-border/60">
@@ -126,7 +126,7 @@ function BriefRow({ icon, label, body }: { icon: React.ReactNode; label: string;
         </div>
       </div>
       <div className="min-w-0">
-        <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-1">{label}</div>
+        <div className="bc-eyebrow text-muted-foreground mb-1">{label}</div>
         <p className="text-sm leading-relaxed text-foreground">{body}</p>
       </div>
     </div>

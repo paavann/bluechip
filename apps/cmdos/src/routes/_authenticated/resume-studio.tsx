@@ -308,19 +308,19 @@ function ResumeStudioPage() {
       {/* Mandatory exact privacy guarantee banner */}
       <div
         role="note"
-        className="glass rounded-2xl p-5 border border-emerald-500/30 bg-emerald-500/[0.06] flex items-start gap-3.5"
+        className="bc-card rounded-xl p-5 border-success/40 bg-success/10 flex items-start gap-3.5"
       >
         <ShieldCheck className="size-5 text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
         <p className="text-sm text-foreground leading-relaxed">{PRIVACY_GUARANTEE_TEXT}</p>
       </div>
 
       {/* Live Quota Bar */}
-      <section aria-labelledby="quota-heading" className="glass rounded-2xl p-5 border">
+      <section aria-labelledby="quota-heading" className="bc-card rounded-xl p-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
             <h2
               id="quota-heading"
-              className="text-xs font-mono uppercase tracking-widest text-electric"
+              className="bc-eyebrow text-gold"
             >
               Daily Check Allowance (IST)
             </h2>
@@ -346,14 +346,14 @@ function ResumeStudioPage() {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
-            <div className="glass rounded-xl px-3.5 py-2 border flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3 text-xs font-medium tabular-nums">
+            <div className="bc-card-elevated rounded-lg px-3.5 py-2 flex items-center gap-2">
               <Coins className="size-4 text-amber-400" aria-hidden="true" />
               <span>Balance: {quota?.coins ?? meData?.profile.coins ?? 0} Coins</span>
             </div>
             <Link
               to="/store"
-              className="text-electric hover:underline inline-flex items-center gap-1 min-h-10 px-2"
+              className="text-royal-text hover:underline inline-flex items-center gap-1 min-h-10 px-2"
             >
               Coin Store <ArrowRight className="size-3" aria-hidden="true" />
             </Link>
@@ -380,7 +380,7 @@ function ResumeStudioPage() {
 
         {/* Left: PDF Dropzone */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="glass rounded-2xl p-6 border h-full flex flex-col justify-between gap-5">
+          <div className="bc-card rounded-xl p-6 h-full flex flex-col justify-between gap-5">
             <div className="space-y-3">
               <h3 className="font-display font-bold text-lg">1. Upload PDF Resume</h3>
               <p id={dropzoneHintId} className="text-xs text-muted-foreground leading-relaxed">
@@ -394,12 +394,12 @@ function ResumeStudioPage() {
                 }}
                 onDragLeave={() => setIsDragActive(false)}
                 onDrop={handleDrop}
-                className={`rounded-2xl border-2 border-dashed p-6 text-center transition-colors ${
+                className={`rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
                   isDragActive
-                    ? "border-electric bg-electric/10"
+                    ? "border-gold bg-gold/10"
                     : pdfData
-                      ? "border-emerald-500/40 bg-emerald-500/[0.04]"
-                      : "border-white/15 bg-white/[0.02]"
+                      ? "border-success/50 bg-success/10"
+                      : "border-border-control bg-surface-elevated/40"
                 }`}
               >
                 <input
@@ -419,13 +419,13 @@ function ResumeStudioPage() {
                 {isExtractingPdf ? (
                   <div className="py-4 space-y-3">
                     <Loader2
-                      className="size-7 animate-spin mx-auto text-electric"
+                      className="size-7 animate-spin mx-auto text-gold"
                       aria-hidden="true"
                     />
                     <p className="text-sm font-medium">Reading PDF in browser memory…</p>
                     <progress
                       aria-label="Extracting resume PDF in browser memory"
-                      className="w-full h-2 accent-electric"
+                      className="w-full h-2 accent-gold"
                     />
                   </div>
                 ) : pdfData ? (
@@ -460,7 +460,7 @@ function ResumeStudioPage() {
                   </div>
                 ) : (
                   <div className="py-4 space-y-3">
-                    <FileUp className="size-8 text-electric mx-auto" aria-hidden="true" />
+                    <FileUp className="size-8 text-gold mx-auto" aria-hidden="true" />
                     <div className="space-y-1">
                       <p className="text-sm font-medium">Drop your PDF resume here</p>
                       <p className="text-xs text-muted-foreground">
@@ -489,7 +489,7 @@ function ResumeStudioPage() {
         </div>
 
         {/* Right: Target Role / Job Tracker Tailoring + Submit */}
-        <div className="lg:col-span-7 glass rounded-2xl p-6 border space-y-5">
+        <div className="lg:col-span-7 bc-card rounded-xl p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <h3 className="font-display font-bold text-lg">2. Target Job Matching (Optional)</h3>
             {selectedTrackedJob && !selectedTrackedJob.jd_text && (
@@ -507,7 +507,7 @@ function ResumeStudioPage() {
               name="trackedJobId"
               value={selectedJobId}
               onChange={(e) => handleJobSelection(e.target.value)}
-              className="w-full min-h-12 rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="w-full min-h-11 rounded-lg border border-border-control bg-input px-3.5 py-2 text-base md:text-sm text-foreground focus-visible:outline-2 focus-visible:outline-gold focus-visible:border-gold"
             >
               <option value="">None — general resume review (or enter role below)</option>
               {jobs.map((job) => (
@@ -582,11 +582,11 @@ function ResumeStudioPage() {
                 (50 Coins total) to unlock another check right now, or wait for the automatic
                 midnight IST reset ({quota.resetsAtLabel}).
               </p>
-              <div className="flex flex-wrap gap-3 pt-1 text-xs font-mono">
-                <Link to="/missions" className="text-electric hover:underline">
+              <div className="flex flex-wrap gap-3 pt-1 text-xs font-medium">
+                <Link to="/missions" className="text-royal-text hover:underline">
                   Earn Coins via Missions →
                 </Link>
-                <Link to="/store" className="text-electric hover:underline">
+                <Link to="/store" className="text-royal-text hover:underline">
                   Open Coin Store →
                 </Link>
               </div>
@@ -595,7 +595,7 @@ function ResumeStudioPage() {
 
           {analyzeMut.isPending && (
             <div className="space-y-2 pt-1">
-              <p className="text-xs font-mono uppercase tracking-widest text-electric">
+              <p className="bc-eyebrow text-gold">
                 Running ephemeral 4-pillar review & Q-STAR rewrites…
               </p>
               <progress
@@ -609,7 +609,7 @@ function ResumeStudioPage() {
             <Button
               type="submit"
               disabled={analyzeMut.isPending || isExtractingPdf}
-              className="min-h-12 px-6 btn-cta"
+              className="min-h-11 px-6"
             >
               {analyzeMut.isPending ? (
                 <>
@@ -653,7 +653,7 @@ function ResumeStudioPage() {
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <p className="text-xs font-mono uppercase tracking-widest text-emerald-400">
+              <p className="bc-eyebrow text-success">
                 Ephemeral Output (Not Saved)
               </p>
               <h2 id="results-heading" className="font-display font-bold text-2xl mt-1">
@@ -672,14 +672,14 @@ function ResumeStudioPage() {
           </div>
 
           {/* Overall Score + Summary */}
-          <div className="glass rounded-2xl p-6 border grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div className="bc-card rounded-xl p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
             <div className="md:col-span-4 space-y-2">
-              <p className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+              <p className="bc-eyebrow text-muted-foreground">
                 Overall Resume Score
               </p>
               <div className="flex items-baseline gap-2">
                 <span
-                  className={`font-display font-black text-5xl ${getScoreTone(analysisResult.overallScore)}`}
+                  className={`font-display font-bold text-5xl tabular-nums ${getScoreTone(analysisResult.overallScore)}`}
                 >
                   {analysisResult.overallScore}
                 </span>
@@ -705,11 +705,11 @@ function ResumeStudioPage() {
             <h3 className="font-display font-bold text-xl">Four-Criterion Breakdown</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {analysisResult.criteria.map((item) => (
-                <article key={item.key} className="glass rounded-2xl p-5 border space-y-3">
+                <article key={item.key} className="bc-card rounded-xl p-5 space-y-3">
                   <div className="flex items-center justify-between gap-3">
                     <h4 className="font-display font-semibold text-base">{item.label}</h4>
                     <span
-                      className={`font-display font-black text-2xl ${getScoreTone(item.score)}`}
+                      className={`font-display font-bold text-2xl tabular-nums ${getScoreTone(item.score)}`}
                     >
                       {item.score}/100
                     </span>
@@ -718,7 +718,7 @@ function ResumeStudioPage() {
                     max={100}
                     value={item.score}
                     aria-label={`${item.label} score ${item.score} out of 100`}
-                    className="w-full h-1.5 accent-electric"
+                    className="w-full h-1.5 accent-gold"
                   />
                   <p className="text-sm text-foreground">{item.verdict}</p>
                   <p className="text-xs text-muted-foreground">
@@ -731,7 +731,7 @@ function ResumeStudioPage() {
           </div>
 
           {/* Top 3 Fixes */}
-          <div className="glass rounded-2xl p-6 border space-y-4">
+          <div className="bc-card rounded-xl p-6 space-y-4">
             <h3 className="font-display font-bold text-xl">Top 3 Fixes Needed</h3>
             <ol className="space-y-3 list-decimal list-inside">
               {analysisResult.topFixes.map((fix, idx) => (
@@ -757,10 +757,10 @@ function ResumeStudioPage() {
 
             <div className="space-y-4">
               {analysisResult.qstarRewrites.map((rw, idx) => (
-                <article key={idx} className="glass rounded-2xl p-5 border space-y-4">
+                <article key={idx} className="bc-card rounded-xl p-5 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                      <span className="text-xs font-mono uppercase tracking-widest text-electric">
+                      <span className="bc-eyebrow text-gold">
                         {rw.sectionLabel}
                       </span>
                       <p className="text-xs text-muted-foreground mt-0.5">{rw.whyWeak}</p>
@@ -789,13 +789,13 @@ function ResumeStudioPage() {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4 space-y-1.5">
-                      <p className="text-[11px] font-mono uppercase tracking-widest text-rose-300">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#fca5a5]">
                         Before (Weak Line)
                       </p>
                       <p className="text-sm text-muted-foreground leading-relaxed">{rw.before}</p>
                     </div>
-                    <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.05] p-4 space-y-1.5">
-                      <p className="text-[11px] font-mono uppercase tracking-widest text-emerald-300">
+                    <div className="rounded-xl border border-success/35 bg-success/10 p-4 space-y-1.5">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-success">
                         After (Quantified Q-STAR)
                       </p>
                       <p className="text-sm text-foreground leading-relaxed">{rw.afterQStar}</p>
@@ -808,10 +808,10 @@ function ResumeStudioPage() {
 
           {/* Target Job Match Section */}
           {analysisResult.jobMatch && (
-            <div className="glass rounded-2xl p-6 border border-electric/30 space-y-5">
+            <div className="bc-card rounded-xl p-6 border-gold/40 space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs font-mono uppercase tracking-widest text-electric">
+                  <p className="bc-eyebrow text-gold">
                     Target Job Match (Grounded in Actual Experience)
                   </p>
                   <h3 className="font-display font-bold text-xl mt-1">
@@ -823,7 +823,7 @@ function ResumeStudioPage() {
                 </div>
                 <div className="text-left sm:text-right">
                   <span
-                    className={`font-display font-black text-4xl ${getScoreTone(analysisResult.jobMatch.matchPercent)}`}
+                    className={`font-display font-bold text-4xl tabular-nums ${getScoreTone(analysisResult.jobMatch.matchPercent)}`}
                   >
                     {analysisResult.jobMatch.matchPercent}%
                   </span>
@@ -868,7 +868,7 @@ function ResumeStudioPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <h4 className="font-display font-semibold text-sm text-electric">
+                  <h4 className="font-display font-semibold text-sm text-gold">
                     Honest Resume Edits
                   </h4>
                   <ul className="space-y-1.5 text-sm text-foreground list-disc list-inside">

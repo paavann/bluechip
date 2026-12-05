@@ -44,7 +44,7 @@ function LessonBody({ text }: { text: string }) {
           return (
             <ol
               key={bi}
-              className="list-decimal pl-6 space-y-2 marker:text-electric marker:font-bold"
+              className="list-decimal pl-6 space-y-2 marker:text-gold marker:font-semibold"
             >
               {lines.map((l, i) => (
                 <li key={i}>{renderInline(l.replace(/^\d+[.)]\s+/, ""))}</li>
@@ -56,7 +56,7 @@ function LessonBody({ text }: { text: string }) {
         // Bullet block: every line starts with • or -
         if (lines.every((l) => /^[•-]\s+/.test(l))) {
           return (
-            <ul key={bi} className="list-disc pl-6 space-y-2 marker:text-electric">
+            <ul key={bi} className="list-disc pl-6 space-y-2 marker:text-gold">
               {lines.map((l, i) => (
                 <li key={i}>{renderInline(l.replace(/^[•-]\s+/, ""))}</li>
               ))}
@@ -69,7 +69,7 @@ function LessonBody({ text }: { text: string }) {
           return (
             <h3
               key={bi}
-              className="font-display font-black text-xs tracking-[0.18em] text-electric uppercase pt-2"
+              className="bc-eyebrow text-gold pt-2"
             >
               {lines[0]}
             </h3>
@@ -84,7 +84,7 @@ function LessonBody({ text }: { text: string }) {
                 return (
                   <span
                     key={i}
-                    className="block font-display font-black text-xs tracking-[0.18em] text-electric uppercase mt-1 mb-1"
+                    className="block bc-eyebrow text-gold mt-1 mb-1"
                   >
                     {l}
                   </span>
@@ -93,7 +93,7 @@ function LessonBody({ text }: { text: string }) {
               if (/^\d+[.)]\s+/.test(l)) {
                 return (
                   <span key={i} className="block">
-                    <span className="font-bold text-electric mr-2">{l.match(/^\d+/)?.[0]}.</span>
+                    <span className="font-bold text-gold mr-2">{l.match(/^\d+/)?.[0]}.</span>
                     {renderInline(l.replace(/^\d+[.)]\s+/, ""))}
                   </span>
                 );
@@ -102,7 +102,7 @@ function LessonBody({ text }: { text: string }) {
                 return (
                   <span
                     key={i}
-                    className="block pl-4 relative before:absolute before:left-0 before:top-2.5 before:size-1.5 before:rounded-full before:bg-electric"
+                    className="block pl-4 relative before:absolute before:left-0 before:top-2.5 before:size-1.5 before:rounded-full before:bg-gold"
                   >
                     {renderInline(l.replace(/^[•-]\s+/, ""))}
                   </span>
@@ -200,7 +200,7 @@ function CourseDetail() {
     return (
       <div className="max-w-3xl mx-auto px-6 py-16 text-center">
         <h1 className="font-display text-2xl">Course not found</h1>
-        <Link to="/courses" className="text-electric mt-4 inline-block">
+        <Link to="/courses" className="text-royal-text hover:underline mt-4 inline-block">
           ← Back to Learning Hub
         </Link>
       </div>
@@ -227,24 +227,24 @@ function CourseDetail() {
 
       {/* Hero banner */}
       <div
-        className={`mt-5 sm:mt-6 rounded-2xl overflow-hidden bg-gradient-to-br ${course.color} p-5 sm:p-8 relative`}
+        className="mt-5 sm:mt-6 rounded-xl border border-border border-t-2 border-t-gold overflow-hidden bg-surface-elevated p-5 sm:p-8 relative"
       >
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,white_0,transparent_55%)] opacity-15 pointer-events-none" />
         <div className="relative flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <div className="text-[10px] font-mono uppercase tracking-widest text-white/80">
+            <div className="bc-eyebrow text-gold">
               {course.cat} · BlueChip Member
             </div>
-            <h1 className="font-display font-black text-white text-2xl sm:text-3xl md:text-4xl mt-2 max-w-2xl leading-tight drop-shadow">
+            <h1 className="font-display font-bold text-foreground text-2xl sm:text-3xl md:text-4xl mt-2 max-w-2xl leading-tight">
               {course.title}
             </h1>
-            <div className="mt-4 flex flex-wrap gap-6 text-white/90 text-xs font-mono uppercase tracking-widest">
+            <div className="mt-4 flex flex-wrap gap-6 text-muted-foreground text-xs font-semibold uppercase tracking-[0.14em]">
               <span>{course.mins} min total</span>
               <span>{course.modules.length} modules</span>
             </div>
           </div>
           {isCompleted && (
-            <div className="bg-emerald-500 text-white px-3 py-1.5 rounded-full text-xs font-mono uppercase tracking-widest flex items-center gap-2 shadow-lg">
+            <div className="bg-success/15 border border-success/40 text-success px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-[0.14em] flex items-center gap-2">
               <Trophy className="size-4" /> Completed
             </div>
           )}
@@ -252,7 +252,7 @@ function CourseDetail() {
 
         {/* Progress bar */}
         <div className="relative mt-6">
-          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-white/80 mb-2">
+          <div className="flex items-center justify-between bc-eyebrow text-muted-foreground mb-2">
             <span>Progress</span>
             <span>
               {completed.length}/{course.modules.length} modules · {pct}%
@@ -270,8 +270,8 @@ function CourseDetail() {
       {/* Layout: module sidebar + lesson viewer */}
       <div className="mt-6 sm:mt-8 grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-4 sm:gap-6">
         {/* Module sidebar — horizontal scroll on mobile, vertical sticky on desktop */}
-        <aside className="glass rounded-2xl border p-3 h-fit lg:sticky lg:top-6">
-          <div className="px-1 lg:px-3 py-1 lg:py-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+        <aside className="bc-card rounded-xl p-3 h-fit lg:sticky lg:top-6">
+          <div className="px-1 lg:px-3 py-1 lg:py-2 bc-eyebrow text-muted-foreground">
             Modules
           </div>
           <div className="flex lg:block gap-2 lg:gap-0 lg:space-y-1 overflow-x-auto lg:overflow-visible -mx-1 px-1 lg:mx-0 lg:px-0 snap-x snap-mandatory lg:snap-none scrollbar-thin">
@@ -284,7 +284,7 @@ function CourseDetail() {
                   onClick={() => setActiveIdx(i)}
                   className={`shrink-0 lg:w-full w-[78%] sm:w-[60%] snap-start text-left px-3 py-2.5 rounded-lg transition flex items-start gap-3 ${
                     active
-                      ? "bg-electric/10 border border-electric/40"
+                      ? "bg-royal/15 border border-royal/40"
                       : "hover:bg-muted/50 border border-transparent"
                   }`}
                 >
@@ -293,13 +293,13 @@ function CourseDetail() {
                       <CheckCircle2 className="size-4 text-emerald-500" />
                     ) : (
                       <Circle
-                        className={`size-4 ${active ? "text-electric" : "text-muted-foreground"}`}
+                        className={`size-4 ${active ? "text-royal-text" : "text-muted-foreground"}`}
                       />
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div
-                      className={`text-[10px] font-mono uppercase tracking-widest ${active ? "text-electric" : "text-muted-foreground"}`}
+                      className={`bc-eyebrow ${active ? "text-royal-text" : "text-muted-foreground"}`}
                     >
                       Module {i + 1} · {m.mins} min
                     </div>
@@ -319,18 +319,18 @@ function CourseDetail() {
         <main className="min-w-0">
           <article
             key={activeIdx}
-            className={`glass rounded-2xl border p-5 sm:p-8 transition-all ${
+            className={`bc-card rounded-xl p-5 sm:p-8 transition-colors ${
               justCompleted === activeIdx
-                ? "ring-2 ring-emerald-500/60 shadow-[0_0_40px_rgba(16,185,129,0.25)]"
+                ? "border-success/60"
                 : ""
             }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-border/60">
               <div className="min-w-0">
-                <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                <div className="bc-eyebrow text-muted-foreground">
                   Module {activeIdx + 1} of {course.modules.length} · {activeModule.mins} min
                 </div>
-                <h2 className="font-display font-black text-xl sm:text-2xl md:text-3xl mt-1 leading-tight">
+                <h2 className="font-display font-bold text-xl sm:text-2xl md:text-3xl mt-1 leading-tight">
                   {activeModule.title}
                 </h2>
               </div>
@@ -347,8 +347,8 @@ function CourseDetail() {
                 </div>
 
                 {/* Insight callout */}
-                <div className="mt-8 rounded-xl border border-electric/40 bg-electric/5 p-5">
-                  <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-electric">
+                <div className="mt-8 rounded-xl border border-royal/35 bg-surface-elevated p-5">
+                  <div className="flex items-center gap-2 bc-eyebrow text-royal-text">
                     <Lightbulb className="size-4" /> Insight
                   </div>
                   <p className="mt-2 font-display font-bold text-[17px] leading-relaxed text-foreground">
@@ -357,8 +357,8 @@ function CourseDetail() {
                 </div>
 
                 {/* Exercise box */}
-                <div className="mt-5 rounded-xl border border-gold/40 bg-gradient-to-br from-gold/10 to-amber-500/5 p-5">
-                  <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-gold">
+                <div className="mt-5 rounded-xl border border-gold/40 bg-gold/10 p-5">
+                  <div className="flex items-center gap-2 bc-eyebrow text-gold">
                     <Target className="size-4" /> Action exercise
                   </div>
                   <p className="mt-2 text-[15px] leading-7 text-foreground/90">
@@ -368,7 +368,7 @@ function CourseDetail() {
 
                 {/* Reflection */}
                 <div className="mt-5 rounded-xl border border-border bg-muted/30 p-5">
-                  <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                  <div className="flex items-center gap-2 bc-eyebrow text-muted-foreground">
                     <MessageCircle className="size-4" /> Reflection
                   </div>
                   <p className="mt-2 italic text-[15px] leading-7 text-foreground/80">
@@ -398,7 +398,7 @@ function CourseDetail() {
                   variant={activeDone ? "outline" : "default"}
                   disabled={toggle.isPending}
                   onClick={() => toggle.mutate(activeIdx)}
-                  className={`flex-1 sm:flex-none ${activeDone ? "" : "bg-electric hover:bg-electric/90 text-white"}`}
+                  className="flex-1 sm:flex-none"
                 >
                   {activeDone ? (
                     <>
@@ -420,7 +420,7 @@ function CourseDetail() {
           </article>
 
           {/* Notes */}
-          <div className="mt-6 glass rounded-2xl p-5 border">
+          <div className="mt-6 bc-card rounded-xl p-5">
             <div className="flex items-center justify-between mb-3">
               <h2 className="font-display font-bold">Personal notes</h2>
               <Button size="sm" onClick={() => saveNotes.mutate()} disabled={saveNotes.isPending}>

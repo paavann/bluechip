@@ -78,7 +78,7 @@ function CoinStorePage() {
         <Link
           to="/profile"
           search={{ tab: "history" }}
-          className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-widest text-electric hover:underline shrink-0"
+          className="inline-flex items-center gap-1.5 bc-eyebrow text-royal-text hover:underline shrink-0"
         >
           View Transaction History <ArrowRight className="size-3.5" />
         </Link>
@@ -86,21 +86,21 @@ function CoinStorePage() {
 
       {/* Balance & Daily Cap Summary */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="glass rounded-2xl p-6 border border-electric/30 bg-gradient-to-br from-electric/10 to-transparent">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-electric flex items-center gap-1.5">
+        <div className="bc-card rounded-xl p-6 border-gold/40">
+          <div className="bc-eyebrow text-gold flex items-center gap-1.5">
             <Coins className="size-3.5" /> Available Balance
           </div>
-          <div className="mt-3 font-display font-black text-4xl text-foreground">
+          <div className="mt-3 font-display font-bold text-4xl text-foreground tabular-nums">
             {coins.toLocaleString()}{" "}
-            <span className="text-base font-mono font-medium text-muted-foreground">Coins</span>
+            <span className="text-base font-sans font-medium text-muted-foreground">Coins</span>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
             Earned solely through real career progress. Never sold for real money.
           </p>
         </div>
 
-        <div className="glass rounded-2xl p-6 border">
-          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+        <div className="bc-card rounded-xl p-6">
+          <div className="flex items-center justify-between bc-eyebrow text-muted-foreground">
             <span className="flex items-center gap-1.5">
               <Zap className="size-3.5 text-gold" /> Today&apos;s Daily Limit (IST)
             </span>
@@ -110,7 +110,7 @@ function CoinStorePage() {
           </div>
           <div className="mt-4 space-y-3">
             <div>
-              <div className="flex justify-between text-xs font-mono mb-1">
+              <div className="flex justify-between text-xs font-medium tabular-nums mb-1">
                 <span>XP earned today</span>
                 <span className="font-bold text-gold">
                   {daily.xpEarnedToday} / {DAILY_XP_CAP}
@@ -119,9 +119,9 @@ function CoinStorePage() {
               <Progress value={xpPct} className="h-1.5" />
             </div>
             <div>
-              <div className="flex justify-between text-xs font-mono mb-1">
+              <div className="flex justify-between text-xs font-medium tabular-nums mb-1">
                 <span>Coins earned today</span>
-                <span className="font-bold text-electric">
+                <span className="font-semibold text-gold">
                   {daily.coinsEarnedToday} / {DAILY_COIN_CAP}
                 </span>
               </div>
@@ -135,22 +135,22 @@ function CoinStorePage() {
           )}
         </div>
 
-        <div className="glass rounded-2xl p-6 border">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground flex items-center gap-1.5">
-            <Sparkles className="size-3.5 text-purple" /> Your Store Reserves
+        <div className="bc-card rounded-xl p-6">
+          <div className="bc-eyebrow text-muted-foreground flex items-center gap-1.5">
+            <Sparkles className="size-3.5 text-gold" /> Your Store Reserves
           </div>
           <div className="mt-4 space-y-3">
             <div className="flex items-center justify-between text-sm">
               <span className="flex items-center gap-2 text-muted-foreground">
-                <FileCheck2 className="size-4 text-electric" /> Extra Resume Checks
+                <FileCheck2 className="size-4 text-royal-text" /> Extra Resume Checks
               </span>
-              <span className="font-mono font-bold text-foreground">{resumeCredits} credits</span>
+              <span className="font-semibold tabular-nums text-foreground">{resumeCredits} credits</span>
             </div>
             <div className="flex items-center justify-between text-sm">
               <span className="flex items-center gap-2 text-muted-foreground">
-                <ShieldCheck className="size-4 text-emerald-400" /> Streak Shields
+                <ShieldCheck className="size-4 text-success" /> Streak Shields
               </span>
-              <span className="font-mono font-bold text-foreground">
+              <span className="font-semibold tabular-nums text-foreground">
                 {shieldsHeld} / {MAX_STREAK_SHIELDS}
               </span>
             </div>
@@ -177,20 +177,20 @@ function CoinStorePage() {
             return (
               <article
                 key={item.slug}
-                className="glass rounded-3xl p-6 border flex flex-col justify-between gap-6"
+                className="bc-card rounded-xl p-6 flex flex-col justify-between gap-6"
               >
                 <div>
                   <div className="flex items-start justify-between gap-4">
                     <div
-                      className={`size-12 rounded-2xl grid place-items-center ${
+                      className={`size-12 rounded-xl grid place-items-center border ${
                         isShield
-                          ? "bg-emerald-500/15 text-emerald-400"
-                          : "bg-electric/15 text-electric"
+                          ? "bg-success/15 border-success/35 text-success"
+                          : "bg-royal/15 border-royal/35 text-royal-text"
                       }`}
                     >
                       <Icon className="size-6" />
                     </div>
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold/15 border border-gold/40 text-xs font-mono font-bold text-gold">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold/15 border border-gold/40 text-xs font-semibold tabular-nums text-gold">
                       <Coins className="size-3.5" /> {item.priceCoins} Coins
                     </div>
                   </div>
@@ -198,7 +198,7 @@ function CoinStorePage() {
                   <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
                     {item.description}
                   </p>
-                  <div className="mt-4 text-xs font-mono text-muted-foreground">
+                  <div className="mt-4 text-xs font-medium tabular-nums text-muted-foreground">
                     {isShield
                       ? `Currently held: ${shieldsHeld} / ${MAX_STREAK_SHIELDS} max`
                       : `Available bonus credits: ${resumeCredits}`}
@@ -209,7 +209,7 @@ function CoinStorePage() {
                   type="button"
                   disabled={disabled}
                   onClick={() => buyMut.mutate(item.slug)}
-                  className="w-full bg-gradient-brand text-white font-bold"
+                  className="w-full"
                 >
                   {buyMut.isPending && buyMut.variables === item.slug ? (
                     <>
@@ -233,17 +233,17 @@ function CoinStorePage() {
       </section>
 
       {/* Transparent Reward List */}
-      <section aria-labelledby="reward-list-heading" className="glass rounded-3xl p-6 border">
+      <section aria-labelledby="reward-list-heading" className="bc-card rounded-xl p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
-            <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-electric">
+            <div className="bc-eyebrow text-gold">
               Fair Progress Rules
             </div>
             <h2 id="reward-list-heading" className="font-display font-bold text-xl mt-1">
               How XP and Career Coins are earned
             </h2>
           </div>
-          <span className="text-xs font-mono text-muted-foreground">
+          <span className="text-xs font-medium tabular-nums text-muted-foreground">
             Max {DAILY_XP_CAP} XP &amp; {DAILY_COIN_CAP} Coins / day (IST)
           </span>
         </div>
@@ -256,7 +256,7 @@ function CoinStorePage() {
         >
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+              <tr className="border-b border-border bc-eyebrow text-muted-foreground">
                 <th className="text-left py-3 pr-4">Real-Progress Action</th>
                 <th className="text-right py-3 px-4">XP</th>
                 <th className="text-right py-3 px-4">Coins</th>
@@ -267,10 +267,10 @@ function CoinStorePage() {
               {REWARD_MATRIX.map((rule) => (
                 <tr key={rule.key} className="border-b border-border/60 last:border-0">
                   <td className="py-3 pr-4 font-medium">{rule.label}</td>
-                  <td className="py-3 px-4 text-right font-mono font-bold text-gold">
+                  <td className="py-3 px-4 text-right font-semibold tabular-nums text-gold">
                     +{rule.xp} XP
                   </td>
-                  <td className="py-3 px-4 text-right font-mono font-bold text-electric">
+                  <td className="py-3 px-4 text-right font-semibold tabular-nums text-royal-text">
                     +{rule.coins}
                   </td>
                   <td className="py-3 pl-4 text-muted-foreground">{rule.cadence}</td>

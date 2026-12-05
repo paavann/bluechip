@@ -112,7 +112,7 @@ export function EngineModal({ pillar, currentScore, onClose }: Props) {
       >
         {engine && (
           <>
-            <header className="sticky top-0 z-10 px-6 py-4 border-b border-border bg-background/95 backdrop-blur flex items-center gap-4">
+            <header className="sticky top-0 z-10 px-6 py-4 border-b border-border bg-surface flex items-center gap-4">
               <button
                 onClick={handleClose}
                 className="size-8 rounded-lg grid place-items-center hover:bg-accent transition-colors"
@@ -121,7 +121,7 @@ export function EngineModal({ pillar, currentScore, onClose }: Props) {
                 <ArrowLeft className="size-4" />
               </button>
               <div className="flex-1 min-w-0">
-                <div className="text-[10px] font-mono uppercase tracking-[0.2em] text-electric">
+                <div className="bc-eyebrow text-royal-text">
                   {engine.letter} · {engine.domain} Engine
                 </div>
                 <h2 className="font-display font-bold text-lg truncate">{engine.name}</h2>
@@ -146,10 +146,10 @@ export function EngineModal({ pillar, currentScore, onClose }: Props) {
                       <div key={f.name} className="space-y-1.5">
                         <Label
                           htmlFor={f.name}
-                          className="text-xs font-mono uppercase tracking-widest text-muted-foreground"
+                          className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground"
                         >
                           {f.label}
-                          {f.required && <span className="text-electric ml-1">*</span>}
+                          {f.required && <span className="text-gold ml-1">*</span>}
                         </Label>
                         {f.kind === "text" && (
                           <Input
@@ -203,7 +203,7 @@ export function EngineModal({ pillar, currentScore, onClose }: Props) {
                   <Button
                     onClick={() => mut.mutate()}
                     disabled={mut.isPending}
-                    className="w-full bg-gradient-brand text-white font-bold hover:opacity-90"
+                    className="w-full"
                   >
                     {mut.isPending ? (
                       <>
@@ -221,10 +221,10 @@ export function EngineModal({ pillar, currentScore, onClose }: Props) {
               {result && (
                 <div className="px-6 py-6 space-y-5">
                   {result.score !== null ? (
-                    <div className="rounded-2xl bg-gradient-to-r from-electric/15 via-transparent to-purple/15 border border-electric/30 px-5 py-4 flex items-center gap-4">
-                      <TrendingUp className="size-5 text-electric shrink-0" />
+                    <div className="rounded-xl border border-royal/35 bg-surface-elevated px-5 py-4 flex items-center gap-4">
+                      <TrendingUp className="size-5 text-royal-text shrink-0" />
                       <div className="flex-1">
-                        <div className="text-[10px] font-mono uppercase tracking-widest text-electric">
+                        <div className="bc-eyebrow text-royal-text">
                           {engine.domain} score updated
                         </div>
                         <div className="text-sm">
@@ -244,7 +244,7 @@ export function EngineModal({ pillar, currentScore, onClose }: Props) {
                     </div>
                   ) : (
                     <div className="rounded-2xl border border-border bg-card/60 px-5 py-4">
-                      <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                      <div className="bc-eyebrow text-muted-foreground">
                         Coaching ready · score unchanged
                       </div>
                       <p className="mt-1 text-sm text-muted-foreground">
@@ -255,7 +255,7 @@ export function EngineModal({ pillar, currentScore, onClose }: Props) {
                     </div>
                   )}
 
-                  <article className="text-sm leading-relaxed space-y-3 [&_h1]:font-display [&_h1]:font-bold [&_h1]:text-base [&_h2]:font-display [&_h2]:font-bold [&_h2]:text-xs [&_h2]:uppercase [&_h2]:tracking-[0.2em] [&_h2]:text-electric [&_h2]:mt-5 [&_h2]:mb-2 [&_h3]:font-semibold [&_h3]:text-sm [&_h3]:mt-3 [&_strong]:text-foreground [&_strong]:font-semibold [&_p]:my-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-2 [&_li]:my-1 [&_code]:bg-muted [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-xs [&_hr]:border-border [&_hr]:my-4">
+                  <article className="text-sm leading-relaxed space-y-3 [&_h1]:font-display [&_h1]:font-semibold [&_h1]:text-base [&_h2]:font-sans [&_h2]:font-semibold [&_h2]:text-xs [&_h2]:uppercase [&_h2]:tracking-[0.18em] [&_h2]:text-gold [&_h2]:mt-5 [&_h2]:mb-2 [&_h3]:font-semibold [&_h3]:text-sm [&_h3]:mt-3 [&_strong]:text-foreground [&_strong]:font-semibold [&_p]:my-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:my-2 [&_li]:my-1 [&_code]:bg-muted [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-xs [&_hr]:border-border [&_hr]:my-4">
                     <ReactMarkdown>{result.analysis}</ReactMarkdown>
                   </article>
 
@@ -268,7 +268,7 @@ export function EngineModal({ pillar, currentScore, onClose }: Props) {
                         setResult(null);
                         mut.reset();
                       }}
-                      className="flex-1 bg-gradient-brand text-white"
+                      className="flex-1"
                     >
                       Run again
                     </Button>
@@ -287,12 +287,12 @@ function ScoreMeter({ current, next }: { current: number; next: number | null })
   const display = next ?? current;
   return (
     <div className="hidden sm:flex items-center gap-2 rounded-lg bg-card border border-border px-3 py-1.5">
-      <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground">
+      <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
         Score
       </div>
-      <div className="font-display font-black text-lg text-electric leading-none">{display}</div>
-      <div className="w-12 h-1 rounded-full bg-white/10 overflow-hidden">
-        <div className="h-full bg-electric" style={{ width: `${display}%` }} />
+      <div className="font-display font-bold text-lg text-gold leading-none tabular-nums">{display}</div>
+      <div className="w-14 h-1.5 rounded-full bg-secondary overflow-hidden">
+        <div className="h-full bg-royal" style={{ width: `${display}%` }} />
       </div>
     </div>
   );

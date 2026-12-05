@@ -10,6 +10,8 @@ import {
   CheckFat as Check,
 } from "@phosphor-icons/react";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 import { completeOnboarding } from "@/lib/me.functions";
 
 type FormState = {
@@ -88,13 +90,13 @@ export function OnboardingModal({ onDone }: { onDone: () => void }) {
   const isLast = step === 5;
 
   return (
-    <div className="fixed inset-0 z-[100] bg-background/95 backdrop-blur-xl overflow-y-auto">
+    <div className="fixed inset-0 z-[100] bc-theme overflow-y-auto">
       <div className="min-h-screen flex items-center justify-center p-6">
         <div className="w-full max-w-2xl">
           {/* Header */}
           <div className="flex items-center gap-2 mb-8">
-            <div className="size-8 rounded-lg bg-gradient-brand grid place-items-center font-display font-black text-sm">C</div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+            <BrandLogo size="sm" iconOnly />
+            <div className="bc-eyebrow text-muted-foreground">
               Bluechip CareerOS™ · Onboarding
             </div>
           </div>
@@ -105,16 +107,16 @@ export function OnboardingModal({ onDone }: { onDone: () => void }) {
               <div
                 key={i}
                 className={`h-1 flex-1 rounded-full transition-all ${
-                  i < step ? "bg-electric" : i === step ? "bg-gradient-to-r from-electric to-purple" : "bg-white/10"
+                  i < step ? "bg-royal" : i === step ? "bg-gold" : "bg-secondary"
                 }`}
               />
             ))}
           </div>
 
-          <div className="text-xs font-mono uppercase tracking-[0.25em] text-electric mb-3">
+          <div className="bc-eyebrow text-gold mb-3">
             Step {step + 1} of 6
           </div>
-          <h1 className="text-3xl md:text-4xl font-display font-extrabold tracking-tight mb-8">
+          <h1 className="text-3xl md:text-4xl font-display font-bold tracking-tight mb-8">
             {STEP_TITLES[step]}
           </h1>
 
@@ -166,27 +168,31 @@ export function OnboardingModal({ onDone }: { onDone: () => void }) {
 
           {/* Nav */}
           <div className="flex items-center justify-between mt-10">
-            <button
+            <Button
               type="button"
+              variant="ghost"
               disabled={step === 0 || mut.isPending}
               onClick={() => setStep((s) => Math.max(0, s - 1))}
-              className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:pointer-events-none"
             >
-              <ArrowLeft className="size-4" /> Back
-            </button>
-            <button
+              <ArrowLeft className="size-4" aria-hidden="true" /> Back
+            </Button>
+            <Button
               type="button"
+              size="lg"
               disabled={!canAdvance || mut.isPending}
               onClick={() => {
                 if (isLast) mut.mutate();
                 else setStep((s) => s + 1);
               }}
-              className="flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-brand font-bold text-sm text-white shadow-glow-electric disabled:opacity-40 disabled:pointer-events-none hover:scale-[1.02] transition-transform"
             >
-              {mut.isPending ? <Loader2 className="size-4 animate-spin" /> : isLast ? <Sparkles className="size-4" /> : null}
+              {mut.isPending ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              ) : isLast ? (
+                <Sparkles className="size-4" aria-hidden="true" />
+              ) : null}
               {isLast ? "Calibrate my CareerOS" : "Continue"}
-              {!isLast && !mut.isPending && <ArrowRight className="size-4" />}
-            </button>
+              {!isLast && !mut.isPending && <ArrowRight className="size-4" aria-hidden="true" />}
+            </Button>
           </div>
         </div>
       </div>
@@ -197,7 +203,7 @@ export function OnboardingModal({ onDone }: { onDone: () => void }) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block space-y-2">
-      <span className="text-[11px] font-mono uppercase tracking-widest text-muted-foreground">{label}</span>
+      <span className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{label}</span>
       {children}
     </label>
   );
@@ -215,15 +221,15 @@ function Choices<T extends string>({
             type="button"
             key={opt}
             onClick={() => onSelect(opt)}
-            className={`group flex items-center justify-between gap-3 text-left px-4 py-3.5 rounded-xl border transition-all ${
+            className={`group bc-btn-motion cursor-pointer flex items-center justify-between gap-3 text-left px-4 py-3.5 rounded-xl border transition-colors ${
               active
-                ? "border-electric bg-electric/10 ring-1 ring-electric/40"
-                : "border-border bg-card/40 hover:border-electric/40 hover:bg-accent/30"
+                ? "border-gold bg-gold/12 text-foreground"
+                : "border-border bg-surface hover:border-border-control hover:bg-surface-elevated"
             }`}
           >
             <span className="text-sm font-medium">{opt}</span>
             {active ? (
-              <Check className="size-4 text-electric" />
+              <Check className="size-4 text-gold" />
             ) : (
               <span className="size-4 rounded-full border border-muted-foreground/40" />
             )}

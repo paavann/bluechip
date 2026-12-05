@@ -57,7 +57,7 @@ function Missions() {
       />
 
       {isLoading && (
-        <div className="glass rounded-3xl p-12 grid place-items-center text-muted-foreground">
+        <div className="bc-card rounded-xl p-12 grid place-items-center text-muted-foreground">
           <Loader2 className="size-5 animate-spin" />
         </div>
       )}
@@ -67,7 +67,7 @@ function Missions() {
           <Section
             title="Daily"
             right={
-              <span className="text-xs font-mono text-gold flex items-center gap-1">
+              <span className="text-xs font-semibold tabular-nums text-gold flex items-center gap-1">
                 <Flame className="size-3" /> {data?.profile.streak_days ?? 0}-day streak ·{" "}
                 {doneCount}/{daily.length}
               </span>
@@ -125,7 +125,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <div className="glass rounded-3xl p-6">
+    <div className="bc-card rounded-xl p-6">
       <div className="flex items-center justify-between mb-4">
         <h2 className="font-semibold">{title}</h2>
         {right}
@@ -158,11 +158,11 @@ function MissionRow({
       }`}
     >
       {done ? (
-        <CheckCircle2 className="size-5 text-electric" />
+        <CheckCircle2 className="size-5 text-success" />
       ) : (
         <Circle className="size-5 text-muted-foreground" />
       )}
-      <div className="size-7 rounded bg-secondary grid place-items-center text-[10px] font-mono font-bold">
+      <div className="size-7 rounded-md bg-secondary grid place-items-center text-xs font-semibold tabular-nums">
         {DOMAIN_LETTER[m.category] ?? "•"}
       </div>
       <div className="flex-1 min-w-0">
@@ -173,7 +173,7 @@ function MissionRow({
           <div className="text-xs text-muted-foreground mt-0.5 truncate">{m.description}</div>
         )}
       </div>
-      <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground bg-muted/40 px-2 py-0.5 rounded">
+      <span className="bc-eyebrow text-muted-foreground bg-secondary px-2 py-0.5 rounded">
         Habit
       </span>
     </button>

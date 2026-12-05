@@ -47,20 +47,20 @@ function ToolsIndex() {
           const liveScore = data?.scores[t.slug] ?? 0;
           return (
             <Link key={t.slug} to="/tools/$slug" params={{ slug: t.slug }}
-              className="group glass rounded-2xl p-6 border hover:border-electric/40 transition-all flex flex-col">
+              className="group bc-card bc-btn-motion rounded-xl p-6 hover:border-border-control transition-colors flex flex-col">
               <div className="flex justify-between items-start mb-6">
-                <div className="size-10 rounded-lg bg-electric/10 grid place-items-center">
-                  <Icon className="size-5 text-electric" />
+                <div className="size-10 rounded-lg bg-royal/15 border border-royal/30 grid place-items-center">
+                  <Icon className="size-5 text-royal-text" />
                 </div>
                 <div className="text-right">
-                  <div className="font-display font-black text-3xl text-electric">{liveScore}</div>
-                  <div className="text-[9px] font-mono uppercase text-muted-foreground">score</div>
+                  <div className="font-display font-bold text-3xl text-gold tabular-nums">{liveScore}</div>
+                  <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">score</div>
                 </div>
               </div>
-              <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">{t.letter} · {t.domain}</div>
+              <div className="bc-eyebrow text-muted-foreground">{t.letter} · {t.domain}</div>
               <h3 className="font-display font-bold text-lg mt-1 leading-tight">{t.name}</h3>
               <p className="text-sm text-muted-foreground mt-3 flex-1">{t.desc}</p>
-              <div className="mt-5 text-xs font-mono uppercase tracking-widest flex items-center gap-1 text-foreground/70 group-hover:text-foreground">
+              <div className="mt-5 bc-eyebrow flex items-center gap-1.5 text-gold group-hover:text-foreground transition-colors">
                 Open engine <ArrowUpRight className="size-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </div>
             </Link>
@@ -74,8 +74,8 @@ function ToolsIndex() {
 export function PageHeader({ eyebrow, title, subtitle }: { eyebrow: string; title: string; subtitle?: string }) {
   return (
     <header className="animate-slide-up">
-      <p className="text-xs font-mono uppercase tracking-[0.25em] text-electric mb-3">{eyebrow}</p>
-      <h1 className="text-4xl md:text-5xl font-display font-extrabold tracking-tight">{title}</h1>
+      <p className="bc-eyebrow text-gold mb-2.5">{eyebrow}</p>
+      <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold tracking-tight text-foreground">{title}</h1>
       {subtitle && <p className="text-base md:text-lg text-muted-foreground mt-3 max-w-2xl">{subtitle}</p>}
     </header>
   );

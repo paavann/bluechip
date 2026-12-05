@@ -20,9 +20,10 @@ import {
   type AccessLockReason,
 } from "@bluechip/shared/membership";
 import { supabase } from "@bluechip/supabase";
-import logoImg from "@/assets/logo.jpg";
+import { BrandLogo } from "@/components/layout/BrandLogo";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
+import { useClickWaves } from "@/hooks/use-click-waves";
 import { requestLoginOtp } from "@/lib/auth.functions";
 import { cn } from "@/lib/utils";
 
@@ -53,13 +54,6 @@ function validateEmailValue(raw: string): string | null {
   return null;
 }
 
-interface ClickWave {
-  id: number;
-  x: number;
-  y: number;
-  size: number;
-}
-
 function ActionButton({
   variant = "primary",
   className,
@@ -70,52 +64,23 @@ function ActionButton({
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "secondary";
 }) {
-  const [waves, setWaves] = useState<ClickWave[]>([]);
-  const nextWaveId = useRef(0);
-
-  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (!disabled && typeof window !== "undefined") {
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!reducedMotion) {
-        const rect = e.currentTarget.getBoundingClientRect();
-        const isKeyboard = e.detail === 0;
-        const x = isKeyboard ? rect.width / 2 : e.clientX - rect.left;
-        const y = isKeyboard ? rect.height / 2 : e.clientY - rect.top;
-        const size = Math.max(rect.width, rect.height) * 2.2;
-        const id = ++nextWaveId.current;
-        setWaves((prev) => [...prev.slice(-3), { id, x, y, size }]);
-      }
-    }
-    onClick?.(e);
-  };
+  const { triggerWave, waveElements } = useClickWaves(Boolean(disabled));
 
   return (
     <button
       {...props}
       disabled={disabled}
-      onClick={handleClick}
+      onClick={(e) => {
+        triggerWave(e);
+        onClick?.(e);
+      }}
       className={cn(
         "bc-btn-motion cursor-pointer disabled:cursor-not-allowed",
         variant === "primary" ? "bc-btn-gold" : "bc-btn-secondary",
         className,
       )}
     >
-      {waves.map((wave) => (
-        <span
-          key={wave.id}
-          aria-hidden="true"
-          className="bc-click-wave"
-          style={{
-            left: wave.x,
-            top: wave.y,
-            width: wave.size,
-            height: wave.size,
-          }}
-          onAnimationEnd={() => {
-            setWaves((prev) => prev.filter((item) => item.id !== wave.id));
-          }}
-        />
-      ))}
+      {waveElements}
       <span className="relative z-10 inline-flex items-center justify-center gap-2">
         {children}
       </span>
@@ -390,7 +355,7 @@ function LoginPage() {
           <ActionButton
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg px-4 py-2.5 text-sm font-black inline-flex items-center justify-center disabled:opacity-60"
+            className="w-full rounded-lg px-4 py-2.5 text-sm font-semibold inline-flex items-center justify-center disabled:opacity-60"
           >
             {loading ? (
               <CircleNotch weight="fill" className="size-4 animate-spin" aria-hidden="true" />
@@ -533,29 +498,7 @@ export function AuthShell({
     <div className="bc-theme min-h-dvh flex flex-col justify-between px-4 py-6 sm:px-6 sm:py-8">
       <div className="w-full max-w-[27.5rem] mx-auto flex-1 flex flex-col justify-center">
         <header className="flex items-center justify-between gap-4 pb-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <div
-              aria-hidden="true"
-              className="size-10 shrink-0 rounded-lg border border-gold/45 bg-white overflow-hidden relative shadow-sm"
-            >
-              <img
-                src={logoImg}
-                alt=""
-                className="pointer-events-none select-none absolute left-1/2 top-[-24%] w-[166%] max-w-none -translate-x-1/2 [clip-path:inset(0_0_33%_0)]"
-              />
-            </div>
-            <div className="min-w-0">
-              <div className="font-display text-lg font-semibold tracking-tight text-foreground leading-tight truncate">
-                BlueChip CareerOS
-                <span className="font-sans text-[10px] font-medium text-gold/85 align-top ml-0.5">
-                  ™
-                </span>
-              </div>
-              <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold/90 mt-0.5">
-                Member Portal
-              </div>
-            </div>
-          </div>
+          <BrandLogo subtitle="Member Portal" />
         </header>
 
         <main>

@@ -202,7 +202,7 @@ function Dashboard() {
   return (
     <div className="max-w-7xl mx-auto px-6 py-8 pb-16 space-y-10">
       <section className="animate-slide-up">
-        <p className="text-xs font-mono uppercase tracking-[0.25em] text-electric mb-3">
+        <p className="bc-eyebrow text-gold mb-3">
           Intelligence Briefing ·{" "}
           {new Date().toLocaleDateString("en-US", {
             weekday: "long",
@@ -210,11 +210,11 @@ function Dashboard() {
             day: "numeric",
           })}
         </p>
-        <h1 className="text-4xl md:text-5xl font-display font-extrabold tracking-tight flex flex-wrap items-center gap-3 min-w-0">
+        <h1 className="text-3xl sm:text-4xl md:text-5xl font-display font-bold tracking-tight flex flex-wrap items-center gap-3 min-w-0">
           <span className="min-w-0 max-w-full break-words">
             Welcome back, {p.first_name?.trim() || p.display_name?.split(" ")[0] || "Operator"}.
           </span>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gold/15 border border-gold/40 text-[11px] font-mono uppercase tracking-[0.2em] text-gold">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gold/15 border border-gold/40 bc-eyebrow text-gold">
             BlueChip Member
           </span>
         </h1>
@@ -224,28 +224,26 @@ function Dashboard() {
       <CareerExecutionEngine data={data} openEngine={setOpenEngine} />
 
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-slide-up [animation-delay:100ms]">
-        <div className="lg:col-span-8 glass rounded-3xl p-8 relative overflow-hidden">
-          <div className="absolute -top-24 -right-24 size-72 rounded-full bg-electric/15 blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-24 -left-24 size-72 rounded-full bg-purple/15 blur-3xl pointer-events-none" />
+        <div className="lg:col-span-8 bc-card rounded-xl p-6 sm:p-8 relative overflow-hidden">
           <div className="relative flex flex-col md:flex-row items-start md:items-end justify-between gap-8">
             <div>
-              <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+              <div className="bc-eyebrow text-muted-foreground flex items-center gap-2">
                 Career Power Index™
-                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-electric/15 text-electric text-[10px]">
-                  <span className="size-1.5 rounded-full bg-electric animate-pulse" /> LIVE
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-royal/20 border border-royal/40 text-royal-text text-[10px] font-semibold tracking-wider">
+                  <span className="size-1.5 rounded-full bg-success" aria-hidden="true" /> LIVE
                 </span>
               </div>
               <div className="flex items-baseline gap-3 mt-2">
-                <span className="font-display font-black text-7xl md:text-8xl tracking-tighter text-gradient-brand">
+                <span className="font-display font-bold text-6xl sm:text-7xl md:text-8xl tracking-tight text-gold tabular-nums">
                   {p.cpi_score}
                 </span>
-                <span className="text-electric font-semibold text-sm">
+                <span className="text-royal-text font-semibold text-sm">
                   {p.xp.toLocaleString()} XP
                 </span>
               </div>
             </div>
             <div className="bg-gold/10 border border-gold/30 rounded-xl px-4 py-3">
-              <div className="text-[10px] font-mono uppercase tracking-widest text-gold">
+              <div className="bc-eyebrow text-gold">
                 Membership
               </div>
               <div className="font-display font-bold text-lg">BlueChip Member</div>
@@ -262,7 +260,7 @@ function Dashboard() {
                   className="text-left space-y-2 group cursor-pointer"
                   title={`Open ${sk.name} engine`}
                 >
-                  <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-widest">
+                  <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.14em]">
                     <span className="text-muted-foreground group-hover:text-foreground transition-colors">
                       {sk.letter} · {sk.name}
                     </span>
@@ -270,13 +268,13 @@ function Dashboard() {
                   </div>
                   <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
                     <div
-                      className={`h-full rounded-full ${sk.tone === "purple" ? "bg-purple" : "bg-electric"}`}
+                      className={`h-full rounded-full ${sk.tone === "purple" ? "bg-gold" : "bg-royal"}`}
                       style={{
                         width: `${v}%`,
                         boxShadow:
                           sk.tone === "purple"
                             ? "0 0 12px var(--purple)"
-                            : "0 0 12px var(--electric)",
+                            : "none",
                       }}
                     />
                   </div>
@@ -287,33 +285,32 @@ function Dashboard() {
         </div>
 
         <div className="lg:col-span-4 space-y-6">
-          <div className="rounded-3xl p-6 bg-gradient-brand relative overflow-hidden">
-            <div className="absolute -top-10 -right-10 size-40 rounded-full bg-white/20 blur-2xl" />
+          <div className="bc-card-elevated rounded-xl p-6 border-gold/45 relative overflow-hidden">
             <div className="relative">
-              <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-white/80 font-bold flex items-center gap-2">
+              <div className="bc-eyebrow text-gold flex items-center gap-2">
                 <Sparkles className="size-3" /> AI Strategist
               </div>
-              <p className="text-base font-display font-semibold leading-snug mt-3 text-white">
+              <p className="text-base font-display font-semibold leading-snug mt-3 text-foreground">
                 {line1}
               </p>
-              <p className="text-sm leading-snug mt-2 text-white/90">{line2}</p>
+              <p className="text-sm leading-snug mt-2 text-muted-foreground">{line2}</p>
               <Link
                 to="/ai"
-                className="mt-6 block w-full py-2.5 rounded-xl bg-white text-navy font-bold text-sm text-center hover:scale-[1.02] transition-transform"
+                className="bc-btn-motion bc-btn-gold mt-6 inline-flex w-full items-center justify-center py-2.5 rounded-lg font-semibold text-sm text-center"
               >
                 Open AI Hub →
               </Link>
             </div>
           </div>
 
-          <div className="glass rounded-3xl p-6">
+          <div className="bc-card rounded-xl p-6">
             <h3 className="text-sm font-semibold">Mission library</h3>
             <p className="mt-2 text-sm text-muted-foreground">
               Explore additional daily missions after completing this week's three priorities.
             </p>
             <Link
               to="/missions"
-              className="mt-5 inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-widest text-electric hover:underline"
+              className="mt-5 inline-flex items-center gap-1 bc-eyebrow text-gold hover:underline"
             >
               All missions <ArrowUpRight className="size-3" />
             </Link>
@@ -323,21 +320,21 @@ function Dashboard() {
 
       <section className="animate-slide-up [animation-delay:200ms]">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xs font-mono uppercase tracking-[0.25em] text-muted-foreground">
+          <h2 className="bc-eyebrow text-muted-foreground">
             Career Evolution Roadmap
           </h2>
           <Link
             to="/journey"
-            className="text-xs font-medium text-electric flex items-center gap-1 hover:gap-2 transition-all"
+            className="text-xs font-medium text-royal-text flex items-center gap-1 hover:gap-2 transition-all"
           >
             View full journey <ArrowUpRight className="size-3" />
           </Link>
         </div>
-        <div className="glass rounded-3xl px-6 py-10">
+        <div className="bc-card rounded-xl px-6 py-8 sm:py-10">
           <div className="relative flex items-center justify-between">
             <div className="absolute left-0 right-0 top-5 h-px bg-border" />
             <div
-              className="absolute left-0 top-5 h-px bg-gradient-to-r from-electric to-gold"
+              className="absolute left-0 top-5 h-px bg-gold"
               style={{ width: `${progressPct}%` }}
             />
             {journey.map((lvl, i) => {
@@ -349,13 +346,13 @@ function Dashboard() {
                   className="relative z-10 flex flex-col items-center gap-3 flex-1"
                 >
                   <div
-                    className={`size-10 rounded-full grid place-items-center text-xs font-bold font-mono transition-all
+                    className={`size-10 rounded-full grid place-items-center text-xs font-bold tabular-nums transition-colors
                     ${
                       active
-                        ? "bg-gold text-navy ring-4 ring-background animate-pulse-gold"
+                        ? "bg-gold text-primary-foreground ring-4 ring-background"
                         : done
-                          ? "bg-electric text-white ring-4 ring-background"
-                          : "bg-secondary text-muted-foreground ring-4 ring-background opacity-60"
+                          ? "bg-royal text-white ring-4 ring-background"
+                          : "bg-secondary text-muted-foreground ring-4 ring-background opacity-70"
                     }`}
                   >
                     {done ? <CheckCircle2 className="size-5" /> : `L${i + 1}`}
@@ -366,7 +363,7 @@ function Dashboard() {
                     >
                       {lvl.name}
                     </div>
-                    <div className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/60 mt-0.5">
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80 mt-0.5">
                       {active ? "current" : done ? "complete" : "locked"}
                     </div>
                   </div>
@@ -389,7 +386,7 @@ function Dashboard() {
           </div>
           <Link
             to="/tools"
-            className="text-xs font-medium text-electric flex items-center gap-1 hover:gap-2 transition-all"
+            className="text-xs font-medium text-royal-text flex items-center gap-1 hover:gap-2 transition-all"
           >
             All modules <ArrowUpRight className="size-3" />
           </Link>
@@ -402,33 +399,33 @@ function Dashboard() {
               <button
                 key={t.slug}
                 onClick={() => setOpenEngine(t.key as PillarKey)}
-                className={`group text-left rounded-2xl p-6 border transition-all flex flex-col h-full
+                className={`group bc-btn-motion cursor-pointer text-left rounded-xl p-6 border transition-colors flex flex-col h-full
                   ${
                     t.featured
-                      ? "bg-gradient-to-br from-purple/25 to-electric/15 border-purple/40 hover:border-purple"
-                      : "glass hover:border-electric/40"
+                      ? "bc-card-elevated border-gold/45 hover:border-gold"
+                      : "bc-card hover:border-border-control"
                   }`}
               >
                 <div className="flex justify-between items-start mb-6">
                   <div className="flex items-center gap-2">
                     <div
-                      className={`size-9 rounded-lg grid place-items-center ${t.featured ? "bg-purple/30" : "bg-electric/10"}`}
+                      className={`size-9 rounded-lg grid place-items-center ${t.featured ? "bg-gold/15 border border-gold/35" : "bg-royal/15 border border-royal/30"}`}
                     >
-                      <Icon className={`size-4 ${t.featured ? "text-purple" : "text-electric"}`} />
+                      <Icon className={`size-4 ${t.featured ? "text-gold" : "text-royal-text"}`} />
                     </div>
-                    <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                    <div className="bc-eyebrow text-muted-foreground">
                       {t.letter} · {t.domain}
                     </div>
                   </div>
                   <div
-                    className={`font-display font-black text-2xl group-hover:scale-110 transition-transform ${t.featured ? "text-purple" : "text-electric"}`}
+                    className={`font-display font-bold text-2xl tabular-nums ${t.featured ? "text-gold" : "text-royal-text"}`}
                   >
                     {score}
                   </div>
                 </div>
                 <h3 className="font-display font-bold text-lg leading-tight">{t.name}</h3>
                 <p className="text-sm text-muted-foreground mt-2 flex-1">{t.desc}</p>
-                <div className="mt-5 text-xs font-mono uppercase tracking-widest flex items-center gap-1 text-electric group-hover:gap-2 transition-all">
+                <div className="mt-5 bc-eyebrow flex items-center gap-1.5 text-gold group-hover:gap-2 transition-all">
                   Open engine{" "}
                   <ArrowUpRight className="size-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </div>

@@ -70,7 +70,7 @@ function Courses() {
         {cats.map((c, i) => (
           <span
             key={c}
-            className={`text-xs font-medium px-3 py-1.5 rounded-full border ${i === 0 ? "bg-electric/15 text-electric border-electric/30" : "border-border text-muted-foreground hover:text-foreground hover:border-foreground/30 cursor-pointer"}`}
+            className={`bc-btn-motion text-xs font-medium px-3.5 py-1.5 rounded-full border transition-colors ${i === 0 ? "bg-gold/15 text-gold border-gold/45" : "border-border text-muted-foreground hover:text-foreground hover:border-border-control cursor-pointer"}`}
           >
             {c}
           </span>
@@ -90,23 +90,23 @@ function Courses() {
             <button
               key={c.slug}
               onClick={openCourse}
-              className="text-left group glass rounded-2xl overflow-hidden border hover:border-electric/40 transition-all"
+              className="text-left group bc-card bc-btn-motion rounded-xl overflow-hidden border border-border hover:border-border-control transition-colors"
             >
               <div
-                className={`relative aspect-[16/10] bg-gradient-to-br ${c.color} overflow-hidden p-5 flex flex-col justify-between`}
+                className="relative aspect-[16/10] bg-surface-elevated border-b border-border border-t-2 border-t-gold overflow-hidden p-5 flex flex-col justify-between"
               >
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,white_0,transparent_55%)] opacity-15 pointer-events-none" />
                 <div className="flex items-start justify-between relative">
-                  <div className="text-[10px] font-mono uppercase tracking-widest bg-black/40 backdrop-blur px-2 py-1 rounded text-white">
+                  <div className="bc-eyebrow bg-surface border border-border px-2.5 py-1 rounded text-gold">
                     {c.cat}
                   </div>
                   {isCompleted && (
-                    <div className="text-[10px] font-mono uppercase tracking-widest bg-emerald-500 text-white px-2 py-1 rounded flex items-center gap-1">
+                    <div className="bc-eyebrow bg-success/15 border border-success/40 text-success px-2.5 py-1 rounded flex items-center gap-1">
                       <CheckCircle2 className="size-3" /> Completed
                     </div>
                   )}
                 </div>
-                <h3 className="relative font-display font-black text-white text-2xl leading-tight drop-shadow">
+                <h3 className="relative font-display font-bold text-foreground text-2xl leading-tight">
                   {c.title}
                 </h3>
                 <div className="absolute right-4 bottom-4 size-12 rounded-full bg-white/90 text-black grid place-items-center opacity-0 group-hover:opacity-100 transition">
@@ -114,17 +114,17 @@ function Courses() {
                 </div>
                 {pct > 0 && (
                   <div className="absolute bottom-0 left-0 right-0 h-1 bg-black/40">
-                    <div className="h-full bg-electric" style={{ width: `${pct}%` }} />
+                    <div className="h-full bg-gold" style={{ width: `${pct}%` }} />
                   </div>
                 )}
               </div>
               <div className="p-5">
-                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                <div className="flex items-center justify-between bc-eyebrow text-muted-foreground">
                   <span>
                     {c.mins} min · {c.modules.length} modules
                   </span>
                 </div>
-                <div className="mt-2 text-[10px] font-mono uppercase tracking-widest text-gold">
+                <div className="mt-2 bc-eyebrow text-gold">
                   BlueChip Member · {pct}% complete
                 </div>
               </div>

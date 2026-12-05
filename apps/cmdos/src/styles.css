@@ -7,7 +7,7 @@
 
 @theme inline {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Poppins", "Inter", sans-serif;
+  --font-display: "Playfair Display", ui-serif, Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   --radius-sm: calc(var(--radius) - 4px);
@@ -52,67 +52,24 @@
   --color-purple-deep: var(--purple-deep);
   --color-gold: var(--gold);
 
-  --gradient-brand: linear-gradient(135deg, var(--electric), var(--purple-deep));
-  --gradient-aurora: linear-gradient(135deg, oklch(0.55 0.22 270 / 0.35), oklch(0.6 0.22 250 / 0.2));
-  --shadow-glow-electric: 0 0 40px -10px oklch(0.6 0.22 250 / 0.6);
-  --shadow-glow-gold: 0 0 30px -5px oklch(0.85 0.18 90 / 0.6);
+  --gradient-brand: none;
+  --gradient-aurora: none;
+  --shadow-glow-electric: 0 12px 32px -12px #010a1499;
+  --shadow-glow-gold: 0 12px 32px -12px #010a1499;
 }
 
 :root {
   color-scheme: dark;
-  --radius: 0.875rem;
-
-  --navy: oklch(0.16 0.04 265);
-  --navy-soft: oklch(0.21 0.04 265);
-  --electric: oklch(0.62 0.21 256);
-  --purple: oklch(0.56 0.25 295);
-  --purple-deep: oklch(0.5 0.27 300);
-  --gold: oklch(0.85 0.18 92);
-
-  --background: var(--navy);
-  --foreground: oklch(0.98 0.005 250);
-  --card: oklch(0.22 0.035 265);
-  --card-foreground: oklch(0.98 0.005 250);
-  --popover: oklch(0.2 0.035 265);
-  --popover-foreground: oklch(0.98 0.005 250);
-  --primary: var(--electric);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.27 0.04 265);
-  --secondary-foreground: oklch(0.98 0.005 250);
-  --muted: oklch(0.24 0.035 265);
-  --muted-foreground: oklch(0.65 0.025 260);
-  --accent: oklch(0.3 0.05 270);
-  --accent-foreground: oklch(0.98 0.005 250);
-  --destructive: oklch(0.62 0.23 25);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(1 0 0 / 8%);
-  --border-control: oklch(1 0 0 / 16%);
-  --input: oklch(1 0 0 / 12%);
-  --ring: var(--electric);
-  --surface: var(--card);
-  --surface-elevated: var(--secondary);
-  --royal: var(--electric);
-  --royal-text: var(--electric);
-  --gold-muted: oklch(0.6 0.12 92);
-  --success: oklch(0.7 0.17 150);
-}
-
-.dark {
-  /* same as :root; app is dark-first */
-}
-
-/* BlueChip editorial-functional theme scope (reference: Deep Navy + Burnished Gold + Royal Blue) */
-.bc-theme {
-  color-scheme: dark;
   --radius: 0.75rem;
 
+  /* BlueChip editorial-functional palette (Deep Navy + Burnished Gold + Royal Blue) */
   --background: #031222;
   --surface: #091b2f;
   --surface-elevated: #12253c;
   --foreground: #f8f8f8;
   --card: #091b2f;
   --card-foreground: #f8f8f8;
-  --popover: #091b2f;
+  --popover: #0d2138;
   --popover-foreground: #f8f8f8;
   --royal: #2a5dfa;
   --royal-text: #82a6ff;
@@ -124,70 +81,122 @@
   --secondary-foreground: #f8f8f8;
   --muted: #172a41;
   --muted-foreground: #9ba6b1;
-  --accent: #172a41;
+  --accent: #1d324c;
   --accent-foreground: #f8f8f8;
   --success: #28bc5e;
   --destructive: #f87171;
-  --destructive-foreground: #f8f8f8;
+  --destructive-foreground: #031222;
   --border: #2b3c4f99;
   --border-control: #546d87;
   --input: #1f2f41;
   --ring: #daa843;
 
+  /* Legacy alias tokens mapped onto the BlueChip palette */
+  --navy: #031222;
+  --navy-soft: #091b2f;
+  --electric: #82a6ff;
+  --purple: #daa843;
+  --purple-deep: #2a5dfa;
+
   --bc-font-display: "Playfair Display", ui-serif, Georgia, serif;
   --bc-gradient-hero: radial-gradient(ellipse 80% 55% at 50% 0%, #0b265499, transparent 70%);
-  --bc-shadow-card: 0 8px 30px -12px #000002b3;
+  --bc-shadow-card: 0 12px 36px -14px #00040acc;
+}
 
+.dark {
+  /* Dark-first application; matches :root */
+}
+
+/* Kept for explicit route wrappers such as /login */
+.bc-theme {
   background-color: var(--background);
   background-image: var(--bc-gradient-hero);
   color: var(--foreground);
   font-family: var(--font-sans);
 }
 
-.bc-theme .font-display {
-  font-family: var(--bc-font-display);
-}
-
 @layer base {
   * {
     border-color: var(--color-border);
   }
-  html, body {
+
+  html,
+  body {
     background-color: var(--color-background);
+    background-image: var(--bc-gradient-hero);
+    background-attachment: fixed;
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 }
 
 @layer utilities {
   .text-gradient-brand {
-    background-image: var(--gradient-brand);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--gold);
   }
-  .bg-gradient-brand { background-image: var(--gradient-brand); }
+
+  .bg-gradient-brand {
+    background-color: var(--gold);
+    color: var(--primary-foreground);
+  }
+
   .glass {
-    background: color-mix(in oklab, var(--card) 60%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background-color: var(--surface);
+    border: 1px solid var(--color-border);
+    box-shadow: var(--bc-shadow-card);
+  }
+
+  .glass-elevated {
+    background-color: var(--surface-elevated);
     border: 1px solid var(--color-border);
   }
-  .ring-glow-electric { box-shadow: var(--shadow-glow-electric); }
-  .ring-glow-gold { box-shadow: var(--shadow-glow-gold); }
 
-  @keyframes pulse-gold {
-    0%, 100% { box-shadow: 0 0 0 0 oklch(0.85 0.18 92 / 0.45); }
-    50% { box-shadow: 0 0 24px 4px oklch(0.85 0.18 92 / 0.7); }
+  .ring-glow-electric {
+    border-color: color-mix(in oklab, var(--royal) 55%, transparent);
+    box-shadow: var(--shadow-glow-electric);
   }
-  .animate-pulse-gold { animation: pulse-gold 2.4s ease-in-out infinite; }
+
+  .ring-glow-gold {
+    border-color: color-mix(in oklab, var(--gold) 60%, transparent);
+    box-shadow: var(--shadow-glow-gold);
+  }
+
+  .animate-pulse-gold {
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--gold) 35%, transparent);
+  }
 
   @keyframes slide-up {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
-  .animate-slide-up { animation: slide-up 0.6s cubic-bezier(0.16,1,0.3,1) both; }
+
+  .animate-slide-up {
+    animation: slide-up 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-slide-up {
+      animation: none;
+    }
+  }
 
   .visually-hidden:where(:not(:focus-within, :active)) {
     position: absolute !important;
@@ -209,6 +218,19 @@
     box-shadow: var(--bc-shadow-card);
   }
 
+  .bc-card-elevated {
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border);
+    box-shadow: var(--bc-shadow-card);
+  }
+
+  .bc-eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
   .bc-input {
     font: inherit;
     font-size: max(1rem, 1em);
@@ -217,7 +239,10 @@
     background-color: var(--input);
     color: var(--foreground);
     border: 1px solid var(--border-control);
-    transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease,
+      box-shadow 150ms ease;
   }
 
   .bc-input::placeholder {
@@ -245,7 +270,7 @@
 
   @keyframes bc-click-wave {
     0% {
-      opacity: 0.32;
+      opacity: 0.3;
       transform: translate(-50%, -50%) scale(0);
     }
     100% {
@@ -296,6 +321,7 @@
     position: absolute;
     border-radius: 9999px;
     pointer-events: none;
+    background-color: currentColor;
     opacity: 0;
   }
 
@@ -313,7 +339,10 @@
     color: var(--foreground);
     border: 1px solid var(--border-control);
     font-variant-numeric: tabular-nums;
-    transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease,
+      box-shadow 160ms ease;
   }
 
   .bc-otp-slot[data-active="true"] {

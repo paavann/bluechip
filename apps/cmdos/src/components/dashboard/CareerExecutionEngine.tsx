@@ -308,7 +308,7 @@ export function CareerExecutionEngine({ data, openEngine }: Props) {
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                       {milestone.progressLabel}
                     </span>
                     {milestone.completed ? (
@@ -342,7 +342,7 @@ export function CareerExecutionEngine({ data, openEngine }: Props) {
           title="Your biggest gap"
           aside={
             <div className="text-right">
-              <div className="font-display text-4xl font-black text-gold">
+              <div className="font-display text-4xl font-bold text-gold tabular-nums">
                 {data.profile.cpi_score}
               </div>
               <div className="text-[10px] uppercase text-muted-foreground">Career Power Index</div>
@@ -358,7 +358,7 @@ export function CareerExecutionEngine({ data, openEngine }: Props) {
                 <button
                   key={item.key}
                   onClick={() => openEngine(item.key)}
-                  className={`border rounded-lg p-4 text-left transition-colors hover:border-electric/50 ${isFocus ? "border-gold/40 bg-gold/5" : "border-border bg-card/50"}`}
+                  className={`bc-btn-motion border rounded-xl p-4 text-left transition-colors hover:border-border-control ${isFocus ? "border-gold/55 bg-gold/8" : "border-border bg-surface-elevated/60"}`}
                 >
                   <div className="flex justify-between text-sm">
                     <span>
@@ -410,10 +410,10 @@ export function CareerExecutionEngine({ data, openEngine }: Props) {
                   key={phase.phase}
                   className="border border-border bg-card/50 rounded-lg p-5"
                 >
-                  <p className="text-[10px] font-mono uppercase text-muted-foreground">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                     {phase.month}
                   </p>
-                  <h3 className="mt-2 font-display text-xl font-bold text-electric">
+                  <h3 className="mt-2 font-display text-xl font-semibold text-royal-text">
                     {phase.phase}
                   </h3>
                   <p className="mt-2 text-sm text-muted-foreground">{phase.description}</p>
@@ -451,14 +451,14 @@ export function CareerExecutionEngine({ data, openEngine }: Props) {
             return (
               <article
                 key={action.slug}
-                className={`border rounded-lg p-5 flex flex-col min-h-56 ${done ? "border-electric/30 bg-electric/5" : "border-border bg-card/60"}`}
+                className={`border rounded-xl p-5 flex flex-col min-h-56 ${done ? "border-gold/40 bg-gold/8" : "border-border bg-surface-elevated/60"}`}
               >
                 <div className="flex justify-between">
                   <span className="text-xs uppercase text-muted-foreground">{action.pillar}</span>
                 </div>
                 <div className="mt-5 flex items-start gap-3">
                   {done ? (
-                    <CheckCircle2 className="size-5 text-electric shrink-0" />
+                    <CheckCircle2 className="size-5 text-gold shrink-0" />
                   ) : (
                     <Circle className="size-5 text-muted-foreground shrink-0" />
                   )}
@@ -505,7 +505,7 @@ export function CareerExecutionEngine({ data, openEngine }: Props) {
               <article key={proof.id} className="border border-border bg-card/50 rounded-lg p-5">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-[10px] font-mono uppercase text-electric">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-royal-text">
                       {proof.proof_type}
                     </p>
                     <h3 className="mt-2 font-semibold">{proof.title}</h3>
@@ -600,7 +600,7 @@ export function CareerExecutionEngine({ data, openEngine }: Props) {
                 className="w-full py-4 flex items-start gap-4 text-left hover:bg-accent/20 transition-colors"
               >
                 <span
-                  className={`mt-0.5 size-7 rounded-full border grid place-items-center shrink-0 ${milestone.completed ? "border-electric bg-electric text-primary-foreground" : "border-border"}`}
+                  className={`bc-btn-motion mt-0.5 size-7 rounded-full border grid place-items-center shrink-0 cursor-pointer ${milestone.completed ? "border-gold bg-gold text-primary-foreground" : "border-border-control"}`}
                 >
                   {milestone.completed ? <Check className="size-4" /> : index + 1}
                 </span>
@@ -673,7 +673,7 @@ function NorthStar({
     <section aria-labelledby="north-star-title" className="border-y border-gold/30 bg-card/40">
       <div className="py-7 md:py-9 grid lg:grid-cols-[1.35fr_0.65fr] gap-8">
         <div>
-          <div className="flex items-center gap-2 text-[11px] font-mono uppercase text-gold">
+          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-gold">
             <Gem className="size-4" /> My Goal · Diamond North Star
           </div>
           {goal ? (
@@ -682,7 +682,7 @@ function NorthStar({
                 <div>
                   <h2
                     id="north-star-title"
-                    className="font-display text-3xl md:text-4xl font-black"
+                    className="font-display text-3xl md:text-4xl font-bold"
                   >
                     {goal.title}
                   </h2>
@@ -697,7 +697,7 @@ function NorthStar({
               </div>
               <div className="mt-7 flex items-center gap-4">
                 <Progress value={goal.progress} className="h-2.5 bg-gold/15 [&>div]:bg-gold" />
-                <span className="font-display text-2xl font-black text-gold tabular-nums">
+                <span className="font-display text-2xl font-bold text-gold tabular-nums">
                   {goal.progress}%
                 </span>
               </div>
@@ -708,7 +708,7 @@ function NorthStar({
             </>
           ) : (
             <div className="mt-5">
-              <h2 id="north-star-title" className="font-display text-3xl md:text-4xl font-black">
+              <h2 id="north-star-title" className="font-display text-3xl md:text-4xl font-bold">
                 Set one outcome for the next 90 days.
               </h2>
               <p className="mt-2 text-muted-foreground max-w-xl">
@@ -724,7 +724,7 @@ function NorthStar({
           )}
         </div>
         <div className="lg:border-l lg:border-border lg:pl-8">
-          <p className="text-[11px] font-mono uppercase text-muted-foreground">Primary focus</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Primary focus</p>
           <p className="mt-3 font-display text-2xl font-bold">
             {data.profile.primary_goal || goal?.target_role || "Choose your career goal"}
           </p>
@@ -1185,7 +1185,7 @@ function SectionHeading({
   return (
     <div className="flex items-end justify-between gap-4 mb-5">
       <div>
-        <p className="text-[11px] font-mono uppercase text-electric">{eyebrow}</p>
+        <p className="bc-eyebrow text-gold">{eyebrow}</p>
         <h2
           className="mt-2 font-display text-2xl font-bold"
           id={title.toLowerCase().replaceAll(" ", "-")}
@@ -1221,7 +1221,7 @@ function EmptyState({
 function Stat({ label, value, icon }: { label: string; value: string; icon: React.ReactNode }) {
   return (
     <div className="border border-border bg-card/50 rounded-lg p-4">
-      <div className="text-electric [&_svg]:size-4">{icon}</div>
+      <div className="text-gold [&_svg]:size-4">{icon}</div>
       <div className="mt-3 font-display text-2xl font-bold">{value}</div>
       <div className="text-xs text-muted-foreground">{label}</div>
     </div>

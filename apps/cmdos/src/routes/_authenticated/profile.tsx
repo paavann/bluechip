@@ -110,26 +110,26 @@ function Profile() {
           <TabsList className="h-auto bg-card/50 border border-border p-1 rounded-xl">
             <TabsTrigger
               value="overview"
-              className="px-4 py-2 text-xs font-mono uppercase tracking-widest rounded-lg border-b-2 border-transparent data-[state=active]:border-electric data-[state=active]:bg-background data-[state=active]:text-foreground"
+              className="px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] rounded-lg border-b-2 border-transparent data-[state=active]:border-gold data-[state=active]:bg-surface-elevated data-[state=active]:text-foreground"
             >
               Overview
             </TabsTrigger>
             <TabsTrigger
               value="history"
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-mono uppercase tracking-widest rounded-lg border-b-2 border-transparent data-[state=active]:border-electric data-[state=active]:bg-background data-[state=active]:text-foreground"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] rounded-lg border-b-2 border-transparent data-[state=active]:border-gold data-[state=active]:bg-surface-elevated data-[state=active]:text-foreground"
             >
               <ReceiptText className="size-3.5" />
               Transaction History
             </TabsTrigger>
           </TabsList>
 
-          <div className="flex items-center gap-3 text-xs font-mono">
+          <div className="flex items-center gap-3 text-xs font-medium">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold/10 border border-gold/30 text-gold font-semibold">
               <Coins className="size-3.5" /> {data.profile.coins.toLocaleString()} Coins
             </span>
             <Link
               to="/store"
-              className="inline-flex items-center gap-1 text-electric hover:underline"
+              className="inline-flex items-center gap-1 text-royal-text hover:underline"
             >
               Coin Store <ArrowUpRight className="size-3.5" />
             </Link>
@@ -158,18 +158,16 @@ function IdentityCard({ p }: { p: MeProfile }) {
     ? new Date(p.created_at).toLocaleDateString("en-US", { month: "short", year: "numeric" })
     : "—";
   return (
-    <div className="glass rounded-3xl p-8 relative overflow-hidden">
-      <div className="absolute -top-32 -right-32 size-96 rounded-full bg-purple/20 blur-3xl" />
-      <div className="absolute -bottom-20 -left-20 size-72 rounded-full bg-gold/10 blur-3xl" />
+    <div className="bc-card rounded-xl p-6 sm:p-8 relative overflow-hidden">
       <div className="relative flex flex-col md:flex-row items-start md:items-center gap-6">
-        <div className="size-28 rounded-3xl bg-gradient-to-tr from-purple via-electric to-gold ring-2 ring-gold grid place-items-center text-4xl font-display font-black uppercase">
+        <div className="size-24 sm:size-28 rounded-2xl bg-surface-elevated border-2 border-gold/60 grid place-items-center text-4xl font-display font-bold text-gold uppercase">
           {p.display_name?.slice(0, 1) ?? "O"}
         </div>
         <div className="flex-1 min-w-0">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold/15 border border-gold/40 text-[10px] font-mono uppercase tracking-[0.25em] text-gold mb-3">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold/15 border border-gold/40 bc-eyebrow text-gold mb-3">
             <Award className="size-3" /> BlueChip Member
           </div>
-          <h1 className="font-display font-extrabold text-4xl tracking-tight">{p.display_name}</h1>
+          <h1 className="font-display font-bold text-3xl sm:text-4xl tracking-tight">{p.display_name}</h1>
           <p className="text-muted-foreground mt-1.5 text-sm">
             {p.job_title ? `${p.job_title}` : "Add your current role"}
             {p.industry ? ` · ${p.industry}` : ""}
@@ -177,14 +175,14 @@ function IdentityCard({ p }: { p: MeProfile }) {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-4 text-xs">
             {p.primary_goal && (
               <span className="inline-flex items-center gap-1.5">
-                <Target className="size-3.5 text-electric" />
+                <Target className="size-3.5 text-royal-text" />
                 <span className="text-muted-foreground">Goal:</span>
                 <span className="font-semibold">{p.primary_goal}</span>
               </span>
             )}
             {p.target_timeline && (
               <span className="inline-flex items-center gap-1.5">
-                <Calendar className="size-3.5 text-purple" />
+                <Calendar className="size-3.5 text-gold" />
                 <span className="text-muted-foreground">Target:</span>
                 <span className="font-semibold">{p.target_timeline}</span>
               </span>
@@ -208,13 +206,13 @@ function IdentityCard({ p }: { p: MeProfile }) {
 function StreakBox({ label, value, muted }: { label: string; value: number; muted?: boolean }) {
   return (
     <div
-      className={`rounded-2xl border border-border px-5 py-4 text-center ${muted ? "bg-card/30" : "bg-gradient-to-br from-orange-500/15 to-red-500/10"}`}
+      className={`rounded-xl border px-5 py-4 text-center ${muted ? "border-border bg-surface-elevated/50" : "border-gold/40 bg-gold/10"}`}
     >
-      <div className="flex items-center justify-center gap-1 font-display font-black text-2xl">
+      <div className="flex items-center justify-center gap-1 font-display font-bold text-2xl tabular-nums">
         <Flame className={`size-4 ${muted ? "text-muted-foreground" : "text-orange-400"}`} />
         {value}
       </div>
-      <div className="text-[9px] uppercase tracking-widest text-muted-foreground font-mono mt-1">
+      <div className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold mt-1">
         {label} streak
       </div>
     </div>
@@ -228,14 +226,14 @@ function CpiBreakdown({ cpi, scores }: { cpi: number; scores: MeScores }) {
   const weakest = [...entries].sort((a, b) => a.value - b.value)[0];
 
   return (
-    <div className="glass rounded-3xl p-6 md:p-8">
+    <div className="bc-card rounded-xl p-6 md:p-8">
       <SectionHeader eyebrow="Telemetry" title="Career Power Index" />
       <div className="grid md:grid-cols-[1fr_1.2fr] gap-8 mt-6 items-center">
         <div className="flex flex-col items-center">
           <RadarChart entries={entries} />
           <div className="mt-4 text-center">
-            <div className="font-display font-black text-5xl text-gradient-brand">{cpi}</div>
-            <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mt-1">
+            <div className="font-display font-bold text-5xl text-gold tabular-nums">{cpi}</div>
+            <div className="bc-eyebrow text-muted-foreground mt-1">
               Overall CPI Score
             </div>
           </div>
@@ -243,23 +241,23 @@ function CpiBreakdown({ cpi, scores }: { cpi: number; scores: MeScores }) {
         <div className="space-y-3.5">
           {entries.map((e) => (
             <div key={e.key}>
-              <div className="flex justify-between text-xs font-mono uppercase tracking-widest mb-1.5">
+              <div className="flex justify-between bc-eyebrow mb-1.5">
                 <span className="text-muted-foreground">{e.label}</span>
                 <span className="font-bold text-foreground">{e.value}</span>
               </div>
               <div className="h-2 rounded-full bg-white/5 overflow-hidden">
                 <div
-                  className="h-full bg-gradient-brand transition-all"
+                  className="h-full bg-royal transition-all"
                   style={{ width: `${Math.min(100, Math.max(0, e.value))}%` }}
                 />
               </div>
             </div>
           ))}
           <div className="flex flex-wrap gap-2 pt-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[10px] font-mono uppercase tracking-widest text-emerald-300">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-success/15 border border-success/40 bc-eyebrow text-success">
               <TrendingUp className="size-3" /> Strongest · {strongest.label}
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-orange-500/15 border border-orange-500/40 text-[10px] font-mono uppercase tracking-widest text-orange-300">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gold/15 border border-gold/40 bc-eyebrow text-gold">
               <Target className="size-3" /> Focus · {weakest.label}
             </span>
           </div>
@@ -298,7 +296,7 @@ function RadarChart({ entries }: { entries: { label: string; value: number }[] }
             })
             .join(" ")}
           fill="none"
-          stroke="hsl(var(--border))"
+          stroke="var(--border-control)"
           strokeWidth={1}
           opacity={0.3}
         />
@@ -312,7 +310,7 @@ function RadarChart({ entries }: { entries: { label: string; value: number }[] }
             y1={cy}
             x2={x}
             y2={y}
-            stroke="hsl(var(--border))"
+            stroke="var(--border-control)"
             strokeWidth={1}
             opacity={0.3}
           />
@@ -320,17 +318,11 @@ function RadarChart({ entries }: { entries: { label: string; value: number }[] }
       })}
       <polygon
         points={poly}
-        fill="url(#radarGrad)"
-        fillOpacity={0.6}
-        stroke="var(--electric)"
-        strokeWidth={1.5}
+        fill="#2a5dfa"
+        fillOpacity={0.28}
+        stroke="#82a6ff"
+        strokeWidth={1.75}
       />
-      <defs>
-        <linearGradient id="radarGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="var(--purple)" />
-          <stop offset="100%" stopColor="var(--electric)" />
-        </linearGradient>
-      </defs>
       {entries.map((e, i) => {
         const [x, y] = axis(i);
         const lx = cx + (x - cx) * 1.18;
@@ -362,7 +354,7 @@ function ProgressTracker({ stats }: { stats: ProfileStatsData | undefined }) {
   const inProgress = (stats?.coursesProgress ?? []).filter((c) => !c.done && c.completed > 0);
 
   return (
-    <div className="glass rounded-3xl p-6 md:p-8">
+    <div className="bc-card rounded-xl p-6 md:p-8">
       <SectionHeader eyebrow="Momentum" title="This month's progress" />
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mt-6">
         <StatTile
@@ -373,13 +365,13 @@ function ProgressTracker({ stats }: { stats: ProfileStatsData | undefined }) {
           good={diff >= 0}
         />
         <StatTile
-          icon={<Sparkles className="size-4 text-electric" />}
+          icon={<Sparkles className="size-4 text-gold" />}
           label="Career proofs"
           value={`${stats?.proofsCount ?? 0}`}
           sub={`${stats?.applicationsCount ?? 0} apps · ${stats?.weeklyReviewsCount ?? 0} reviews`}
         />
         <StatTile
-          icon={<GraduationCap className="size-4 text-purple" />}
+          icon={<GraduationCap className="size-4 text-royal-text" />}
           label="Courses completed"
           value={`${stats?.coursesCompleted ?? 0} / ${COURSES.length}`}
           sub={inProgress.length ? `${inProgress.length} in progress` : "Pick a course to start"}
@@ -406,7 +398,7 @@ function ProgressTracker({ stats }: { stats: ProfileStatsData | undefined }) {
 
       {inProgress.length > 0 && (
         <div className="mt-6 space-y-3">
-          <div className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+          <div className="bc-eyebrow text-muted-foreground">
             In-progress courses
           </div>
           {inProgress.map((c) => {
@@ -421,11 +413,11 @@ function ProgressTracker({ stats }: { stats: ProfileStatsData | undefined }) {
                 className="block group"
               >
                 <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="font-medium group-hover:text-electric">{course.title}</span>
-                  <span className="font-mono text-muted-foreground">{pct}%</span>
+                  <span className="font-medium group-hover:text-gold">{course.title}</span>
+                  <span className="font-medium tabular-nums text-muted-foreground">{pct}%</span>
                 </div>
-                <div className="h-1.5 rounded-full bg-white/5 overflow-hidden">
-                  <div className="h-full bg-gradient-brand" style={{ width: `${pct}%` }} />
+                <div className="h-1.5 rounded-full bg-secondary overflow-hidden">
+                  <div className="h-full bg-royal" style={{ width: `${pct}%` }} />
                 </div>
               </Link>
             );
@@ -450,12 +442,12 @@ function StatTile({
   good?: boolean;
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-card/40 p-4">
-      <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+    <div className="rounded-xl border border-border bg-surface-elevated p-4">
+      <div className="flex items-center gap-2 bc-eyebrow text-muted-foreground">
         {icon}
         {label}
       </div>
-      <div className="font-display font-black text-2xl mt-2">{value}</div>
+      <div className="font-display font-bold text-2xl mt-2 tabular-nums">{value}</div>
       {sub && (
         <div
           className={`text-[11px] mt-0.5 ${good === undefined ? "text-muted-foreground" : good ? "text-emerald-400" : "text-orange-400"}`}
@@ -539,21 +531,21 @@ function AchievementsGrid({
   ];
 
   return (
-    <div className="glass rounded-3xl p-6 md:p-8">
+    <div className="bc-card rounded-xl p-6 md:p-8">
       <SectionHeader eyebrow="Achievements" title="Badge vault" />
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-3 mt-6">
         {BADGES.map((b) => (
           <div
             key={b.key}
-            className={`rounded-2xl border p-4 flex items-start gap-3 transition-all ${
+            className={`rounded-xl border p-4 flex items-start gap-3 transition-colors ${
               b.earned
-                ? "border-gold/40 bg-gradient-to-br from-gold/10 to-purple/10"
-                : "border-border bg-card/30 opacity-60"
+                ? "border-gold/45 bg-surface-elevated"
+                : "border-border bg-surface/60 opacity-60"
             }`}
           >
             <div
-              className={`size-10 shrink-0 rounded-xl grid place-items-center ${
-                b.earned ? "bg-gradient-brand text-white" : "bg-secondary text-muted-foreground"
+              className={`size-10 shrink-0 rounded-lg grid place-items-center ${
+                b.earned ? "bg-gold text-primary-foreground" : "bg-secondary text-muted-foreground"
               }`}
             >
               {b.earned ? <Award className="size-5" /> : <Lock className="size-4" />}
@@ -562,7 +554,7 @@ function AchievementsGrid({
               <div className="text-sm font-bold leading-tight">{b.label}</div>
               <div className="text-[11px] text-muted-foreground leading-snug mt-0.5">{b.desc}</div>
               {b.earned && b.date && (
-                <div className="text-[10px] font-mono text-gold mt-1.5">
+                <div className="text-[11px] font-semibold text-gold mt-1.5">
                   {new Date(b.date).toLocaleDateString("en-US", {
                     month: "short",
                     day: "numeric",
@@ -642,7 +634,7 @@ function EditableProfile({ profile }: { profile: MeProfile }) {
   });
 
   return (
-    <div className="glass rounded-3xl p-6 md:p-8">
+    <div className="bc-card rounded-xl p-6 md:p-8">
       <SectionHeader eyebrow="Identity" title="My career profile" />
       <div className="grid md:grid-cols-2 gap-4 mt-6">
         <TextField
@@ -707,7 +699,7 @@ function EditableProfile({ profile }: { profile: MeProfile }) {
       <button
         onClick={() => mut.mutate()}
         disabled={mut.isPending}
-        className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-gradient-brand text-white text-sm font-bold disabled:opacity-50"
+        className="bc-btn-motion bc-btn-gold mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold disabled:opacity-50 cursor-pointer"
       >
         {mut.isPending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
         Save changes
@@ -731,7 +723,7 @@ function TextField({
 }) {
   return (
     <label className="space-y-1.5 block">
-      <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+      <div className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
         {label}
       </div>
       <input
@@ -739,7 +731,7 @@ function TextField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full px-3 py-2 rounded-lg bg-card border border-border text-sm focus:border-electric outline-none"
+        className="w-full px-3.5 py-2 rounded-lg bg-input border border-border-control text-base md:text-sm text-foreground focus-visible:border-gold focus-visible:outline-2 focus-visible:outline-gold/30"
       />
     </label>
   );
@@ -758,13 +750,13 @@ function SelectField({
 }) {
   return (
     <label className="space-y-1.5 block">
-      <div className="text-xs font-mono uppercase tracking-widest text-muted-foreground">
+      <div className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
         {label}
       </div>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full px-3 py-2 rounded-lg bg-card border border-border text-sm focus:border-electric outline-none"
+        className="w-full px-3.5 py-2 rounded-lg bg-input border border-border-control text-base md:text-sm text-foreground focus-visible:border-gold focus-visible:outline-2 focus-visible:outline-gold/30"
       >
         <option value="">Select…</option>
         {options.map((o) => (
@@ -782,7 +774,7 @@ type QuickLinkRoute = "/courses" | "/jobs" | "/store" | "/resume-studio";
 
 function QuickLinks({ linkedinUrl }: { linkedinUrl: string | null }) {
   return (
-    <div className="glass rounded-3xl p-6 md:p-8">
+    <div className="bc-card rounded-xl p-6 md:p-8">
       <SectionHeader eyebrow="Shortcuts" title="Quick links" />
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mt-6">
         <QuickBtn
@@ -841,12 +833,12 @@ function QuickBtn({
   onClick?: () => void;
 }) {
   const body = (
-    <div className="group rounded-2xl border border-border bg-card/40 p-4 hover:border-electric/50 hover:bg-accent/30 transition-all h-full flex flex-col">
+    <div className="group bc-btn-motion rounded-xl border border-border bg-surface-elevated p-4 hover:border-border-control transition-colors h-full flex flex-col">
       <div className="flex items-center justify-between">
-        <div className="size-9 rounded-xl bg-gradient-brand grid place-items-center text-white">
+        <div className="size-9 rounded-lg bg-gold/15 border border-gold/40 grid place-items-center text-gold">
           {icon}
         </div>
-        <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-electric transition-colors" />
+        <ArrowUpRight className="size-4 text-muted-foreground group-hover:text-gold transition-colors" />
       </div>
       <div className="mt-3 text-sm font-bold">{label}</div>
       <div className="text-[11px] text-muted-foreground mt-0.5">{sub}</div>
@@ -885,7 +877,7 @@ const FILTER_OPTIONS: { value: TxFilter; label: string }[] = [
 const KIND_BADGE: Record<TransactionListItem["event_kind"], { label: string; cls: string }> = {
   earn: {
     label: "Earned",
-    cls: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
+    cls: "border-success/40 bg-success/15 text-success",
   },
   spend: {
     label: "Spent",
@@ -893,11 +885,11 @@ const KIND_BADGE: Record<TransactionListItem["event_kind"], { label: string; cls
   },
   shield: {
     label: "Shield",
-    cls: "border-electric/40 bg-electric/10 text-electric",
+    cls: "border-royal/40 bg-royal/15 text-royal-text",
   },
   admin: {
     label: "Adjustment",
-    cls: "border-purple/40 bg-purple/15 text-purple-200",
+    cls: "border-gold/40 bg-gold/15 text-gold",
   },
   legacy: {
     label: "Legacy",
@@ -967,22 +959,22 @@ function TransactionHistoryTab({ profile }: { profile: MeProfile }) {
           sub="Auto-protects missed IST day"
         />
         <StatTile
-          icon={<FileText className="size-4 text-electric" />}
+          icon={<FileText className="size-4 text-gold" />}
           label="Extra resume checks"
           value={`${profile.extra_resume_checks ?? 0}`}
           sub="Store credits ready"
         />
       </div>
 
-      <div className="glass rounded-3xl p-6 md:p-8">
+      <div className="bc-card rounded-xl p-6 md:p-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-electric">
+            <div className="bc-eyebrow text-gold">
               Bank Statement
             </div>
             <h2
               id="tx-history-heading"
-              className="font-display font-extrabold text-2xl tracking-tight mt-1"
+              className="font-display font-bold text-2xl tracking-tight mt-1"
             >
               XP &amp; Coin Ledger
             </h2>
@@ -1004,9 +996,9 @@ function TransactionHistoryTab({ profile }: { profile: MeProfile }) {
                   type="button"
                   aria-pressed={active}
                   onClick={() => setFilter(opt.value)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-mono uppercase tracking-widest border-b-2 transition-colors ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-[0.14em] border-b-2 transition-colors cursor-pointer ${
                     active
-                      ? "bg-background text-foreground border-electric font-semibold"
+                      ? "bg-surface-elevated text-foreground border-gold"
                       : "text-muted-foreground border-transparent hover:text-foreground"
                   }`}
                 >
@@ -1024,12 +1016,12 @@ function TransactionHistoryTab({ profile }: { profile: MeProfile }) {
             </span>
           </div>
         ) : error ? (
-          <div className="mt-6 rounded-2xl border border-red-500/30 bg-red-500/10 p-6 text-sm text-red-200">
+          <div className="mt-6 rounded-xl border border-destructive/40 bg-destructive/10 p-6 text-sm text-[#fca5a5]">
             Could not load transaction history:{" "}
             {error instanceof Error ? error.message : "Unknown error"}
           </div>
         ) : items.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-border bg-card/30 p-8 text-center space-y-2">
+          <div className="mt-6 rounded-xl border border-border bg-surface-elevated/40 p-8 text-center space-y-2">
             <div className="text-sm font-semibold">
               {filter === "spend"
                 ? "No store spends yet"
@@ -1042,8 +1034,8 @@ function TransactionHistoryTab({ profile }: { profile: MeProfile }) {
                 ? "Purchases made in the Coin Store (Extra Resume Checks and Streak Shields) will appear here."
                 : "Earn XP and Coins from Career Proof Points, Job Tracker milestones, Weekly Career Reviews, and C.A.R.E.E.R. pillar checks."}
             </p>
-            <div className="pt-2 flex items-center justify-center gap-4 text-xs font-mono uppercase tracking-widest">
-              <Link to="/" className="text-electric hover:underline">
+            <div className="pt-2 flex items-center justify-center gap-4 text-xs font-semibold uppercase tracking-[0.14em]">
+              <Link to="/" className="text-royal-text hover:underline">
                 Go to Command Center
               </Link>
               <Link to="/store" className="text-gold hover:underline">
@@ -1056,11 +1048,11 @@ function TransactionHistoryTab({ profile }: { profile: MeProfile }) {
             tabIndex={0}
             role="region"
             aria-labelledby="tx-history-heading"
-            className="mt-6 overflow-x-auto rounded-2xl border border-border bg-card/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-electric"
+            className="mt-6 overflow-x-auto rounded-xl border border-border bg-surface-elevated/40 focus-visible:outline-2 focus-visible:outline-gold"
           >
             <table className="hidden sm:table w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="border-b border-border bg-card/60 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                <tr className="border-b border-border bg-surface-elevated bc-eyebrow text-muted-foreground">
                   <th scope="col" className="py-3 px-4">
                     Date &amp; Time (IST)
                   </th>
@@ -1083,7 +1075,7 @@ function TransactionHistoryTab({ profile }: { profile: MeProfile }) {
                   const badge = KIND_BADGE[item.event_kind];
                   return (
                     <tr key={item.id} className="hover:bg-accent/20 transition-colors">
-                      <td className="py-3.5 px-4 whitespace-nowrap font-mono text-xs text-muted-foreground">
+                      <td className="py-3.5 px-4 whitespace-nowrap tabular-nums text-xs text-muted-foreground">
                         {formatTxTimestamp(item.created_at)}
                       </td>
                       <td className="py-3.5 px-4">
@@ -1096,7 +1088,7 @@ function TransactionHistoryTab({ profile }: { profile: MeProfile }) {
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[10px] font-mono uppercase tracking-widest ${badge.cls}`}
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border bc-eyebrow ${badge.cls}`}
                         >
                           {item.event_kind === "spend" ? (
                             <ArrowSpend className="size-3" />
@@ -1109,7 +1101,7 @@ function TransactionHistoryTab({ profile }: { profile: MeProfile }) {
                         </span>
                       </td>
                       <td
-                        className={`py-3.5 px-4 whitespace-nowrap text-right font-mono text-xs font-semibold ${
+                        className={`py-3.5 px-4 whitespace-nowrap text-right tabular-nums text-xs font-semibold ${
                           item.amount > 0
                             ? "text-emerald-300"
                             : item.amount < 0
@@ -1120,7 +1112,7 @@ function TransactionHistoryTab({ profile }: { profile: MeProfile }) {
                         {formatSignedDelta(item.amount, "XP")}
                       </td>
                       <td
-                        className={`py-3.5 px-4 whitespace-nowrap text-right font-mono text-xs font-semibold ${
+                        className={`py-3.5 px-4 whitespace-nowrap text-right tabular-nums text-xs font-semibold ${
                           item.coins_delta > 0
                             ? "text-gold"
                             : item.coins_delta < 0
@@ -1149,12 +1141,12 @@ function TransactionHistoryTab({ profile }: { profile: MeProfile }) {
                         )}
                       </div>
                       <span
-                        className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-mono uppercase tracking-widest ${badge.cls}`}
+                        className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full border bc-eyebrow ${badge.cls}`}
                       >
                         {badge.label}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between text-xs font-mono">
+                    <div className="flex items-center justify-between text-xs tabular-nums">
                       <span className="text-muted-foreground">
                         {formatTxTimestamp(item.created_at)}
                       </span>
@@ -1192,7 +1184,7 @@ function TransactionHistoryTab({ profile }: { profile: MeProfile }) {
 
         {items.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
-            <span className="font-mono">
+            <span className="tabular-nums">
               Showing {items.length} of {total} entries
             </span>
             {hasNextPage && (
@@ -1200,7 +1192,7 @@ function TransactionHistoryTab({ profile }: { profile: MeProfile }) {
                 type="button"
                 onClick={() => void fetchNextPage()}
                 disabled={isFetchingNextPage}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-card hover:bg-accent/50 text-foreground font-mono text-xs uppercase tracking-widest disabled:opacity-50"
+                className="bc-btn-motion bc-btn-secondary inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border-control bg-surface-elevated hover:bg-secondary text-foreground text-xs font-semibold uppercase tracking-[0.14em] disabled:opacity-50 cursor-pointer"
               >
                 {isFetchingNextPage ? <Loader2 className="size-3.5 animate-spin" /> : null}
                 Load older entries
@@ -1217,10 +1209,10 @@ function TransactionHistoryTab({ profile }: { profile: MeProfile }) {
 function SectionHeader({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <div>
-      <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-electric">
+      <div className="bc-eyebrow text-gold">
         {eyebrow}
       </div>
-      <h2 className="font-display font-extrabold text-2xl tracking-tight mt-1">{title}</h2>
+      <h2 className="font-display font-bold text-2xl tracking-tight mt-1">{title}</h2>
     </div>
   );
 }

@@ -17,16 +17,17 @@ import { handlePossibleLockoutError } from "@/lib/membership-lockout";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-display font-black text-gradient-brand">404</h1>
-        <h2 className="mt-4 text-xl font-semibold">Signal lost</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          That coordinate doesn't exist in the Bluechip CareerOS™ grid.
+    <div className="bc-theme flex min-h-screen items-center justify-center px-4">
+      <div className="bc-card w-full max-w-md rounded-xl p-8 text-center">
+        <p className="bc-eyebrow text-gold">Navigation Error</p>
+        <h1 className="mt-2 font-display text-6xl font-bold text-gold tabular-nums">404</h1>
+        <h2 className="mt-3 font-display text-xl font-semibold text-foreground">Signal lost</h2>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          That coordinate does not exist in BlueChip CareerOS™.
         </p>
         <Link
           to="/"
-          className="mt-6 inline-flex items-center justify-center rounded-md bg-gradient-brand px-4 py-2 text-sm font-semibold"
+          className="bc-btn-motion bc-btn-gold mt-6 inline-flex items-center justify-center rounded-lg px-5 py-2.5 text-sm font-semibold"
         >
           Return to Command
         </Link>
@@ -43,13 +44,18 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
     handlePossibleLockoutError(error, queryClient);
   }, [error, queryClient]);
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold">System interrupt</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Something glitched. Try again.</p>
+    <div className="bc-theme flex min-h-screen items-center justify-center px-4">
+      <div className="bc-card w-full max-w-md rounded-xl p-8 text-center">
+        <p className="bc-eyebrow text-destructive">System Interrupt</p>
+        <h1 className="mt-2 font-display text-2xl font-semibold text-foreground">
+          Something glitched
+        </h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          An unexpected error interrupted this view. Retry to reload safely.
+        </p>
         <button
           onClick={() => { router.invalidate(); reset(); }}
-          className="mt-6 inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+          className="bc-btn-motion bc-btn-gold mt-6 inline-flex cursor-pointer items-center justify-center rounded-lg px-5 py-2.5 text-sm font-semibold"
         >
           Retry
         </button>
@@ -80,7 +86,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
       },
     ],
   }),

@@ -134,12 +134,12 @@ function MembersAdmin() {
             onClick={() => setBatchOpen(true)}
             className="px-3.5 py-2 rounded-xl border border-border bg-card hover:bg-accent/50 text-xs font-semibold inline-flex items-center gap-2 transition-colors"
           >
-            <Upload className="size-3.5 text-electric" /> Batch upload / paste
+            <Upload className="size-3.5 text-gold" /> Batch upload / paste
           </button>
           <button
             type="button"
             onClick={() => setAddOpen(true)}
-            className="px-4 py-2 rounded-xl bg-gradient-brand text-white text-xs font-bold inline-flex items-center gap-2 hover:opacity-90 transition-opacity"
+            className="bc-btn-motion bc-btn-gold px-4 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
           >
             <UserPlus className="size-3.5" /> Add member
           </button>
@@ -156,11 +156,11 @@ function MembersAdmin() {
         />
         <KpiCard label="Paused" value={counts.paused} icon={PauseCircle} accent="text-gold" />
         <KpiCard label="Expired" value={counts.expired} icon={Clock} accent="text-destructive" />
-        <KpiCard label="Total listed" value={counts.all} icon={Users} accent="text-electric" />
+        <KpiCard label="Total listed" value={counts.all} icon={Users} accent="text-royal-text" />
       </div>
 
       {/* Search & filters */}
-      <div className="glass rounded-2xl border p-3 flex flex-wrap gap-2 items-center">
+      <div className="bc-card rounded-xl p-3 flex flex-wrap gap-2 items-center">
         <div className="flex-1 min-w-[220px] flex items-center gap-2 bg-background/60 border border-border rounded-lg px-3 py-2">
           <Search className="size-4 text-muted-foreground shrink-0" />
           <input
@@ -202,7 +202,7 @@ function MembersAdmin() {
               onClick={() => setStatus(t.v)}
               className={`px-3 py-1.5 rounded text-xs font-medium transition ${
                 status === t.v
-                  ? "bg-electric text-background"
+                  ? "bg-gold text-primary-foreground font-semibold"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -213,10 +213,10 @@ function MembersAdmin() {
       </div>
 
       {/* Member list table */}
-      <div className="glass rounded-2xl border overflow-hidden">
-        <div className="overflow-x-auto">
+      <div className="bc-card rounded-xl overflow-hidden">
+        <div tabIndex={0} role="region" aria-label="Member directory" className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground bg-background/40">
+            <thead className="bc-eyebrow text-muted-foreground bg-surface-elevated">
               <tr className="border-b border-border">
                 <th className="text-left px-4 py-3">Member</th>
                 <th className="text-left px-3 py-3">Status</th>
@@ -292,7 +292,7 @@ function MemberTableRow({
   onQuickPreset: (preset: ExpiryPreset) => void;
 }) {
   const statusStyles = {
-    active: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+    active: "bg-success/15 text-success border-success/35",
     paused: "bg-gold/15 text-gold border-gold/30",
     expired: "bg-destructive/15 text-destructive border-destructive/30",
   }[m.effective_status];
@@ -300,23 +300,23 @@ function MemberTableRow({
   return (
     <tr
       onClick={onSelect}
-      className="border-b border-border last:border-0 hover:bg-electric/5 cursor-pointer transition"
+      className="border-b border-border last:border-0 hover:bg-surface-elevated/70 cursor-pointer transition"
     >
       <td className="px-4 py-3">
         <div className="flex items-center gap-2.5">
-          <div className="size-8 rounded-full bg-gradient-to-br from-electric/35 to-purple/35 grid place-items-center text-xs font-bold shrink-0">
+          <div className="size-8 rounded-full bg-surface-elevated border border-gold/40 text-gold grid place-items-center text-xs font-bold shrink-0">
             {(m.first_name?.[0] ?? m.display_name?.[0] ?? m.email[0]).toUpperCase()}
           </div>
           <div className="min-w-0">
             <div className="font-medium truncate flex items-center gap-1.5">
               <span className="truncate">{m.display_name}</span>
               {m.is_admin && (
-                <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-electric/20 text-electric">
+                <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-royal/20 text-royal-text">
                   admin
                 </span>
               )}
               {!m.user_id && (
-                <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-secondary text-muted-foreground">
                   invited
                 </span>
               )}
@@ -328,7 +328,7 @@ function MemberTableRow({
 
       <td className="px-3 py-3">
         <span
-          className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-mono uppercase tracking-wider ${statusStyles}`}
+          className={`inline-flex items-center px-2 py-0.5 rounded-full border bc-eyebrow ${statusStyles}`}
         >
           {m.effective_status}
         </span>
@@ -336,7 +336,7 @@ function MemberTableRow({
 
       <td className="px-3 py-3" onClick={(e) => e.stopPropagation()}>
         <div className="flex flex-col gap-1">
-          <span className="text-xs font-mono text-foreground">{formatExpiry(m.expires_at)}</span>
+          <span className="text-xs font-medium tabular-nums text-foreground">{formatExpiry(m.expires_at)}</span>
           {!m.is_admin && (
             <select
               aria-label={`Set end date preset for ${m.email}`}
@@ -362,10 +362,10 @@ function MemberTableRow({
         {m.note || "—"}
       </td>
 
-      <td className="px-3 py-3 text-right text-xs font-mono">
+      <td className="px-3 py-3 text-right text-xs tabular-nums">
         {m.user_id ? (
           <div>
-            <span className="text-electric">CPI {m.cpi_score}</span>
+            <span className="font-semibold text-gold">CPI {m.cpi_score}</span>
             <span className="text-muted-foreground"> · {m.xp.toLocaleString()} XP</span>
           </div>
         ) : (
@@ -382,7 +382,7 @@ function MemberTableRow({
             className={`px-2.5 py-1 rounded-lg text-xs font-semibold inline-flex items-center gap-1 border transition-colors ${
               m.effective_status === "active"
                 ? "border-gold/40 bg-gold/10 text-gold hover:bg-gold/20"
-                : "border-emerald-500/40 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20"
+                : "border-success/40 bg-success/15 text-success hover:bg-success/25"
             }`}
           >
             {m.effective_status === "active" ? (
@@ -415,14 +415,14 @@ function KpiCard({
   accent: string;
 }) {
   return (
-    <div className="glass rounded-xl p-3.5 border">
+    <div className="bc-card rounded-xl p-3.5">
       <div className="flex items-center justify-between">
         <Icon className={`size-4 ${accent}`} />
-        <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+        <span className="bc-eyebrow text-muted-foreground">
           {label}
         </span>
       </div>
-      <div className="font-display font-black text-2xl mt-2">{value}</div>
+      <div className="font-display font-bold text-2xl tabular-nums mt-2">{value}</div>
     </div>
   );
 }

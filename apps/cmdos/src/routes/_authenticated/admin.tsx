@@ -82,7 +82,7 @@ function AdminLayout() {
         <Shield className="size-12 mx-auto text-muted-foreground" />
         <h1 className="font-display font-bold text-2xl mt-4">Restricted</h1>
         <p className="text-sm text-muted-foreground mt-2">Admin access required.</p>
-        <Link to="/" className="inline-flex items-center gap-2 mt-6 text-electric text-sm">
+        <Link to="/" className="inline-flex items-center gap-2 mt-6 text-royal-text hover:underline text-sm">
           <ArrowLeft className="size-3" /> Back to Command
         </Link>
       </div>
@@ -92,22 +92,22 @@ function AdminLayout() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
       <div className="flex items-center gap-3 mb-6">
-        <div className="size-10 rounded-lg bg-gradient-brand grid place-items-center shrink-0">
-          <Shield className="size-5 text-white" />
+        <div className="size-10 rounded-lg bg-gold/15 border border-gold/40 grid place-items-center shrink-0">
+          <Shield className="size-5 text-gold" />
         </div>
         <div>
-          <div className="text-[10px] font-mono uppercase tracking-widest text-electric">
+          <div className="bc-eyebrow text-gold">
             Staff Console
           </div>
-          <h1 className="font-display font-black text-3xl">Admin Workspace</h1>
+          <h1 className="font-display font-bold text-3xl">Admin Workspace</h1>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-[230px_1fr] gap-6 items-start">
-        <aside className="glass rounded-2xl border p-3 space-y-5 lg:sticky lg:top-20">
+        <aside className="bc-card rounded-xl p-3 space-y-5 lg:sticky lg:top-20">
           {ADMIN_MODULE_GROUPS.map((group) => (
             <div key={group.heading}>
-              <div className="px-3 mb-1.5 text-[9px] font-mono uppercase tracking-[0.22em] text-muted-foreground/70">
+              <div className="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                 {group.heading}
               </div>
               <nav className="flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible">
@@ -126,7 +126,7 @@ function AdminLayout() {
                           {item.label}
                         </span>
                         {item.badge && (
-                          <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
+                          <span className="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-secondary text-muted-foreground">
                             {item.badge}
                           </span>
                         )}
@@ -144,11 +144,11 @@ function AdminLayout() {
                       to={item.to}
                       className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-colors whitespace-nowrap ${
                         active
-                          ? "bg-electric/15 text-foreground ring-1 ring-electric/40"
+                          ? "bg-royal/15 text-foreground border border-royal/40"
                           : "text-muted-foreground hover:text-foreground hover:bg-accent/50"
                       }`}
                     >
-                      <Icon className={`size-4 ${active ? "text-electric" : ""}`} />
+                      <Icon className={`size-4 ${active ? "text-royal-text" : ""}`} />
                       {item.label}
                     </Link>
                   );
