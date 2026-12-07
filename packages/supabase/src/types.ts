@@ -1050,6 +1050,36 @@ export type Database = {
         }
         Relationships: []
       }
+      user_briefings: {
+        Row: {
+          created_at: string
+          ist_date: string
+          model_id: string
+          payload: Json
+          refresh_count: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          ist_date?: string
+          model_id?: string
+          payload: Json
+          refresh_count?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          ist_date?: string
+          model_id?: string
+          payload?: Json
+          refresh_count?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_courses: {
         Row: {
           completed_modules: number[]

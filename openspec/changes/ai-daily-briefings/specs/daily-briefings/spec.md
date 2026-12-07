@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Provides AI-generated daily intelligence briefings in Deepa's coaching voice (`Today's Brief · from Deepa`) and a unified dashboard `AI Strategist` summary synthesized from each member's live career telemetry, cached per `Asia/Kolkata` (IST) calendar day with allowlisted action links, one-per-day manual refresh control, and deterministic fallback resilience.
+Provides AI-generated daily intelligence briefings in Deepa's coaching voice (`Today's Brief · from Deepa`) and a unified dashboard `AI Strategist` summary synthesized from each member's live career telemetry, cached immutably once per `Asia/Kolkata` (IST) calendar day with allowlisted action links and deterministic fallback resilience.
 
 ## ADDED Requirements
 
@@ -36,27 +36,19 @@ The system SHALL cache each generated daily briefing per member per `Asia/Kolkat
 The dashboard's `AI Strategist` card SHALL display the strategic headline and immediate next step produced alongside the daily briefing (from the same single AI generation rather than a separate AI request) and SHALL route members directly to the AI Career Strategist workspace (`/ai/career-strategist`).
 
 #### Scenario: AI Strategist card stays synchronized with the daily briefing
-- **WHEN** the daily briefing loads or refreshes on the dashboard
+- **WHEN** the daily briefing loads on the dashboard
 - **THEN** the `AI Strategist` card renders the AI-generated headline and next step from that same briefing payload rather than hardcoded pillar-template text
 
 #### Scenario: Opening the strategist workspace from the dashboard card
 - **WHEN** a member clicks the action button in the `AI Strategist` card
 - **THEN** the client navigates directly to `/ai/career-strategist`
 
-### Requirement: Rate-limited manual briefing refresh (1 per IST day)
-Each active member SHALL be allowed at most `1` manual briefing refresh per `Asia/Kolkata` (IST) calendar day to re-generate today's briefing after updating their jobs, goals, proofs, weekly review, or area scores; once used, additional manual refreshes on the same IST day SHALL be disallowed until midnight IST, and failed refresh attempts SHALL neither consume the daily refresh allowance nor overwrite the existing cached briefing.
+### Requirement: Single immutable daily briefing per IST calendar day
+Each active onboarded member SHALL receive at most one cached AI briefing per `Asia/Kolkata` (IST) calendar day; the UI MUST NOT provide a manual refresh button, and once today's briefing is persisted it MUST remain unchanged on all subsequent requests for that IST date.
 
-#### Scenario: Successful manual refresh updates today's cached briefing
-- **WHEN** an active member with a cached briefing for the current IST day triggers a manual refresh and has not yet refreshed today
-- **THEN** the system re-reads live telemetry, generates a new structured briefing, overwrites today's cached record, increments the IST day's refresh count to `1`, and disables further manual refreshes until `00:00 IST`
-
-#### Scenario: Second manual refresh attempt on the same IST day is blocked
-- **WHEN** a member who has already used their `1` manual refresh on the current IST calendar date attempts another refresh
-- **THEN** the UI indicates the daily refresh limit has been reached and the server rejects any extra refresh request without calling the AI provider
-
-#### Scenario: Failed manual refresh preserves cached brief and refresh allowance
-- **WHEN** a member triggers their allowed manual refresh and the AI provider fails or times out
-- **THEN** the system retains the previously cached daily briefing, leaves the daily refresh allowance unconsumed (`0 / 1` used), and surfaces a non-destructive error notice
+#### Scenario: Cached daily briefing remains immutable across activity updates on the same day
+- **WHEN** an active member receives their daily briefing for the current IST date and later adds jobs, proofs, or goals on the same IST day
+- **THEN** revisiting or reloading the dashboard displays the exact same cached briefing for that IST day with no refresh control and without re-invoking AI generation
 
 ### Requirement: Allowlisted actionable deep links inside briefings
 Briefing rows (`Focus today` and `Your edge this week`) MAY include a validated action button mapped strictly from an allowlisted set of internal application targets (Job Tracker, Missions, Courses, Resume Studio, AI Career Strategist, a specific C.A.R.E.E.R. area modal, 90-day goal dialog, Achievement Vault dialog, or Weekly Review dialog) and MUST strip or ignore any unrecognized or external URL targets before display or persistence.
@@ -85,12 +77,12 @@ The system SHALL skip AI briefing generation until a member has completed onboar
 - **THEN** email addresses, last names, and recruiter contact fields are excluded from the prompt payload
 
 ### Requirement: Active membership enforcement on briefing data and endpoints
-Every briefing read or refresh endpoint and the persisted briefing storage MUST enforce active allowlist membership and user ownership consistent with `access-enforcement`, blocking paused or expired members from generating or reading briefings and preventing direct client tampering with cached rows or refresh counters.
+Every briefing server endpoint and persisted briefing storage MUST enforce active allowlist membership and user ownership consistent with `access-enforcement`, blocking paused or expired members from generating or reading briefings and preventing direct client writes or tampering with cached rows.
 
-#### Scenario: Paused or expired member requests or refreshes a briefing
-- **WHEN** a member whose membership is `paused` or `expired` calls the daily briefing read or refresh endpoint
+#### Scenario: Paused or expired member requests a briefing
+- **WHEN** a member whose membership is `paused` or `expired` calls the daily briefing read endpoint
 - **THEN** access is rejected with `MEMBERSHIP_PAUSED` or `MEMBERSHIP_EXPIRED` before reading telemetry or invoking the AI provider
 
 #### Scenario: Direct database access restricted by row-level security
 - **WHEN** an authenticated client queries persisted daily briefing records directly
-- **THEN** row-level security allows reading only the caller's own records while active, and blocks direct client inserts or updates to the cached briefing or refresh counter
+- **THEN** row-level security allows reading only the caller's own records while active, and blocks direct client inserts, updates, or deletions to cached briefings

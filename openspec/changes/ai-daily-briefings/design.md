@@ -14,15 +14,15 @@ Today, [TodaysBrief.tsx](../../../apps/cmdos/src/components/dashboard/TodaysBrie
 
 **Goals:**
 - Generate one personalized, Deepa-voiced briefing + unified `AI Strategist` insight per active onboarded member per IST day in a single `generateAiObject()` call.
-- Cache the generated payload per `(user_id, ist_date)` so repeat dashboard visits render in milliseconds with zero LLM cost.
+- Cache the generated payload immutably per `(user_id, ist_date)` so repeat dashboard visits render in milliseconds with zero LLM cost and zero mid-day mutation.
 - Keep `/` non-blocking: render the dashboard immediately and hydrate briefings asynchronously.
-- Enforce `1` manual refresh per IST day atomically without burning the allowance on failed AI calls.
 - Keep PII out of prompts, restrict deep links to an explicit internal allowlist, and recover gracefully via an uncached deterministic signal-aware fallback.
 
 **Non-Goals:**
 - Admin/coach manual briefing authoring or cohort broadcast tools in `/admin`.
 - Historical multi-day briefing feed or journal archive UI.
-- Logging dashboard briefings inside `ai_conversations` / `ai_messages` or charging Career Coins for daily briefings/refreshes.
+- Manual refresh buttons or mid-day briefing regeneration once today's briefing is persisted.
+- Logging dashboard briefings inside `ai_conversations` / `ai_messages` or charging Career Coins for daily briefings.
 
 ## Decisions
 
@@ -31,17 +31,16 @@ Today, [TodaysBrief.tsx](../../../apps/cmdos/src/components/dashboard/TodaysBrie
   - `user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE`
   - `ist_date date NOT NULL DEFAULT ((now() AT TIME ZONE 'Asia/Kolkata')::date)`
   - `payload jsonb NOT NULL` (validated structured briefing + strategist fields)
-  - `refresh_count integer NOT NULL DEFAULT 0 CHECK (refresh_count >= 0 AND refresh_count <= 1)`
   - `model_id text NOT NULL DEFAULT ''`
   - `created_at timestamptz NOT NULL DEFAULT now()`
-  - `updated_at timestamptz NOT NULL DEFAULT now()` (with `set_updated_at()` trigger)
-- **RLS & Access Control:** Mirror `resume_check_usage`: `REVOKE ALL` from `PUBLIC, anon, authenticated`; `GRANT SELECT` to `authenticated` with policy `(select auth.uid()) = user_id AND (select public.is_active_member((select auth.uid())))`; `GRANT ALL` to `service_role`. All inserts and refresh updates go strictly through server functions using `supabaseAdmin` after `requireSupabaseAuth`.
+  - `updated_at timestamptz NOT NULL DEFAULT now()` (with `set_updated_at()` trigger; note `refresh_count integer DEFAULT 0` from initial DDL remains unused and ignored so cached rows are insert-once)
+- **RLS & Access Control:** Mirror `resume_check_usage`: `REVOKE ALL` from `PUBLIC, anon, authenticated`; `GRANT SELECT` to `authenticated` with policy `(select auth.uid()) = user_id AND (select public.is_active_member((select auth.uid())))`; `GRANT ALL` to `service_role`. All inserts go strictly through `getDailyBriefing` using `supabaseAdmin` after `requireSupabaseAuth`.
 - **Alternatives considered:**
-  - *Storing latest brief on `profiles` JSON column:* Rejected because `profiles` is fetched on every route by `getMe()` and embedding JSON/refresh tracking there bloats global auth/shell payloads.
+  - *Storing latest brief on `profiles` JSON column:* Rejected because `profiles` is fetched on every route by `getMe()` and embedding JSON there bloats global auth/shell payloads.
   - *Append-only history table:* Unnecessary complexity for v1 since history browsing is out of scope; `(user_id, ist_date)` provides O(1) PK lookups and makes unique per-day caching trivial. (Rows from prior IST days can remain or be pruned later without schema changes if history is added later.)
 
-### 2. Dedicated Non-Blocking Server Functions vs. Extending `getMe()`
-- **Choice:** Keep `getMe()` unchanged and introduce dedicated server functions (`getDailyBriefing` and `refreshDailyBriefing` in `apps/cmdos/src/lib/briefings.functions.ts`) queried only on `/` via TanStack Query (`["daily-briefing", userId]`).
+### 2. Dedicated Non-Blocking Server Function vs. Extending `getMe()`
+- **Choice:** Keep `getMe()` unchanged and introduce a single server function (`getDailyBriefing` in `apps/cmdos/src/lib/briefings.functions.ts`) queried only on `/` via TanStack Query (`["daily-briefing", userId, onboardingCompleted]`).
 - **Rationale:** `getMe()` executes inside `AppShell` across every authenticated route. Putting an LLM generation inside `getMe()` would delay initial dashboard paint by several seconds on cold IST days and risk triggering briefing generation when a member navigates directly to `/jobs` or `/courses`.
 - **Alternatives considered:** Generating briefings inside `getMe()` on `/`. Rejected for latency coupling and cross-route overhead.
 
@@ -56,14 +55,10 @@ Today, [TodaysBrief.tsx](../../../apps/cmdos/src/components/dashboard/TodaysBrie
 - **Rationale:** Hydrating both dashboard intelligence blocks from one prompt keeps their advice coherent (instead of duplicating weakest-pillar copy) with zero extra LLM calls, and linking the `AI Strategist` card directly to `/ai/career-strategist` connects the summary to the interactive copilot.
 - **Alternatives considered:** Two separate LLM calls or keeping `AI Strategist` static. Rejected because two calls double cost/latency, while keeping `AI Strategist` static leaves contradictory/repetitive copy on `/`.
 
-### 4. Concurrency, Race Safety, and `1/day` Manual Refresh Semantics
-- **Initial generation race (multiple open tabs on cache miss):** Perform `INSERT ... ON CONFLICT (user_id, ist_date) DO NOTHING` after AI generation, then `SELECT` the authoritative row for `(user_id, ist_date)` so concurrent first-visit loads converge on a single cached brief without constraint errors.
-- **Manual refresh (`refreshDailyBriefing`):**
-  1. Read today's row for `(user_id, ist_date)` and reject early if no initial brief exists yet or if `refresh_count >= 1`.
-  2. Run live telemetry fetch + `generateAiObject()` *before* incrementing `refresh_count`.
-  3. On AI success, execute an atomic conditional update `UPDATE user_briefings SET payload = ..., refresh_count = 1, model_id = ... WHERE user_id = $1 AND ist_date = $2 AND refresh_count = 0 RETURNING *`. If zero rows update (concurrent double-click race), return the error/already-refreshed state cleanly.
-  4. On AI failure, return an error without touching `refresh_count` or overwriting the existing `payload`.
-- **Rationale:** Guarantees failed AI calls never burn the member's single daily refresh or wipe out a working cached brief.
+### 4. Immutability & Concurrency (`INSERT ... ON CONFLICT DO NOTHING`)
+- **Single immutable daily brief:** Once `user_briefings` holds a row for `(user_id, ist_date)`, `getDailyBriefing` always returns that row and never updates or regenerates it for that IST day. No refresh endpoint or UI refresh button is exposed.
+- **Initial generation race (multiple open tabs on cache miss):** Perform `INSERT ... ON CONFLICT (user_id, ist_date) DO NOTHING` after AI generation, then `SELECT` the authoritative row for `(user_id, ist_date)` so concurrent first-visit loads converge on the single immutable cached brief without constraint errors or overwrites.
+- **Rationale:** Ensures every member sees one consistent briefing all day and eliminates unnecessary LLM calls or mid-day flip-flops.
 
 ### 5. Sanitized Cross-Table Snapshot & Accuracy Fixes
 - **Choice:** Define shared pure types, telemetry snapshot types, action-target allowlist, and deterministic fallback logic in `packages/shared/src/briefings.ts` (exported from `@bluechip/shared/briefings`), and build the server-side cross-table snapshot loader + prompt builder in `apps/cmdos/src/lib/briefings-helpers.ts` querying:
@@ -92,7 +87,7 @@ Today, [TodaysBrief.tsx](../../../apps/cmdos/src/components/dashboard/TodaysBrie
 - **[Risk] Cold-visit latency (~2–5s) on first dashboard open of the IST day** -> Mitigation: Load `getDailyBriefing()` via an independent client `useQuery` so the rest of `/` renders immediately while `TodaysBrief` and `AI Strategist` display clean skeleton states; enforce a `12s` timeout and fall back gracefully on timeout.
 - **[Risk] LLM invents non-existent job details, metrics, or invalid CTA targets** -> Mitigation: Enforce closed Zod `enum` for `focus_action` / `edge_action`, pass explicit structured counts/lists with strict grounding instructions, and normalize any unexpected output in `briefings-helpers.ts` before persistence.
 - **[Risk] Free-text user inputs in `weekly_reviews` / `jobs` / `career_proofs` could contain prompt-injection text** -> Mitigation: Wrap user-supplied strings in delimited `<member_data>` blocks in the user prompt and instruct the system prompt to treat them strictly as untrusted data; closed Zod schema + server-side target allowlist limits blast radius even if text is manipulated.
-- **[Risk] Concurrent dashboard opens or rapid refresh clicks** -> Mitigation: Use `(user_id, ist_date)` PK with `ON CONFLICT DO NOTHING` on first insert and `WHERE refresh_count = 0` conditional update on refresh.
+- **[Risk] Concurrent dashboard opens on cold IST day** -> Mitigation: Use `(user_id, ist_date)` PK with `ON CONFLICT DO NOTHING` and re-select so the first persisted brief remains immutable.
 
 ## Migration Plan
 

@@ -7,4 +7,5 @@ export * from "./membership";
 export * from "./jobs";
 export * from "./rewards";
 export * from "./resume-studio";
+export * from "./briefings";
 export * from "./cpi";

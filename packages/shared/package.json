@@ -14,6 +14,7 @@
     "./jobs": "./src/jobs.ts",
     "./rewards": "./src/rewards.ts",
     "./resume-studio": "./src/resume-studio.ts",
+    "./briefings": "./src/briefings.ts",
     "./cpi": "./src/cpi.ts"
   },
   "scripts": {

@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   Sparkle as Sparkles,
@@ -15,11 +15,17 @@ import {
   CircleNotch as Loader2,
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
+import { BRIEFING_ACTION_METADATA, type BriefingActionTarget } from "@bluechip/shared/briefings";
 import { useMe } from "@/components/layout/AppShell";
 import { completeMission } from "@/lib/me.functions";
+import { getDailyBriefing } from "@/lib/briefings.functions";
 import { TodaysBrief } from "@/components/dashboard/TodaysBrief";
 import { EngineModal } from "@/components/engines/EngineModal";
-import { CareerExecutionEngine } from "@/components/dashboard/CareerExecutionEngine";
+import {
+  CareerExecutionEngine,
+  type CommandCenterModalRequest,
+} from "@/components/dashboard/CareerExecutionEngine";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { PillarKey } from "@bluechip/shared/engines";
 
 export const Route = createFileRoute("/_authenticated/")({
@@ -134,7 +140,36 @@ function Dashboard() {
   const { data, isLoading } = useMe();
   const qc = useQueryClient();
   const complete = useServerFn(completeMission);
+  const fetchBriefing = useServerFn(getDailyBriefing);
   const [openEngine, setOpenEngine] = useState<PillarKey | null>(null);
+  const [modalRequest, setModalRequest] = useState<CommandCenterModalRequest | null>(null);
+
+  const briefingQueryKey = [
+    "daily-briefing",
+    data?.profile.id ?? null,
+    Boolean(data?.profile.onboarding_completed),
+  ] as const;
+
+  const briefingQuery = useQuery({
+    queryKey: briefingQueryKey,
+    queryFn: () => fetchBriefing(),
+    enabled: Boolean(data?.profile.id),
+    staleTime: 5 * 60_000,
+    retry: 1,
+  });
+
+  const clearModalRequest = useCallback(() => {
+    setModalRequest(null);
+  }, []);
+
+  const handleBriefingAction = useCallback((target: Exclude<BriefingActionTarget, "none">) => {
+    const meta = BRIEFING_ACTION_METADATA[target];
+    if (meta.kind === "engine") {
+      setOpenEngine(meta.pillar as PillarKey);
+    } else if (meta.kind === "modal") {
+      setModalRequest({ modal: meta.modal, nonce: Date.now() });
+    }
+  }, []);
 
   const onSuccess = (res: { alreadyDone?: boolean }) => {
     if (res.alreadyDone) toast.info("Already done today");
@@ -218,10 +253,22 @@ function Dashboard() {
             BlueChip Member
           </span>
         </h1>
-        <TodaysBrief data={data} />
+        <TodaysBrief
+          data={data}
+          briefing={briefingQuery.data}
+          isLoading={briefingQuery.isLoading}
+          isError={briefingQuery.isError}
+          onRetry={() => briefingQuery.refetch()}
+          onAction={handleBriefingAction}
+        />
       </section>
 
-      <CareerExecutionEngine data={data} openEngine={setOpenEngine} />
+      <CareerExecutionEngine
+        data={data}
+        openEngine={setOpenEngine}
+        modalRequest={modalRequest}
+        onModalRequestHandled={clearModalRequest}
+      />
 
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-slide-up [animation-delay:100ms]">
         <div className="lg:col-span-8 bc-card rounded-xl p-6 sm:p-8 relative overflow-hidden">
@@ -243,9 +290,7 @@ function Dashboard() {
               </div>
             </div>
             <div className="bg-gold/10 border border-gold/30 rounded-xl px-4 py-3">
-              <div className="bc-eyebrow text-gold">
-                Membership
-              </div>
+              <div className="bc-eyebrow text-gold">Membership</div>
               <div className="font-display font-bold text-lg">BlueChip Member</div>
             </div>
           </div>
@@ -271,10 +316,7 @@ function Dashboard() {
                       className={`h-full rounded-full ${sk.tone === "purple" ? "bg-gold" : "bg-royal"}`}
                       style={{
                         width: `${v}%`,
-                        boxShadow:
-                          sk.tone === "purple"
-                            ? "0 0 12px var(--purple)"
-                            : "none",
+                        boxShadow: sk.tone === "purple" ? "0 0 12px var(--purple)" : "none",
                       }}
                     />
                   </div>
@@ -288,17 +330,33 @@ function Dashboard() {
           <div className="bc-card-elevated rounded-xl p-6 border-gold/45 relative overflow-hidden">
             <div className="relative">
               <div className="bc-eyebrow text-gold flex items-center gap-2">
-                <Sparkles className="size-3" /> AI Strategist
+                <Sparkles className="size-3" aria-hidden="true" /> AI Strategist
               </div>
-              <p className="text-base font-display font-semibold leading-snug mt-3 text-foreground">
-                {line1}
-              </p>
-              <p className="text-sm leading-snug mt-2 text-muted-foreground">{line2}</p>
+              {briefingQuery.isLoading && !briefingQuery.data ? (
+                <div className="mt-3 space-y-2.5">
+                  <Skeleton className="h-5 w-full motion-reduce:animate-none" />
+                  <Skeleton className="h-4 w-5/6 motion-reduce:animate-none" />
+                </div>
+              ) : (
+                <>
+                  <p className="text-base font-display font-semibold leading-snug mt-3 text-foreground">
+                    {briefingQuery.data?.kind === "ready"
+                      ? briefingQuery.data.payload.strategistHeadline
+                      : line1}
+                  </p>
+                  <p className="text-sm leading-snug mt-2 text-muted-foreground">
+                    {briefingQuery.data?.kind === "ready"
+                      ? briefingQuery.data.payload.strategistNextStep
+                      : line2}
+                  </p>
+                </>
+              )}
               <Link
-                to="/ai"
+                to="/ai/$slug"
+                params={{ slug: "career-strategist" }}
                 className="bc-btn-motion bc-btn-gold mt-6 inline-flex w-full items-center justify-center py-2.5 rounded-lg font-semibold text-sm text-center"
               >
-                Open AI Hub →
+                Open AI Strategist →
               </Link>
             </div>
           </div>
@@ -320,9 +378,7 @@ function Dashboard() {
 
       <section className="animate-slide-up [animation-delay:200ms]">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="bc-eyebrow text-muted-foreground">
-            Career Evolution Roadmap
-          </h2>
+          <h2 className="bc-eyebrow text-muted-foreground">Career Evolution Roadmap</h2>
           <Link
             to="/journey"
             className="text-xs font-medium text-royal-text flex items-center gap-1 hover:gap-2 transition-all"

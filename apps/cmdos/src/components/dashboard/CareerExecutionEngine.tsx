@@ -55,7 +55,17 @@ import { trackForGoal } from "@bluechip/shared/goal-tracks";
 import type { PillarKey } from "@bluechip/shared/engines";
 import { formatRewardFeedback } from "@bluechip/shared/rewards";
 
-type Props = { data: MeData; openEngine: (pillar: PillarKey) => void };
+export type CommandCenterModalRequest = {
+  modal: "goal" | "proof" | "weekly_review";
+  nonce: number;
+};
+
+type Props = {
+  data: MeData;
+  openEngine: (pillar: PillarKey) => void;
+  modalRequest?: CommandCenterModalRequest | null;
+  onModalRequestHandled?: () => void;
+};
 type DraftMilestone = {
   id?: string;
   title: string;
@@ -124,7 +134,12 @@ const emptyProof: ProofDraft = {
   proofDate: "",
 };
 
-export function CareerExecutionEngine({ data, openEngine }: Props) {
+export function CareerExecutionEngine({
+  data,
+  openEngine,
+  modalRequest,
+  onModalRequestHandled,
+}: Props) {
   const qc = useQueryClient();
   const getCenter = useServerFn(getCommandCenter);
   const completeGoal = useServerFn(completeGoalMission);
@@ -137,6 +152,19 @@ export function CareerExecutionEngine({ data, openEngine }: Props) {
   const [proofDraft, setProofDraft] = useState<ProofDraft>(emptyProof);
   const [reviewOpen, setReviewOpen] = useState(false);
   const center = useQuery({ queryKey: ["command-center"], queryFn: () => getCenter() });
+
+  useEffect(() => {
+    if (!modalRequest || center.isLoading || center.isError) return;
+    if (modalRequest.modal === "goal") {
+      setGoalOpen(true);
+    } else if (modalRequest.modal === "proof") {
+      setProofDraft(emptyProof);
+      setProofOpen(true);
+    } else if (modalRequest.modal === "weekly_review") {
+      setReviewOpen(true);
+    }
+    onModalRequestHandled?.();
+  }, [modalRequest, center.isLoading, center.isError, onModalRequestHandled]);
 
   const refresh = () =>
     Promise.all([
@@ -302,9 +330,7 @@ export function CareerExecutionEngine({ data, openEngine }: Props) {
                 <article
                   key={milestone.slug}
                   className={`border rounded-lg p-5 flex flex-col ${
-                    milestone.completed
-                      ? "border-gold/40 bg-gold/5"
-                      : "border-border bg-card/60"
+                    milestone.completed ? "border-gold/40 bg-gold/5" : "border-border bg-card/60"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -680,10 +706,7 @@ function NorthStar({
             <>
               <div className="mt-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                 <div>
-                  <h2
-                    id="north-star-title"
-                    className="font-display text-3xl md:text-4xl font-bold"
-                  >
+                  <h2 id="north-star-title" className="font-display text-3xl md:text-4xl font-bold">
                     {goal.title}
                   </h2>
                   <p className="mt-2 text-muted-foreground">
@@ -724,7 +747,9 @@ function NorthStar({
           )}
         </div>
         <div className="lg:border-l lg:border-border lg:pl-8">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Primary focus</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            Primary focus
+          </p>
           <p className="mt-3 font-display text-2xl font-bold">
             {data.profile.primary_goal || goal?.target_role || "Choose your career goal"}
           </p>
