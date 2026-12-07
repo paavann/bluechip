@@ -18,6 +18,7 @@ import {
   Medal as Award,
   SealCheck as FileCheck2,
   List,
+  Moon,
 } from "@phosphor-icons/react";
 import { supabase } from "@bluechip/supabase";
 import { BrandLogo } from "@/components/layout/BrandLogo";
@@ -34,6 +35,7 @@ type NavRoute =
   | "/resume-studio"
   | "/ai"
   | "/jobs"
+  | "/moonlight"
   | "/store"
   | "/profile"
   | "/admin";
@@ -62,7 +64,10 @@ const baseGroups: NavGroup[] = [
   },
   {
     label: "Convert",
-    items: [{ to: "/jobs", label: "Job Tracker", icon: Briefcase }],
+    items: [
+      { to: "/jobs", label: "Job Tracker", icon: Briefcase },
+      { to: "/moonlight", label: "Moonlight", icon: Moon },
+    ],
   },
   {
     label: "You",
@@ -190,7 +195,11 @@ function SidebarContent({
   return (
     <>
       <div className="px-5 py-5 border-b border-border/70">
-        <Link to="/" onClick={onNavigate} className="block rounded-lg focus-visible:outline-2 focus-visible:outline-gold">
+        <Link
+          to="/"
+          onClick={onNavigate}
+          className="block rounded-lg focus-visible:outline-2 focus-visible:outline-gold"
+        >
           <BrandLogo size="md" subtitle="Career Command" />
         </Link>
         <div className="mt-4 flex items-center justify-between gap-2">
@@ -217,9 +226,7 @@ function SidebarContent({
             <div className="space-y-1">
               {group.items.map((item) => {
                 const Icon = item.icon;
-                const active = item.exact
-                  ? pathname === item.to
-                  : pathname.startsWith(item.to);
+                const active = item.exact ? pathname === item.to : pathname.startsWith(item.to);
                 return (
                   <Link
                     key={item.to}
@@ -254,9 +261,7 @@ function SidebarContent({
       <div className="p-4 m-3 rounded-xl border border-border bg-surface-elevated">
         <div className="bc-eyebrow text-muted-foreground">Career Power Index</div>
         <div className="mt-1 flex items-baseline justify-between gap-2">
-          <div className="font-display font-bold text-3xl text-gold tabular-nums">
-            {cpiScore}
-          </div>
+          <div className="font-display font-bold text-3xl text-gold tabular-nums">{cpiScore}</div>
           <div className="text-xs inline-flex items-center gap-1 text-gold font-semibold">
             <Award className="size-3.5" aria-hidden="true" /> Live CPI
           </div>
@@ -301,7 +306,10 @@ function TopBar({
       <div className="px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
         <div className="lg:hidden flex items-center gap-2.5 min-w-0">
           {mobileNav}
-          <Link to="/" className="min-w-0 rounded-lg focus-visible:outline-2 focus-visible:outline-gold">
+          <Link
+            to="/"
+            className="min-w-0 rounded-lg focus-visible:outline-2 focus-visible:outline-gold"
+          >
             <BrandLogo size="sm" />
           </Link>
         </div>
@@ -313,7 +321,10 @@ function TopBar({
             icon={<span className="size-2 rounded-full bg-gold" aria-hidden="true" />}
             label={`LVL ${level}`}
           />
-          <Pill icon={<Zap className="size-3.5 text-gold" aria-hidden="true" />} label={`${xp.toLocaleString()} XP`} />
+          <Pill
+            icon={<Zap className="size-3.5 text-gold" aria-hidden="true" />}
+            label={`${xp.toLocaleString()} XP`}
+          />
           <Link
             to="/store"
             title="Open Coin Store"
@@ -323,7 +334,10 @@ function TopBar({
             <Coins className="size-3.5 text-gold" aria-hidden="true" />
             <span>{coins}</span>
           </Link>
-          <Pill icon={<Flame className="size-3.5 text-gold" aria-hidden="true" />} label={`${streak}d streak`} />
+          <Pill
+            icon={<Flame className="size-3.5 text-gold" aria-hidden="true" />}
+            label={`${streak}d streak`}
+          />
           {streakShields > 0 && (
             <Link
               to="/store"

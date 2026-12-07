@@ -4,6 +4,7 @@ import {
   MAX_JD_TEXT_CHARS,
   MAX_RESUME_TEXT_CHARS,
   MIN_RESUME_TEXT_CHARS,
+  normalizeResumeText,
   RESUME_CRITERIA_META,
   sanitizeResumeErrorMessage,
   type RawResumeQuotaRow,
@@ -26,20 +27,39 @@ export const resumeLayoutMetaSchema = z.object({
   hasVeryLongParagraphs: z.boolean(),
 });
 
-export const resumeCheckInputSchema = z.object({
-  resumeText: z
-    .string()
-    .transform((v) => v.trim())
-    .refine((v) => v.length >= MIN_RESUME_TEXT_CHARS, {
-      message: "Resume text is too short. Please upload a text-selectable PDF resume.",
-    })
-    .transform((v) => (v.length > MAX_RESUME_TEXT_CHARS ? v.slice(0, MAX_RESUME_TEXT_CHARS) : v)),
-  layoutMeta: resumeLayoutMetaSchema,
-  targetCompany: z.string().trim().max(120).optional().nullable(),
-  targetRole: z.string().trim().max(160).optional().nullable(),
-  jdText: z.string().trim().max(MAX_JD_TEXT_CHARS).optional().nullable(),
-  allowCoinSpend: z.boolean().default(false),
-});
+export const resumeCheckInputSchema = z
+  .object({
+    useProfileResume: z.boolean().default(false),
+    resumeText: z
+      .string()
+      .transform((v) => normalizeResumeText(v))
+      .transform((v) => (v.length > MAX_RESUME_TEXT_CHARS ? v.slice(0, MAX_RESUME_TEXT_CHARS) : v))
+      .optional(),
+    layoutMeta: resumeLayoutMetaSchema.optional(),
+    targetCompany: z.string().trim().max(120).optional().nullable(),
+    targetRole: z.string().trim().max(160).optional().nullable(),
+    jdText: z.string().trim().max(MAX_JD_TEXT_CHARS).optional().nullable(),
+    allowCoinSpend: z.boolean().default(false),
+  })
+  .superRefine((val, ctx) => {
+    if (val.useProfileResume) {
+      return;
+    }
+    if (!val.resumeText || val.resumeText.length < MIN_RESUME_TEXT_CHARS) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["resumeText"],
+        message: "Resume text is too short. Please upload a text-selectable PDF resume.",
+      });
+    }
+    if (!val.layoutMeta) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["layoutMeta"],
+        message: "Resume layout metadata is required.",
+      });
+    }
+  });
 
 export type ResumeCheckInput = z.infer<typeof resumeCheckInputSchema>;
 

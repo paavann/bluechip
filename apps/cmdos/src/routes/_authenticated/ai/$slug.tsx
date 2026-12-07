@@ -21,6 +21,9 @@ export const Route = createFileRoute("/_authenticated/ai/$slug")({
     if (params.slug === "resume-reviewer") {
       throw redirect({ to: "/resume-studio" });
     }
+    if (params.slug === "moonlight-coach") {
+      throw redirect({ to: "/moonlight", search: { tab: "chat" } });
+    }
   },
   head: ({ params }) => {
     const c = getCopilot(params.slug);
@@ -127,7 +130,10 @@ function CopilotChat() {
       }
 
       if (newConvId && !conversationId) setConversationId(newConvId);
-      setMessages((m) => [...m, { id: `a-${Date.now()}`, role: "assistant", content: assistantText }]);
+      setMessages((m) => [
+        ...m,
+        { id: `a-${Date.now()}`, role: "assistant", content: assistantText },
+      ]);
       setStreamBuf("");
       qc.invalidateQueries({ queryKey: ["ai-conversations", slug] });
     } catch (e: any) {
@@ -155,25 +161,43 @@ function CopilotChat() {
     <div className="max-w-7xl mx-auto px-6 py-6 flex gap-6 h-[calc(100vh-5rem)]">
       {/* Sidebar */}
       <aside className="hidden lg:flex w-72 flex-col gap-3 shrink-0">
-        <Link to="/ai" className="bc-eyebrow text-muted-foreground hover:text-foreground inline-flex items-center gap-2">
+        <Link
+          to="/ai"
+          className="bc-eyebrow text-muted-foreground hover:text-foreground inline-flex items-center gap-2"
+        >
           <ArrowLeft className="size-3" /> AI Hub
         </Link>
-        <button type="button" onClick={newChat} className="bc-btn-motion bc-btn-gold rounded-lg py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer">
+        <button
+          type="button"
+          onClick={newChat}
+          className="bc-btn-motion bc-btn-gold rounded-lg py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
+        >
           <Plus className="size-4" /> New conversation
         </button>
         <div className="bc-eyebrow text-muted-foreground mt-2">History</div>
         <div className="flex-1 overflow-y-auto space-y-1 pr-1">
           {(convQuery.data ?? []).map((c: any) => (
-            <div key={c.id} className={`group flex items-center gap-2 rounded-lg px-3 py-2 text-sm cursor-pointer border ${c.id === conversationId ? "bg-royal/15 border-royal/40 text-foreground" : "border-transparent hover:bg-surface-elevated text-muted-foreground"}`}
-              onClick={() => setConversationId(c.id)}>
+            <div
+              key={c.id}
+              className={`group flex items-center gap-2 rounded-lg px-3 py-2 text-sm cursor-pointer border ${c.id === conversationId ? "bg-royal/15 border-royal/40 text-foreground" : "border-transparent hover:bg-surface-elevated text-muted-foreground"}`}
+              onClick={() => setConversationId(c.id)}
+            >
               <span className="flex-1 truncate">{c.title}</span>
-              <button onClick={(e) => { e.stopPropagation(); removeConv(c.id); }} className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  removeConv(c.id);
+                }}
+                className="opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive"
+              >
                 <Trash2 className="size-3" />
               </button>
             </div>
           ))}
           {(convQuery.data ?? []).length === 0 && (
-            <div className="text-xs text-muted-foreground italic px-3 py-2">No conversations yet.</div>
+            <div className="text-xs text-muted-foreground italic px-3 py-2">
+              No conversations yet.
+            </div>
           )}
         </div>
       </aside>
@@ -193,7 +217,9 @@ function CopilotChat() {
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-6">
           {messages.length === 0 && !streamBuf && (
             <div className="text-center text-muted-foreground mt-20">
-              <p className="text-sm">Start the conversation. {copilot.name} is calibrated and ready.</p>
+              <p className="text-sm">
+                Start the conversation. {copilot.name} is calibrated and ready.
+              </p>
             </div>
           )}
           {messages.map((m) => (
@@ -203,7 +229,10 @@ function CopilotChat() {
         </div>
 
         <form
-          onSubmit={(e) => { e.preventDefault(); send(); }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            send();
+          }}
           className="border-t border-border p-4 flex gap-3"
         >
           <input
@@ -226,11 +255,21 @@ function CopilotChat() {
   );
 }
 
-function MessageBubble({ role, content, streaming }: { role: string; content: string; streaming?: boolean }) {
+function MessageBubble({
+  role,
+  content,
+  streaming,
+}: {
+  role: string;
+  content: string;
+  streaming?: boolean;
+}) {
   const isUser = role === "user";
   return (
     <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
-      <div className={`max-w-[80%] rounded-xl px-5 py-3 ${isUser ? "bg-surface-elevated border border-gold/45 text-foreground" : "bg-surface border border-border text-foreground"}`}>
+      <div
+        className={`max-w-[80%] rounded-xl px-5 py-3 ${isUser ? "bg-surface-elevated border border-gold/45 text-foreground" : "bg-surface border border-border text-foreground"}`}
+      >
         {isUser ? (
           <p className="text-sm whitespace-pre-wrap">{content}</p>
         ) : (

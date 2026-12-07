@@ -1,5 +1,5 @@
 export const PRIVACY_GUARANTEE_TEXT =
-  "Zero-Storage Privacy Guarantee: Your resume is processed in temporary memory and is never stored on our servers. Your data is discarded immediately after analysis.";
+  "Opt-in Profile Resume enabled: Load your saved Profile Resume in one click, or upload any PDF for an ad-hoc check without overwriting your Profile unless you choose to save it.";
 
 export const FREE_DAILY_RESUME_CHECKS_LIMIT = 2;
 export const EXTRA_RESUME_CHECK_COIN_COST = 50;

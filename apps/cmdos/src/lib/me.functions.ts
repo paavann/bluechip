@@ -63,6 +63,13 @@ export type MeData = {
     completed_at: string | null;
   }>;
   goalCompletionsToday: string[];
+  savedResume: {
+    fileName: string;
+    pageCount: number;
+    wordCount: number;
+    headline: string;
+    updatedAt: string;
+  } | null;
   isAdmin: boolean;
 };
 
@@ -82,13 +89,15 @@ export const getMe = createServerFn({ method: "GET" })
       : null;
 
     const todayIso = getIstDateIso();
-    const [profileRes, scoresRes, missionsRes, rolesRes, goalDoneRes, dailyRewards] =
+    const [profileRes, scoresRes, missionsRes, rolesRes, goalDoneRes, dailyRewards, resumeRes] =
       await Promise.all([
         supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
         supabase.from("career_scores").select("*").eq("user_id", userId).maybeSingle(),
         supabase
           .from("user_missions")
-          .select("id, status, completed_at, mission:missions(id, title, description, xp_reward, coin_reward, category, active)")
+          .select(
+            "id, status, completed_at, mission:missions(id, title, description, xp_reward, coin_reward, category, active)",
+          )
           .eq("user_id", userId),
         supabase.from("user_roles").select("role").eq("user_id", userId),
         supabase
@@ -97,6 +106,11 @@ export const getMe = createServerFn({ method: "GET" })
           .eq("user_id", userId)
           .eq("completed_on", todayIso),
         fetchDailyRewardStatusForUser(userId),
+        supabase
+          .from("member_resumes")
+          .select("file_name, page_count, word_count, structured_summary, updated_at")
+          .eq("user_id", userId)
+          .maybeSingle(),
       ]);
 
     const profile = (profileRes.data ?? {
@@ -116,7 +130,12 @@ export const getMe = createServerFn({ method: "GET" })
       cpi_score: 0,
     }) as any;
     const scores = scoresRes.data ?? {
-      clarity: 0, authority: 0, reach: 0, evidence: 0, energy: 0, revenue: 0,
+      clarity: 0,
+      authority: 0,
+      reach: 0,
+      evidence: 0,
+      energy: 0,
+      revenue: 0,
     };
     const missions = (missionsRes.data ?? [])
       .filter((m: any) => m.mission && m.mission.active)
@@ -132,6 +151,22 @@ export const getMe = createServerFn({ method: "GET" })
         completed_at: m.completed_at,
       }));
     const isAdmin = (rolesRes.data ?? []).some((r: any) => r.role === "admin");
+    const rawResume = resumeRes.data;
+    const rawSummary =
+      rawResume &&
+      typeof rawResume.structured_summary === "object" &&
+      rawResume.structured_summary !== null
+        ? (rawResume.structured_summary as Record<string, unknown>)
+        : null;
+    const savedResume = rawResume
+      ? {
+          fileName: rawResume.file_name,
+          pageCount: rawResume.page_count,
+          wordCount: rawResume.word_count,
+          headline: typeof rawSummary?.headline === "string" ? rawSummary.headline : "",
+          updatedAt: rawResume.updated_at,
+        }
+      : null;
 
     return {
       profile: {
@@ -176,6 +211,7 @@ export const getMe = createServerFn({ method: "GET" })
       checkedPillars: normalizeCheckedPillars((scores as any).checked_pillars),
       missions,
       goalCompletionsToday: (goalDoneRes.data ?? []).map((r: any) => r.mission_slug),
+      savedResume,
       isAdmin,
     };
   });
@@ -209,22 +245,24 @@ export const completeMission = createServerFn({ method: "POST" })
 export const updateProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
-    z.object({
-      display_name: z.string().trim().min(1).max(80).optional(),
-      headline: z.string().trim().max(160).optional(),
-      avatar_url: z.string().url().max(500).optional().nullable(),
-      first_name: z.string().trim().max(80).optional(),
-      last_name: z.string().trim().max(80).optional(),
-      job_title: z.string().trim().max(120).optional(),
-      industry: z.string().trim().max(80).optional(),
-      current_company: z.string().trim().max(120).optional(),
-      city: z.string().trim().max(120).optional(),
-      years_experience: z.number().int().min(0).max(80).optional().nullable(),
-      linkedin_url: z.string().trim().url().max(300).optional().or(z.literal("")),
-      target_role: z.string().trim().max(160).optional(),
-      primary_goal: z.string().trim().max(80).optional(),
-      target_timeline: z.string().trim().max(40).optional(),
-    }).parse(d),
+    z
+      .object({
+        display_name: z.string().trim().min(1).max(80).optional(),
+        headline: z.string().trim().max(160).optional(),
+        avatar_url: z.string().url().max(500).optional().nullable(),
+        first_name: z.string().trim().max(80).optional(),
+        last_name: z.string().trim().max(80).optional(),
+        job_title: z.string().trim().max(120).optional(),
+        industry: z.string().trim().max(80).optional(),
+        current_company: z.string().trim().max(120).optional(),
+        city: z.string().trim().max(120).optional(),
+        years_experience: z.number().int().min(0).max(80).optional().nullable(),
+        linkedin_url: z.string().trim().url().max(300).optional().or(z.literal("")),
+        target_role: z.string().trim().max(160).optional(),
+        primary_goal: z.string().trim().max(80).optional(),
+        target_timeline: z.string().trim().max(40).optional(),
+      })
+      .parse(d),
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
@@ -243,36 +281,26 @@ export const getProfileStats = createServerFn({ method: "GET" })
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
     const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString();
 
-    const [xpRes, missionsRes, coursesRes, aiRes, proofsRes, jobsRes, reviewsRes] = await Promise.all([
-      supabase
-        .from("xp_events")
-        .select("amount, coins_delta, event_kind, source, created_at")
-        .eq("user_id", userId)
-        .gte("created_at", lastMonthStart),
-      supabase
-        .from("user_missions")
-        .select("status, completed_at")
-        .eq("user_id", userId),
-      supabase
-        .from("user_courses")
-        .select("course_slug, completed_modules, course_completed_at"),
-      supabase
-        .from("ai_conversations")
-        .select("copilot_slug")
-        .eq("user_id", userId),
-      supabase
-        .from("career_proofs")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", userId),
-      supabase
-        .from("jobs")
-        .select("stage, xp_awarded_stages")
-        .eq("user_id", userId),
-      supabase
-        .from("weekly_reviews")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", userId),
-    ]);
+    const [xpRes, missionsRes, coursesRes, aiRes, proofsRes, jobsRes, reviewsRes] =
+      await Promise.all([
+        supabase
+          .from("xp_events")
+          .select("amount, coins_delta, event_kind, source, created_at")
+          .eq("user_id", userId)
+          .gte("created_at", lastMonthStart),
+        supabase.from("user_missions").select("status, completed_at").eq("user_id", userId),
+        supabase.from("user_courses").select("course_slug, completed_modules, course_completed_at"),
+        supabase.from("ai_conversations").select("copilot_slug").eq("user_id", userId),
+        supabase
+          .from("career_proofs")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", userId),
+        supabase.from("jobs").select("stage, xp_awarded_stages").eq("user_id", userId),
+        supabase
+          .from("weekly_reviews")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", userId),
+      ]);
 
     const xpEvents = xpRes.data ?? [];
     const earnedOnly = xpEvents.filter(
@@ -403,7 +431,10 @@ export const completeOnboarding = createServerFn({ method: "POST" })
 
     const { error: sErr } = await supabaseAdmin
       .from("career_scores")
-      .upsert({ user_id: userId, ...baseline, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+      .upsert(
+        { user_id: userId, ...baseline, updated_at: new Date().toISOString() },
+        { onConflict: "user_id" },
+      );
     if (sErr) throw new Error(sErr.message);
 
     return { ok: true, baseline, cpi };
@@ -411,7 +442,14 @@ export const completeOnboarding = createServerFn({ method: "POST" })
 
 export const completeGoalMission = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ slug: z.string().min(1).max(80), cadence: z.enum(["daily", "weekly"]).default("daily") }).parse(d))
+  .inputValidator((d) =>
+    z
+      .object({
+        slug: z.string().min(1).max(80),
+        cadence: z.enum(["daily", "weekly"]).default("daily"),
+      })
+      .parse(d),
+  )
   .handler(async ({ data, context }) => {
     const { userId } = context;
     const { GOAL_TRACKS } = await import("@bluechip/shared/goal-tracks");
@@ -422,7 +460,8 @@ export const completeGoalMission = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@bluechip/supabase/server");
     const todayIso = getIstDateIso();
     const weekStart = getIstWeekStartIso();
-    const completionSlug = data.cadence === "weekly" ? `${mission.slug}:weekly:${weekStart}` : mission.slug;
+    const completionSlug =
+      data.cadence === "weekly" ? `${mission.slug}:weekly:${weekStart}` : mission.slug;
 
     if (data.cadence === "weekly") {
       const { count, error: lookupError } = await supabaseAdmin
@@ -436,7 +475,12 @@ export const completeGoalMission = createServerFn({ method: "POST" })
 
     const { error: insErr } = await supabaseAdmin
       .from("goal_mission_completions")
-      .insert({ user_id: userId, mission_slug: completionSlug, completed_on: todayIso, xp_awarded: 0 });
+      .insert({
+        user_id: userId,
+        mission_slug: completionSlug,
+        completed_on: todayIso,
+        xp_awarded: 0,
+      });
     if (insErr) {
       // duplicate -> already done today
       if ((insErr as any).code === "23505") return { alreadyDone: true, xp: 0, coins: 0 };
@@ -445,6 +489,3 @@ export const completeGoalMission = createServerFn({ method: "POST" })
 
     return { alreadyDone: false, xp: 0, coins: 0 };
   });
-
-
-

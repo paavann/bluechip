@@ -1,5 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
-import type { ResumeAnalysisResult, ResumeQuotaStatus } from "@bluechip/shared/resume-studio";
+import {
+  analyzeTextStructure,
+  MAX_RESUME_TEXT_CHARS,
+  MIN_RESUME_TEXT_CHARS,
+  normalizeResumeText,
+  type ResumeAnalysisResult,
+  type ResumeLayoutMeta,
+  type ResumeQuotaStatus,
+} from "@bluechip/shared/resume-studio";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { generateAiObject } from "./ai-provider.server";
 import {
@@ -11,6 +19,7 @@ import {
   normalizeResumeAnalysisResult,
   resumeCheckAiOutputSchema,
   resumeCheckInputSchema,
+  resumeLayoutMetaSchema,
   type NonSensitiveProfileContext,
 } from "./resume-studio-helpers";
 
@@ -54,6 +63,45 @@ export const analyzeResumeCheck = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@bluechip/supabase/server");
     const { userId } = context;
 
+    let resolvedResumeText = data.resumeText ?? "";
+    let resolvedLayoutMeta: ResumeLayoutMeta | undefined = data.layoutMeta;
+
+    if (data.useProfileResume) {
+      const { data: savedResumeRow, error: resumeErr } = await supabaseAdmin
+        .from("member_resumes")
+        .select("extracted_text, layout_meta, page_count")
+        .eq("user_id", userId)
+        .maybeSingle();
+
+      if (resumeErr) {
+        throw new Error(resumeErr.message);
+      }
+      if (!savedResumeRow) {
+        throw new Error(
+          "No saved Profile Resume found. Attach your resume on Profile or drop a PDF here.",
+        );
+      }
+      resolvedResumeText = normalizeResumeText(savedResumeRow.extracted_text).slice(
+        0,
+        MAX_RESUME_TEXT_CHARS,
+      );
+      if (resolvedResumeText.length < MIN_RESUME_TEXT_CHARS) {
+        throw new Error(
+          "Your saved Profile Resume did not contain enough readable text. Please replace it with a text-selectable PDF.",
+        );
+      }
+      const parsedLayout = resumeLayoutMetaSchema.safeParse(savedResumeRow.layout_meta);
+      resolvedLayoutMeta = parsedLayout.success
+        ? parsedLayout.data
+        : analyzeTextStructure(resolvedResumeText, savedResumeRow.page_count);
+    }
+
+    if (!resolvedLayoutMeta || resolvedResumeText.length < MIN_RESUME_TEXT_CHARS) {
+      throw new Error("Resume text is too short. Please upload a text-selectable PDF resume.");
+    }
+
+    const safeInputForErrors = { resumeText: resolvedResumeText, jdText: data.jdText };
+
     const { data: reserveRows, error: reserveError } = await supabaseAdmin.rpc(
       "reserve_resume_check_slot",
       {
@@ -63,7 +111,7 @@ export const analyzeResumeCheck = createServerFn({ method: "POST" })
     );
 
     if (reserveError) {
-      throw buildSafeAnalysisError(reserveError, data);
+      throw buildSafeAnalysisError(reserveError, safeInputForErrors);
     }
 
     const reservation = Array.isArray(reserveRows) ? reserveRows[0] : null;
@@ -103,8 +151,8 @@ export const analyzeResumeCheck = createServerFn({ method: "POST" })
         : null;
 
       const { system, prompt, hasJobContext } = buildResumeAnalysisPrompts({
-        resumeText: data.resumeText,
-        layoutMeta: data.layoutMeta,
+        resumeText: resolvedResumeText,
+        layoutMeta: resolvedLayoutMeta,
         profileContext,
         targetCompany: data.targetCompany,
         targetRole: data.targetRole,
@@ -161,6 +209,6 @@ export const analyzeResumeCheck = createServerFn({ method: "POST" })
         // Ignore rollback telemetry failure so the sanitized primary error surfaces.
       }
 
-      throw buildSafeAnalysisError(err, data);
+      throw buildSafeAnalysisError(err, safeInputForErrors);
     }
   });

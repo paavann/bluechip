@@ -15,6 +15,7 @@ import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedStoreRouteImport } from './routes/_authenticated/store'
 import { Route as AuthenticatedResumeStudioRouteImport } from './routes/_authenticated/resume-studio'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as AuthenticatedMoonlightRouteImport } from './routes/_authenticated/moonlight'
 import { Route as AuthenticatedMissionsRouteImport } from './routes/_authenticated/missions'
 import { Route as AuthenticatedJourneyRouteImport } from './routes/_authenticated/journey'
 import { Route as AuthenticatedJobsRouteImport } from './routes/_authenticated/jobs'
@@ -59,6 +60,11 @@ const AuthenticatedResumeStudioRoute =
 const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedMoonlightRoute = AuthenticatedMoonlightRouteImport.update({
+  id: '/moonlight',
+  path: '/moonlight',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedMissionsRoute = AuthenticatedMissionsRouteImport.update({
@@ -149,6 +155,7 @@ export interface FileRoutesByFullPath {
   '/jobs': typeof AuthenticatedJobsRoute
   '/journey': typeof AuthenticatedJourneyRoute
   '/missions': typeof AuthenticatedMissionsRoute
+  '/moonlight': typeof AuthenticatedMoonlightRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/resume-studio': typeof AuthenticatedResumeStudioRoute
   '/store': typeof AuthenticatedStoreRoute
@@ -169,6 +176,7 @@ export interface FileRoutesByTo {
   '/jobs': typeof AuthenticatedJobsRoute
   '/journey': typeof AuthenticatedJourneyRoute
   '/missions': typeof AuthenticatedMissionsRoute
+  '/moonlight': typeof AuthenticatedMoonlightRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/resume-studio': typeof AuthenticatedResumeStudioRoute
   '/store': typeof AuthenticatedStoreRoute
@@ -193,6 +201,7 @@ export interface FileRoutesById {
   '/_authenticated/jobs': typeof AuthenticatedJobsRoute
   '/_authenticated/journey': typeof AuthenticatedJourneyRoute
   '/_authenticated/missions': typeof AuthenticatedMissionsRoute
+  '/_authenticated/moonlight': typeof AuthenticatedMoonlightRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/resume-studio': typeof AuthenticatedResumeStudioRoute
   '/_authenticated/store': typeof AuthenticatedStoreRoute
@@ -218,6 +227,7 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/journey'
     | '/missions'
+    | '/moonlight'
     | '/profile'
     | '/resume-studio'
     | '/store'
@@ -238,6 +248,7 @@ export interface FileRouteTypes {
     | '/jobs'
     | '/journey'
     | '/missions'
+    | '/moonlight'
     | '/profile'
     | '/resume-studio'
     | '/store'
@@ -261,6 +272,7 @@ export interface FileRouteTypes {
     | '/_authenticated/jobs'
     | '/_authenticated/journey'
     | '/_authenticated/missions'
+    | '/_authenticated/moonlight'
     | '/_authenticated/profile'
     | '/_authenticated/resume-studio'
     | '/_authenticated/store'
@@ -325,6 +337,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof AuthenticatedProfileRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/moonlight': {
+      id: '/_authenticated/moonlight'
+      path: '/moonlight'
+      fullPath: '/moonlight'
+      preLoaderRoute: typeof AuthenticatedMoonlightRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/missions': {
@@ -469,6 +488,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedJobsRoute: typeof AuthenticatedJobsRoute
   AuthenticatedJourneyRoute: typeof AuthenticatedJourneyRoute
   AuthenticatedMissionsRoute: typeof AuthenticatedMissionsRoute
+  AuthenticatedMoonlightRoute: typeof AuthenticatedMoonlightRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedResumeStudioRoute: typeof AuthenticatedResumeStudioRoute
   AuthenticatedStoreRoute: typeof AuthenticatedStoreRoute
@@ -485,6 +505,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedJobsRoute: AuthenticatedJobsRoute,
   AuthenticatedJourneyRoute: AuthenticatedJourneyRoute,
   AuthenticatedMissionsRoute: AuthenticatedMissionsRoute,
+  AuthenticatedMoonlightRoute: AuthenticatedMoonlightRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedResumeStudioRoute: AuthenticatedResumeStudioRoute,
   AuthenticatedStoreRoute: AuthenticatedStoreRoute,

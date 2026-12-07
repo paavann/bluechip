@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createSupabaseUserClient } from "@bluechip/supabase/server";
 import { getCopilot } from "@bluechip/shared/copilots";
-import {
-  MEMBERSHIP_ERROR_CODES,
-  parseMembershipLockReason,
-} from "@bluechip/shared/membership";
+import { MEMBERSHIP_ERROR_CODES, parseMembershipLockReason } from "@bluechip/shared/membership";
+import { formatProfileResumePromptContext } from "@bluechip/shared/profile-resume";
+import { buildMoonlightCoachContextBlock } from "@bluechip/shared/moonlight";
+import { parseStoredProfileResumeMeta } from "@/lib/profile-resume-helpers";
+import { loadMoonlightTelemetry } from "@/lib/moonlight.functions";
+import { mapDbOpportunityRow } from "@/lib/moonlight-helpers";
 import {
   AiConfigurationError,
   AiRateLimitError,
@@ -42,9 +44,7 @@ export const Route = createFileRoute("/api/ai/chat")({
           const reason = parseMembershipLockReason(err);
           if (reason) {
             const code =
-              reason === "expired"
-                ? MEMBERSHIP_ERROR_CODES.EXPIRED
-                : MEMBERSHIP_ERROR_CODES.PAUSED;
+              reason === "expired" ? MEMBERSHIP_ERROR_CODES.EXPIRED : MEMBERSHIP_ERROR_CODES.PAUSED;
             return new Response(JSON.stringify({ error: code, reason }), {
               status: 403,
               headers: { "Content-Type": "application/json" },
@@ -53,7 +53,12 @@ export const Route = createFileRoute("/api/ai/chat")({
           throw err;
         }
 
-        let body: { copilotSlug?: string; conversationId?: string; message?: string };
+        let body: {
+          copilotSlug?: string;
+          conversationId?: string;
+          message?: string;
+          moonlightOpportunityId?: string;
+        };
         try {
           body = await request.json();
         } catch {
@@ -62,7 +67,15 @@ export const Route = createFileRoute("/api/ai/chat")({
 
         const copilotSlug = String(body.copilotSlug || "");
         const message = String(body.message || "").trim();
-        if (!message || message.length > 8000) return new Response("Invalid message", { status: 400 });
+        const moonlightOpportunityId =
+          typeof body.moonlightOpportunityId === "string" &&
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+            body.moonlightOpportunityId.trim(),
+          )
+            ? body.moonlightOpportunityId.trim()
+            : null;
+        if (!message || message.length > 8000)
+          return new Response("Invalid message", { status: 400 });
 
         const copilot = getCopilot(copilotSlug);
         if (!copilot) return new Response("Unknown copilot", { status: 404 });
@@ -75,11 +88,12 @@ export const Route = createFileRoute("/api/ai/chat")({
             .insert({ user_id: userId, copilot_slug: copilotSlug, title: message.slice(0, 60) })
             .select("id")
             .single();
-          if (convErr || !conv) return new Response("Failed to create conversation", { status: 500 });
+          if (convErr || !conv)
+            return new Response("Failed to create conversation", { status: 500 });
           conversationId = conv.id;
         }
 
-        // Load prior messages
+        // Load prior messages + optional saved profile resume / Moonlight context
         const { data: prior } = await supabase
           .from("ai_messages")
           .select("role, content")
@@ -95,6 +109,90 @@ export const Route = createFileRoute("/api/ai/chat")({
           content: message,
         });
 
+        let systemPrompt = copilot.systemPrompt;
+        if (copilotSlug === "moonlight-coach") {
+          const [{ ctx, resumeMeta }, oppRes, runsRes] = await Promise.all([
+            loadMoonlightTelemetry(supabase, userId),
+            moonlightOpportunityId
+              ? supabase
+                  .from("moonlight_opportunities")
+                  .select("*")
+                  .eq("id", moonlightOpportunityId)
+                  .eq("user_id", userId)
+                  .maybeSingle()
+              : Promise.resolve({ data: null, error: null }),
+            supabase
+              .from("moonlight_service_runs")
+              .select("service_slug, output_payload, created_at")
+              .eq("user_id", userId)
+              .order("created_at", { ascending: false })
+              .limit(3),
+          ]);
+
+          const activeOpp = oppRes.data ? mapDbOpportunityRow(oppRes.data) : null;
+          const resumeSummaryText = resumeMeta
+            ? formatProfileResumePromptContext(resumeMeta.structuredSummary, {
+                redactedText: ctx.resume?.redactedText,
+                maxTextChars: 4500,
+              })
+            : null;
+          const recentServicesSummary = (runsRes.data ?? []).map(
+            (r) => `${r.service_slug}: ${JSON.stringify(r.output_payload).slice(0, 260)}`,
+          );
+
+          const moonlightBlock = buildMoonlightCoachContextBlock({
+            calibration: ctx.calibration,
+            careerProfile: {
+              jobTitle: ctx.profile.jobTitle,
+              industry: ctx.profile.industry,
+              yearsExperience: ctx.profile.yearsExperience,
+              city: ctx.profile.city,
+              cpiScore: ctx.cpiScore,
+              scores: ctx.scores,
+            },
+            resumeSummaryText,
+            proofTitles: ctx.proofs.map((p) => p.title),
+            activeOpportunity: activeOpp,
+            recentServicesSummary,
+          });
+          systemPrompt = `${systemPrompt}\n\n${moonlightBlock}`;
+        } else {
+          const [{ data: resumeRow }, { data: profileRow }] = await Promise.all([
+            supabase
+              .from("member_resumes")
+              .select(
+                "file_name, file_size_bytes, page_count, word_count, structured_summary, summary_status, updated_at",
+              )
+              .eq("user_id", userId)
+              .maybeSingle(),
+            supabase
+              .from("profiles")
+              .select("job_title, industry, years_experience, target_role, primary_goal")
+              .eq("id", userId)
+              .maybeSingle(),
+          ]);
+
+          const contextSections: string[] = [];
+          if (profileRow) {
+            contextSections.push(
+              `Member Profile: role=${profileRow.job_title ?? "unset"}, industry=${profileRow.industry ?? "unset"}, yoe=${profileRow.years_experience ?? "unset"}, target=${profileRow.target_role ?? "unset"}, goal=${profileRow.primary_goal ?? "unset"}`,
+            );
+          }
+          if (resumeRow) {
+            const meta = parseStoredProfileResumeMeta(resumeRow, {
+              jobTitle: profileRow?.job_title ?? null,
+              industry: profileRow?.industry ?? null,
+              yearsExperience: profileRow?.years_experience ?? null,
+            });
+            contextSections.push(
+              `Saved Profile Resume (${meta.fileName}):\n${formatProfileResumePromptContext(meta.structuredSummary)}`,
+            );
+          }
+          if (contextSections.length > 0) {
+            systemPrompt = `${systemPrompt}\n\n=== MEMBER CAREER CONTEXT (USE ONLY VERIFIED FACTS; DO NOT INVENT CREDENTIALS) ===\n${contextSections.join("\n\n")}`;
+          }
+        }
+
         const conversationMessages = [
           ...(prior || []).map((m) => ({
             role: (m.role === "assistant" ? "assistant" : "user") as "user" | "assistant",
@@ -106,7 +204,7 @@ export const Route = createFileRoute("/api/ai/chat")({
         let aiStream: ReturnType<typeof streamAiMessages>;
         try {
           aiStream = streamAiMessages({
-            system: copilot.systemPrompt,
+            system: systemPrompt,
             messages: conversationMessages,
           });
         } catch (err) {

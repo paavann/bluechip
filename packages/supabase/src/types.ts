@@ -701,6 +701,51 @@ export type Database = {
         }
         Relationships: []
       }
+      member_resumes: {
+        Row: {
+          created_at: string
+          extracted_text: string
+          file_name: string
+          file_size_bytes: number
+          layout_meta: Json
+          page_count: number
+          storage_path: string
+          structured_summary: Json
+          summary_status: string
+          updated_at: string
+          user_id: string
+          word_count: number
+        }
+        Insert: {
+          created_at?: string
+          extracted_text: string
+          file_name: string
+          file_size_bytes: number
+          layout_meta?: Json
+          page_count?: number
+          storage_path: string
+          structured_summary?: Json
+          summary_status?: string
+          updated_at?: string
+          user_id: string
+          word_count?: number
+        }
+        Update: {
+          created_at?: string
+          extracted_text?: string
+          file_name?: string
+          file_size_bytes?: number
+          layout_meta?: Json
+          page_count?: number
+          storage_path?: string
+          structured_summary?: Json
+          summary_status?: string
+          updated_at?: string
+          user_id?: string
+          word_count?: number
+        }
+        Relationships: []
+      }
       members: {
         Row: {
           access_code_hash: string
@@ -775,6 +820,146 @@ export type Database = {
           xp_reward?: number
         }
         Relationships: []
+      }
+      moonlight_opportunities: {
+        Row: {
+          batch_id: string
+          category: string
+          conflict_risk: string
+          created_at: string
+          est_hourly_inr: number
+          est_monthly_max_inr: number
+          est_monthly_min_inr: number
+          fit_rationale: string
+          hours_per_week: number
+          id: string
+          is_saved: boolean
+          resume_signals: string[]
+          sprint_steps: Json
+          tagline: string
+          time_to_first_rupee: string
+          title: string
+          updated_at: string
+          user_id: string
+          visibility_fit: string
+        }
+        Insert: {
+          batch_id: string
+          category: string
+          conflict_risk?: string
+          created_at?: string
+          est_hourly_inr?: number
+          est_monthly_max_inr?: number
+          est_monthly_min_inr?: number
+          fit_rationale?: string
+          hours_per_week?: number
+          id?: string
+          is_saved?: boolean
+          resume_signals?: string[]
+          sprint_steps?: Json
+          tagline?: string
+          time_to_first_rupee?: string
+          title: string
+          updated_at?: string
+          user_id: string
+          visibility_fit?: string
+        }
+        Update: {
+          batch_id?: string
+          category?: string
+          conflict_risk?: string
+          created_at?: string
+          est_hourly_inr?: number
+          est_monthly_max_inr?: number
+          est_monthly_min_inr?: number
+          fit_rationale?: string
+          hours_per_week?: number
+          id?: string
+          is_saved?: boolean
+          resume_signals?: string[]
+          sprint_steps?: Json
+          tagline?: string
+          time_to_first_rupee?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+          visibility_fit?: string
+        }
+        Relationships: []
+      }
+      moonlight_profiles: {
+        Row: {
+          additional_notes: string
+          created_at: string
+          day_job_constraints: string
+          monthly_target_inr: number | null
+          preferred_formats: string[]
+          updated_at: string
+          user_id: string
+          visibility_mode: string
+          weekly_hours: number
+        }
+        Insert: {
+          additional_notes?: string
+          created_at?: string
+          day_job_constraints?: string
+          monthly_target_inr?: number | null
+          preferred_formats?: string[]
+          updated_at?: string
+          user_id: string
+          visibility_mode?: string
+          weekly_hours?: number
+        }
+        Update: {
+          additional_notes?: string
+          created_at?: string
+          day_job_constraints?: string
+          monthly_target_inr?: number | null
+          preferred_formats?: string[]
+          updated_at?: string
+          user_id?: string
+          visibility_mode?: string
+          weekly_hours?: number
+        }
+        Relationships: []
+      }
+      moonlight_service_runs: {
+        Row: {
+          created_at: string
+          id: string
+          input_payload: Json
+          opportunity_id: string | null
+          output_payload: Json
+          service_slug: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          input_payload?: Json
+          opportunity_id?: string | null
+          output_payload?: Json
+          service_slug: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          input_payload?: Json
+          opportunity_id?: string | null
+          output_payload?: Json
+          service_slug?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "moonlight_service_runs_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "moonlight_opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {

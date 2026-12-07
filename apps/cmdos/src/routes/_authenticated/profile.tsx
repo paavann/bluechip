@@ -28,6 +28,7 @@ import {
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { useMe } from "@/components/layout/AppShell";
+import { ProfileResumeCard } from "@/components/profile/ProfileResumeCard";
 import { getProfileStats, updateProfile } from "@/lib/me.functions";
 import { listTransactions, type TransactionListItem } from "@/lib/rewards.functions";
 import { COURSES } from "@bluechip/shared/courses";
@@ -138,10 +139,11 @@ function Profile() {
 
         <TabsContent value="overview" className="mt-0 space-y-8">
           <CpiBreakdown cpi={data.profile.cpi_score} scores={data.scores} />
+          <ProfileResumeCard userId={data.profile.id} variant="full" />
           <ProgressTracker stats={stats} />
           <AchievementsGrid profile={data.profile} scores={data.scores} stats={stats} />
           <EditableProfile profile={data.profile} />
-          <QuickLinks linkedinUrl={data.profile.linkedin_url} />
+          <QuickLinks linkedinUrl={data.profile.linkedin_url} savedResume={data.savedResume} />
         </TabsContent>
 
         <TabsContent value="history" className="mt-0">
@@ -167,7 +169,9 @@ function IdentityCard({ p }: { p: MeProfile }) {
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold/15 border border-gold/40 bc-eyebrow text-gold mb-3">
             <Award className="size-3" /> BlueChip Member
           </div>
-          <h1 className="font-display font-bold text-3xl sm:text-4xl tracking-tight">{p.display_name}</h1>
+          <h1 className="font-display font-bold text-3xl sm:text-4xl tracking-tight">
+            {p.display_name}
+          </h1>
           <p className="text-muted-foreground mt-1.5 text-sm">
             {p.job_title ? `${p.job_title}` : "Add your current role"}
             {p.industry ? ` · ${p.industry}` : ""}
@@ -233,9 +237,7 @@ function CpiBreakdown({ cpi, scores }: { cpi: number; scores: MeScores }) {
           <RadarChart entries={entries} />
           <div className="mt-4 text-center">
             <div className="font-display font-bold text-5xl text-gold tabular-nums">{cpi}</div>
-            <div className="bc-eyebrow text-muted-foreground mt-1">
-              Overall CPI Score
-            </div>
+            <div className="bc-eyebrow text-muted-foreground mt-1">Overall CPI Score</div>
           </div>
         </div>
         <div className="space-y-3.5">
@@ -398,9 +400,7 @@ function ProgressTracker({ stats }: { stats: ProfileStatsData | undefined }) {
 
       {inProgress.length > 0 && (
         <div className="mt-6 space-y-3">
-          <div className="bc-eyebrow text-muted-foreground">
-            In-progress courses
-          </div>
+          <div className="bc-eyebrow text-muted-foreground">In-progress courses</div>
           {inProgress.map((c) => {
             const course = COURSES.find((x) => x.slug === c.slug);
             if (!course) return null;
@@ -772,7 +772,13 @@ function SelectField({
 /* ---------- 6. Quick Links ---------- */
 type QuickLinkRoute = "/courses" | "/jobs" | "/store" | "/resume-studio";
 
-function QuickLinks({ linkedinUrl }: { linkedinUrl: string | null }) {
+function QuickLinks({
+  linkedinUrl,
+  savedResume,
+}: {
+  linkedinUrl: string | null;
+  savedResume: MeData["savedResume"];
+}) {
   return (
     <div className="bc-card rounded-xl p-6 md:p-8">
       <SectionHeader eyebrow="Shortcuts" title="Quick links" />
@@ -780,7 +786,7 @@ function QuickLinks({ linkedinUrl }: { linkedinUrl: string | null }) {
         <QuickBtn
           icon={<FileText className="size-4" />}
           label="My Resume"
-          sub="Private PDF check"
+          sub={savedResume ? savedResume.fileName : "Upload or review"}
           to="/resume-studio"
         />
         <QuickBtn
@@ -969,9 +975,7 @@ function TransactionHistoryTab({ profile }: { profile: MeProfile }) {
       <div className="bc-card rounded-xl p-6 md:p-8">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <div className="bc-eyebrow text-gold">
-              Bank Statement
-            </div>
+            <div className="bc-eyebrow text-gold">Bank Statement</div>
             <h2
               id="tx-history-heading"
               className="font-display font-bold text-2xl tracking-tight mt-1"
@@ -1209,9 +1213,7 @@ function TransactionHistoryTab({ profile }: { profile: MeProfile }) {
 function SectionHeader({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
     <div>
-      <div className="bc-eyebrow text-gold">
-        {eyebrow}
-      </div>
+      <div className="bc-eyebrow text-gold">{eyebrow}</div>
       <h2 className="font-display font-bold text-2xl tracking-tight mt-1">{title}</h2>
     </div>
   );

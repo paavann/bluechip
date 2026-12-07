@@ -52,6 +52,14 @@ describe("resume-studio server helpers", () => {
 
     assert.equal(parsed.allowCoinSpend, true);
     assert.equal(parsed.targetCompany, "Stripe");
+
+    const fromProfile = resumeCheckInputSchema.parse({
+      useProfileResume: true,
+      targetCompany: "Razorpay",
+      allowCoinSpend: false,
+    });
+    assert.equal(fromProfile.useProfileResume, true);
+    assert.equal(fromProfile.resumeText, undefined);
   });
 
   it("builds prompts with non-sensitive profile context only and enforces anti-fabrication", () => {

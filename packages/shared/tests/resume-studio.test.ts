@@ -15,11 +15,9 @@ import {
 } from "../src/resume-studio.ts";
 
 describe("resume-studio shared domain helpers", () => {
-  it("matches canonical quota constants and exact privacy guarantee copy", () => {
-    assert.equal(
-      PRIVACY_GUARANTEE_TEXT,
-      "Zero-Storage Privacy Guarantee: Your resume is processed in temporary memory and is never stored on our servers. Your data is discarded immediately after analysis.",
-    );
+  it("matches canonical quota constants and updated opt-in storage notice copy", () => {
+    assert.match(PRIVACY_GUARANTEE_TEXT, /Opt-in Profile Resume/i);
+    assert.match(PRIVACY_GUARANTEE_TEXT, /without overwriting your Profile/i);
     assert.equal(FREE_DAILY_RESUME_CHECKS_LIMIT, FREE_DAILY_RESUME_CHECKS);
     assert.equal(FREE_DAILY_RESUME_CHECKS_LIMIT, 2);
 

@@ -19,11 +19,18 @@ function AIHub() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mt-10">
         {COPILOTS.map((c) => {
           const isPrivateResumeStudio = c.slug === "resume-reviewer";
+          const isMoonlightCoach = c.slug === "moonlight-coach";
+          const targetTo = isPrivateResumeStudio
+            ? "/resume-studio"
+            : isMoonlightCoach
+              ? "/moonlight"
+              : "/ai/$slug";
           return (
             <Link
               key={c.slug}
-              to={isPrivateResumeStudio ? "/resume-studio" : "/ai/$slug"}
-              params={isPrivateResumeStudio ? undefined : { slug: c.slug }}
+              to={targetTo}
+              search={isMoonlightCoach ? { tab: "chat" } : undefined}
+              params={isPrivateResumeStudio || isMoonlightCoach ? undefined : { slug: c.slug }}
               className="group bc-card bc-btn-motion text-left rounded-xl p-6 hover:border-border-control transition-colors relative overflow-hidden"
             >
               <div className="relative">
@@ -37,7 +44,11 @@ function AIHub() {
                 <h3 className="font-display font-bold text-lg">{c.name}</h3>
                 <p className="text-sm text-muted-foreground mt-2">{c.tagline}</p>
                 <div className="mt-5 bc-eyebrow text-gold">
-                  {isPrivateResumeStudio ? "Open Resume Studio →" : "Launch →"}
+                  {isPrivateResumeStudio
+                    ? "Open Resume Studio →"
+                    : isMoonlightCoach
+                      ? "Open Moonlight Coach →"
+                      : "Launch →"}
                 </div>
               </div>
             </Link>

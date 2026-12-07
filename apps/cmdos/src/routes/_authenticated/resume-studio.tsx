@@ -27,18 +27,30 @@ import {
   type ResumeLayoutMeta,
   type ResumeQuotaStatus,
 } from "@bluechip/shared/resume-studio";
+import type { ProfileResumeMeta } from "@bluechip/shared/profile-resume";
 import { useMe } from "@/components/layout/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { listJobs, type Job } from "@/lib/jobs.functions";
+import { getProfileResume, saveProfileResume } from "@/lib/profile-resume.functions";
 import { analyzeResumeCheck, getResumeQuotaStatus } from "@/lib/resume-studio.functions";
 import { PageHeader } from "./tools/index";
 
 const extractPdfInBrowser = createClientOnlyFn(async (file: File) => {
   const { extractResumeFromPdfFile } = await import("@/lib/resume-pdf.client");
   return extractResumeFromPdfFile(file);
+});
+
+const uploadPdfToProfileStorage = createClientOnlyFn(async (file: File, userId: string) => {
+  const { uploadProfileResumePdf } = await import("@/lib/profile-resume.client");
+  return uploadProfileResumePdf(file, userId);
+});
+
+const cleanupFailedProfileUpload = createClientOnlyFn(async (storagePath: string) => {
+  const { cleanupUploadedResumeObject } = await import("@/lib/profile-resume.client");
+  return cleanupUploadedResumeObject(storagePath);
 });
 
 const resumeStudioSearchSchema = z.object({
@@ -69,6 +81,8 @@ function ResumeStudioPage() {
   const qc = useQueryClient();
 
   const getQuotaFn = useServerFn(getResumeQuotaStatus);
+  const getProfileResumeFn = useServerFn(getProfileResume);
+  const saveProfileResumeFn = useServerFn(saveProfileResume);
   const analyzeFn = useServerFn(analyzeResumeCheck);
   const listJobsFn = useServerFn(listJobs);
 
@@ -84,7 +98,8 @@ function ResumeStudioPage() {
   const choosePdfButtonRef = useRef<HTMLButtonElement | null>(null);
   const lastPrefilledJobIdRef = useRef<string | null>(null);
 
-  // Ephemeral in-memory state ONLY — never written to localStorage, sessionStorage, URL, or DB.
+  const [useSavedProfileResume, setUseSavedProfileResume] = useState(false);
+  const [adhocFile, setAdhocFile] = useState<File | null>(null);
   const [pdfData, setPdfData] = useState<EphemeralPdfState | null>(null);
   const [isExtractingPdf, setIsExtractingPdf] = useState(false);
   const [isDragActive, setIsDragActive] = useState(false);
@@ -111,6 +126,12 @@ function ResumeStudioPage() {
     queryFn: () => getQuotaFn(),
   });
 
+  const profileResumeQuery = useQuery<ProfileResumeMeta | null>({
+    queryKey: ["profile-resume"],
+    queryFn: () => getProfileResumeFn(),
+    staleTime: 30_000,
+  });
+
   const jobsQuery = useQuery<Job[]>({
     queryKey: ["jobs"],
     queryFn: () => listJobsFn(),
@@ -132,11 +153,23 @@ function ResumeStudioPage() {
 
   const analyzeMut = useMutation({
     mutationFn: (allowCoinSpend: boolean) => {
+      if (useSavedProfileResume) {
+        return analyzeFn({
+          data: {
+            useProfileResume: true,
+            targetCompany: targetCompany.trim() || null,
+            targetRole: targetRole.trim() || null,
+            jdText: jdText.trim() || null,
+            allowCoinSpend,
+          },
+        });
+      }
       if (!pdfData) {
-        throw new Error("Please select a text-selectable PDF resume first.");
+        throw new Error("Please select your saved Profile Resume or upload a PDF resume first.");
       }
       return analyzeFn({
         data: {
+          useProfileResume: false,
           resumeText: pdfData.text,
           layoutMeta: pdfData.layoutMeta,
           targetCompany: targetCompany.trim() || null,
@@ -181,24 +214,57 @@ function ResumeStudioPage() {
     },
   });
 
+  const saveToProfileMut = useMutation({
+    mutationFn: async () => {
+      if (!adhocFile || !meData?.profile.id) {
+        throw new Error("Please upload a PDF first.");
+      }
+      const prepared = await uploadPdfToProfileStorage(adhocFile, meData.profile.id);
+      try {
+        return await saveProfileResumeFn({ data: prepared });
+      } catch (err) {
+        await cleanupFailedProfileUpload(prepared.storagePath);
+        throw err;
+      }
+    },
+    onSuccess: async (meta) => {
+      qc.setQueryData(["profile-resume"], meta);
+      setUseSavedProfileResume(true);
+      setPdfData(null);
+      setAdhocFile(null);
+      toast.success(`Saved ${meta.fileName} to your Profile`);
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ["me"] }),
+        qc.invalidateQueries({ queryKey: ["moonlight-workspace"] }),
+      ]);
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Could not save resume to Profile.");
+    },
+  });
+
   const quota: ResumeQuotaStatus | undefined = quotaQuery.data;
+  const savedProfileResume = profileResumeQuery.data;
 
   async function handlePdfFile(file: File | null | undefined) {
     if (!file) return;
     setErrorMessage(null);
+    setUseSavedProfileResume(false);
     setIsExtractingPdf(true);
     try {
       const extracted = await extractPdfInBrowser(file);
+      setAdhocFile(file);
       setPdfData({
         displaySizeKb: Math.max(1, Math.round(file.size / 1024)),
         text: extracted.text,
         layoutMeta: extracted.layoutMeta,
       });
       setStatusAnnouncement(
-        `Extracted ${extracted.layoutMeta.wordCount} words across ${extracted.layoutMeta.pageCount} page${extracted.layoutMeta.pageCount === 1 ? "" : "s"} in temporary memory.`,
+        `Extracted ${extracted.layoutMeta.wordCount} words across ${extracted.layoutMeta.pageCount} page${extracted.layoutMeta.pageCount === 1 ? "" : "s"} for this check.`,
       );
     } catch (err) {
       setPdfData(null);
+      setAdhocFile(null);
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
@@ -231,6 +297,8 @@ function ResumeStudioPage() {
   }
 
   function handleClearWorkspace() {
+    setUseSavedProfileResume(false);
+    setAdhocFile(null);
     setPdfData(null);
     setAnalysisResult(null);
     setErrorMessage(null);
@@ -242,14 +310,16 @@ function ResumeStudioPage() {
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
-    setStatusAnnouncement("Resume text, target job inputs, and results discarded from memory.");
+    setStatusAnnouncement("Workspace selections and review results cleared.");
     choosePdfButtonRef.current?.focus();
   }
 
   function handleFormSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!pdfData) {
-      setErrorMessage("Please upload a text-selectable PDF resume before running a check.");
+    if (!useSavedProfileResume && !pdfData) {
+      setErrorMessage(
+        "Please load your saved Profile Resume or upload a text-selectable PDF before running a check.",
+      );
       choosePdfButtonRef.current?.focus();
       return;
     }
@@ -288,11 +358,16 @@ function ResumeStudioPage() {
     <div className="max-w-6xl mx-auto px-6 py-10 space-y-8">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <PageHeader
-          eyebrow="Zero-Storage Review"
+          eyebrow="Resume Review & Tailoring"
           title="Resume Studio"
-          subtitle="Upload a PDF resume in temporary browser memory for a fast 4-pillar score, quantified Q-STAR rewrites, and honest role alignment."
+          subtitle="Use your saved Profile Resume in one click or upload any PDF for a 4-pillar score, quantified Q-STAR rewrites, and honest role matching."
         />
-        {(pdfData || analysisResult || targetCompany || targetRole || jdText) && (
+        {(useSavedProfileResume ||
+          pdfData ||
+          analysisResult ||
+          targetCompany ||
+          targetRole ||
+          jdText) && (
           <Button
             type="button"
             variant="outline"
@@ -318,10 +393,7 @@ function ResumeStudioPage() {
       <section aria-labelledby="quota-heading" className="bc-card rounded-xl p-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
-            <h2
-              id="quota-heading"
-              className="bc-eyebrow text-gold"
-            >
+            <h2 id="quota-heading" className="bc-eyebrow text-gold">
               Daily Check Allowance (IST)
             </h2>
             {quota ? (
@@ -382,10 +454,57 @@ function ResumeStudioPage() {
         <div className="lg:col-span-5 space-y-4">
           <div className="bc-card rounded-xl p-6 h-full flex flex-col justify-between gap-5">
             <div className="space-y-3">
-              <h3 className="font-display font-bold text-lg">1. Upload PDF Resume</h3>
+              <h3 className="font-display font-bold text-lg">1. Choose Resume Source</h3>
               <p id={dropzoneHintId} className="text-xs text-muted-foreground leading-relaxed">
-                Text-selectable PDF up to 10 MB. Extracted locally via a private browser Web Worker.
+                Load your saved Profile Resume or drop a text-selectable PDF (up to 10 MB) for an
+                ad-hoc check.
               </p>
+
+              {savedProfileResume && (
+                <div
+                  className={`rounded-xl border p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                    useSavedProfileResume
+                      ? "border-gold/55 bg-gold/10"
+                      : "border-border bg-surface-elevated/60"
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-gold uppercase tracking-[0.12em]">
+                      Saved Profile Resume
+                    </div>
+                    <div className="text-sm font-medium text-foreground truncate">
+                      {savedProfileResume.fileName}
+                    </div>
+                    <div className="text-[11px] text-muted-foreground">
+                      {savedProfileResume.pageCount}p · {savedProfileResume.wordCount} words
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={useSavedProfileResume ? "default" : "secondary"}
+                    onClick={() => {
+                      setErrorMessage(null);
+                      setUseSavedProfileResume(true);
+                      setPdfData(null);
+                      setAdhocFile(null);
+                      setStatusAnnouncement(
+                        `Loaded saved Profile Resume ${savedProfileResume.fileName}.`,
+                      );
+                    }}
+                    className="min-h-10 shrink-0"
+                  >
+                    {useSavedProfileResume ? (
+                      <>
+                        <CheckCircle2 className="size-4 mr-1.5" aria-hidden="true" />
+                        Selected
+                      </>
+                    ) : (
+                      "Use my Profile Resume"
+                    )}
+                  </Button>
+                </div>
+              )}
 
               <div
                 onDragOver={(e) => {
@@ -397,7 +516,7 @@ function ResumeStudioPage() {
                 className={`rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
                   isDragActive
                     ? "border-gold bg-gold/10"
-                    : pdfData
+                    : pdfData || useSavedProfileResume
                       ? "border-success/50 bg-success/10"
                       : "border-border-control bg-surface-elevated/40"
                 }`}
@@ -418,22 +537,43 @@ function ResumeStudioPage() {
 
                 {isExtractingPdf ? (
                   <div className="py-4 space-y-3">
-                    <Loader2
-                      className="size-7 animate-spin mx-auto text-gold"
-                      aria-hidden="true"
-                    />
+                    <Loader2 className="size-7 animate-spin mx-auto text-gold" aria-hidden="true" />
                     <p className="text-sm font-medium">Reading PDF in browser memory…</p>
                     <progress
                       aria-label="Extracting resume PDF in browser memory"
                       className="w-full h-2 accent-gold"
                     />
                   </div>
+                ) : useSavedProfileResume && savedProfileResume ? (
+                  <div className="py-2 space-y-3">
+                    <CheckCircle2 className="size-8 text-emerald-400 mx-auto" aria-hidden="true" />
+                    <div className="space-y-1">
+                      <p className="text-sm font-semibold text-foreground">
+                        Ready with Profile Resume ({savedProfileResume.fileName})
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {savedProfileResume.pageCount} page
+                        {savedProfileResume.pageCount === 1 ? "" : "s"} ·{" "}
+                        {savedProfileResume.wordCount} words
+                      </p>
+                    </div>
+                    <Button
+                      ref={choosePdfButtonRef}
+                      type="button"
+                      variant="outline"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="min-h-11 px-4"
+                    >
+                      <FileUp className="size-4 mr-2" aria-hidden="true" />
+                      Upload Different PDF Instead
+                    </Button>
+                  </div>
                 ) : pdfData ? (
                   <div className="py-2 space-y-3">
                     <CheckCircle2 className="size-8 text-emerald-400 mx-auto" aria-hidden="true" />
                     <div className="space-y-1">
                       <p className="text-sm font-semibold text-foreground">
-                        Resume loaded in memory ({pdfData.displaySizeKb} KB)
+                        Ad-hoc PDF loaded ({pdfData.displaySizeKb} KB)
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {pdfData.layoutMeta.pageCount} page
@@ -447,24 +587,42 @@ function ResumeStudioPage() {
                         </p>
                       )}
                     </div>
-                    <Button
-                      ref={choosePdfButtonRef}
-                      type="button"
-                      variant="outline"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="min-h-12 px-5"
-                    >
-                      <FileUp className="size-4 mr-2" aria-hidden="true" />
-                      Replace PDF
-                    </Button>
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      <Button
+                        ref={choosePdfButtonRef}
+                        type="button"
+                        variant="outline"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="min-h-11 px-4"
+                      >
+                        <FileUp className="size-4 mr-2" aria-hidden="true" />
+                        Replace PDF
+                      </Button>
+                      {adhocFile && meData?.profile.id && (
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          disabled={saveToProfileMut.isPending}
+                          onClick={() => saveToProfileMut.mutate()}
+                          className="min-h-11 px-4"
+                        >
+                          {saveToProfileMut.isPending ? (
+                            <Loader2 className="size-4 mr-2 animate-spin" aria-hidden="true" />
+                          ) : (
+                            <Sparkles className="size-4 mr-2" aria-hidden="true" />
+                          )}
+                          Save to Profile
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 ) : (
                   <div className="py-4 space-y-3">
                     <FileUp className="size-8 text-gold mx-auto" aria-hidden="true" />
                     <div className="space-y-1">
-                      <p className="text-sm font-medium">Drop your PDF resume here</p>
+                      <p className="text-sm font-medium">Drop a PDF resume here</p>
                       <p className="text-xs text-muted-foreground">
-                        No file leaves your browser during extraction
+                        Ad-hoc checks will not overwrite your Profile Resume
                       </p>
                     </div>
                     <Button
@@ -653,9 +811,7 @@ function ResumeStudioPage() {
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <p className="bc-eyebrow text-success">
-                Ephemeral Output (Not Saved)
-              </p>
+              <p className="bc-eyebrow text-success">Ephemeral Output (Not Saved)</p>
               <h2 id="results-heading" className="font-display font-bold text-2xl mt-1">
                 Resume Review Results
               </h2>
@@ -674,9 +830,7 @@ function ResumeStudioPage() {
           {/* Overall Score + Summary */}
           <div className="bc-card rounded-xl p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
             <div className="md:col-span-4 space-y-2">
-              <p className="bc-eyebrow text-muted-foreground">
-                Overall Resume Score
-              </p>
+              <p className="bc-eyebrow text-muted-foreground">Overall Resume Score</p>
               <div className="flex items-baseline gap-2">
                 <span
                   className={`font-display font-bold text-5xl tabular-nums ${getScoreTone(analysisResult.overallScore)}`}
@@ -760,9 +914,7 @@ function ResumeStudioPage() {
                 <article key={idx} className="bc-card rounded-xl p-5 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                      <span className="bc-eyebrow text-gold">
-                        {rw.sectionLabel}
-                      </span>
+                      <span className="bc-eyebrow text-gold">{rw.sectionLabel}</span>
                       <p className="text-xs text-muted-foreground mt-0.5">{rw.whyWeak}</p>
                     </div>
                     <Button
