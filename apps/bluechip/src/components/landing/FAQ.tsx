@@ -1,0 +1,74 @@
+import { m as motion } from "framer-motion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+
+const faqs = [
+  {
+    q: "Who is this masterclass designed for?",
+    a: "This masterclass is built for mid-to-senior professionals in India with 8–20 years of experience who feel stuck, underpaid, or invisible to recruiters — especially those targeting ₹30L to ₹2Cr roles.",
+  },
+  {
+    q: "How is BlueChip different from other career coaching programs in India?",
+    a: "BlueChip Career OS™ is built by a 20+ year corporate recruiter — Deepa Rajan — who has sat on the hiring side of the table. The system combines AI tools, recruiter psychology, LinkedIn authority building, and salary negotiation into one operating system, not just a course.",
+  },
+  {
+    q: "How long does it take to see results with career coaching?",
+    a: "Most BlueChip members see measurable changes — recruiter DMs, interview calls, profile views — within 2–4 weeks of implementing the system. Shanmukh landed a 103% salary hike in 45 days.",
+  },
+  {
+    q: "I have 15+ years of experience but still struggle to get interviews. Why?",
+    a: "Experience alone does not equal visibility. Most senior professionals are positioned as 'qualified' but not 'strategically visible.' The BlueChip system fixes your positioning, not just your resume.",
+  },
+  {
+    q: "Is this masterclass really free?",
+    a: "Yes — the live masterclass is completely free for this cohort. Seats are limited and registration closes once capacity is reached.",
+  },
+];
+
+export function FAQ() {
+  return (
+    <section id="faq" className="relative py-28">
+      <div className="container mx-auto max-w-4xl px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="mx-auto max-w-3xl text-center"
+        >
+          <p className="text-xs uppercase tracking-[0.3em] text-electric font-semibold">
+            FAQ
+          </p>
+          <h2 className="mt-3 text-4xl md:text-5xl font-bold tracking-tight">
+            Frequently Asked <span className="gradient-text">Questions</span>
+          </h2>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6, delay: 0.1 }}
+          className="mt-12 rounded-2xl glass-strong p-2 md:p-4"
+        >
+          <Accordion type="single" collapsible className="w-full">
+            {faqs.map((f, i) => (
+              <AccordionItem key={i} value={`item-${i}`} className="border-white/5">
+                <AccordionTrigger className="text-left text-base md:text-lg font-medium px-4 hover:no-underline hover:text-electric">
+                  {f.q}
+                </AccordionTrigger>
+                <AccordionContent className="px-4 text-muted-foreground leading-relaxed">
+                  {f.a}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </motion.div>
+      </div>
+    </section>
+  );
+}
