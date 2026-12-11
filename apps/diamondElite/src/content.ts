@@ -100,12 +100,20 @@ export const results = [
 ] as const;
 
 export const faqs = [
-  ["What is the Diamond voucher?", settings.voucherNote],
-  ["What happens in the Showcase?", "A 75-minute live session. You map your goal, locate your stage, see the ten problems and engines, and experience the full environment. Then you decide."],
-  ["Do I have to buy anything?", "No. Join live and decide after you see the full picture."],
-  ["Who qualifies?", "Experienced professionals who are ready to implement consistently and build their next career and income chapter with a system and a tribe."],
-  ["Can I join while working full time?", "Yes. Diamond is designed for working professionals and focuses on consistent implementation alongside your current role."],
-  ["What is CareerOS?", "CareerOS is the operating system that helps organise your goals, actions, checkups and progress in one place."],
-  ["Is Diamond a placement or recruitment service?", "No. It is coaching, tools and community."],
-  ["Are results guaranteed?", "No. Outcomes depend on your effort, profile, experience and market conditions."],
+  [
+    "What is BlueChip Diamond Elite?",
+    "BlueChip Diamond Elite is an advanced implementation ecosystem for experienced professionals who want to combine Human Intelligence and Artificial Intelligence, gain strategic career visibility, and build their next career and income chapter.",
+  ],
+  [
+    "How does Diamond differ from traditional courses?",
+    "Rather than isolated courses, Diamond unites ten strategic career engines inside BlueChip CareerOS™—combining mentorship from Deepa Rajan, Gen AI leverage, weekly execution checkups, authority building, and opportunity access in one place.",
+  ],
+  [
+    "What framework guides the Diamond journey?",
+    "Your progression follows four structured stages—LAUNCH (getting clarity) → EARN (creating income opportunities) → SCALE (growing visibility and network) → IMPACT (building wealth and contribution)—powered by You, System, and Tribe.",
+  ],
+  [
+    "How do the Showcase and Gen AI Bootcamps work?",
+    "You start by claiming a voucher for a complimentary 75-minute live Diamond Elite Showcase to map your goals, identify your stage, and experience the system firsthand. Inside Diamond, Gen AI Bootcamps, live coaching, and weekly implementation sessions run periodically.",
+  ],
 ] as const;

@@ -116,14 +116,14 @@ describe("DiamondLanding", () => {
   it("expands FAQ accordion item on trigger click", () => {
     renderLanding();
 
-    const trigger = screen.getByRole("button", { name: "What is CareerOS?" });
+    const trigger = screen.getByRole("button", {
+      name: "What framework guides the Diamond journey?",
+    });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
 
     fireEvent.click(trigger);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
-    expect(
-      screen.getByText(/operating system that helps organise your goals/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/LAUNCH \(getting clarity\)/i)).toBeInTheDocument();
   });
 
   it("routes all voucher CTA links to the Google Form and omits the on-page questionnaire", () => {
