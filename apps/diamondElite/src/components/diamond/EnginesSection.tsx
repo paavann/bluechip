@@ -14,15 +14,23 @@ export function EnginesSection() {
           transition={{ duration: 0.55 }}
           className="mx-auto max-w-3xl text-center"
         >
-          <FlankedEyebrow>The Connected System</FlankedEyebrow>
+          <FlankedEyebrow>The Diamond Advantage</FlankedEyebrow>
           <h2 className="mt-4 font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-ivory">
-            Ten problems keep capable professionals stuck.{" "}
-            <span className="gradient-gold-text italic font-semibold">Each one has an engine.</span>
+            Your experience is not the problem.{" "}
+            <span className="gradient-gold-text italic font-semibold">
+              The missing ecosystem is.
+            </span>
           </h2>
+          <p className="mt-5 font-slab text-sm sm:text-base font-bold tracking-wide text-gold">
+            Ten career barriers. Ten strategic solutions. One integrated system.
+          </p>
           <p className="mt-4 text-base text-muted-foreground leading-relaxed">
-            You do not need another random course. These problems are connected. Diamond connects
-            the engines so your career, opportunity, execution and environment start reinforcing each
-            other.
+            Extraordinary career growth rarely comes from isolated efforts. Diamond brings together
+            career intelligence, AI readiness, strategic positioning, execution and collective
+            growth — so every action strengthens your next move.
+          </p>
+          <p className="mt-4 font-display text-lg sm:text-xl font-semibold italic text-ivory">
+            Stop navigating your career by chance. Start engineering it by design.
           </p>
         </motion.div>
 
