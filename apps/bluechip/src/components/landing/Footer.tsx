@@ -1,4 +1,5 @@
 import { Linkedin, Twitter, Instagram, Youtube } from "lucide-react";
+import { BlueChipLogo } from "@/components/brand/BrandPrimitives";
 
 const cols = [
   {
@@ -47,20 +48,12 @@ const socials = [
 
 export function Footer() {
   return (
-    <footer className="relative border-t border-white/5 py-16">
+    <footer className="relative border-t border-ivory/12 bg-emerald-deep/60 py-16">
       <div className="container mx-auto max-w-7xl px-6">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
-            <div className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-lg gradient-electric glow-electric-sm flex items-center justify-center">
-                <span className="text-sm font-bold text-primary-foreground font-display">B</span>
-              </div>
-              <div className="leading-none">
-                <p className="font-display text-base font-semibold">BlueChipCircle</p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">Career OS™</p>
-              </div>
-            </div>
-            <p className="mt-5 max-w-sm text-sm text-muted-foreground leading-relaxed">
+            <BlueChipLogo subtitle="BlueChipCircle · Career OS™" />
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
               Built for ambitious professionals who want visibility, authority, leadership growth,
               and high-income career opportunities.
             </p>
@@ -72,9 +65,9 @@ export function Footer() {
                   aria-label={label}
                   target={href.startsWith("http") ? "_blank" : undefined}
                   rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
-                  className="flex h-10 w-10 items-center justify-center rounded-lg glass transition hover:bg-white/10 hover:text-electric"
+                  className="flex h-10 w-10 items-center justify-center rounded-full pill-emerald-outline transition-colors hover:border-gold/55 hover:text-gold"
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-4 w-4" aria-hidden="true" />
                 </a>
               ))}
             </div>
@@ -82,7 +75,7 @@ export function Footer() {
 
           {cols.map((c) => (
             <div key={c.title}>
-              <p className="font-display text-sm font-semibold">{c.title}</p>
+              <p className="font-display text-sm font-semibold text-ivory">{c.title}</p>
               <ul className="mt-5 space-y-3">
                 {c.links.map((l) => (
                   <li key={l.label}>
@@ -90,7 +83,7 @@ export function Footer() {
                       href={l.href}
                       target={l.href.startsWith("http") ? "_blank" : undefined}
                       rel={l.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                      className="text-sm text-muted-foreground transition hover:text-foreground"
+                      className="text-sm text-muted-foreground transition-colors hover:text-gold"
                     >
                       {l.label}
                     </a>
@@ -101,11 +94,11 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="mt-14 flex flex-col gap-3 border-t border-white/5 pt-6 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
+        <div className="mt-14 flex flex-col gap-3 border-t border-ivory/10 pt-6 text-xs text-muted-foreground md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} Deepa Rajan. All rights reserved.</p>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
             {legalLinks.map((l) => (
-              <a key={l.href} href={l.href} className="hover:text-foreground">
+              <a key={l.href} href={l.href} className="transition-colors hover:text-ivory">
                 {l.label}
               </a>
             ))}

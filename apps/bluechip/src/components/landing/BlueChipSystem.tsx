@@ -12,6 +12,11 @@ import {
   Calendar,
 } from "lucide-react";
 import { RegistrationButton } from "@/components/RegistrationButton";
+import {
+  FlankedEyebrow,
+  LetterTile,
+  PositioningBridge,
+} from "@/components/brand/BrandPrimitives";
 
 const blue = [
   {
@@ -88,35 +93,30 @@ function StepCard({ step, index }: { step: Step; index: number }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.45, delay: index * 0.06 }}
-      className="relative rounded-2xl glass p-6 border-glow hover:bg-white/[0.06] transition"
+      className="group relative rounded-2xl emerald-card-elevated p-6 transition-transform hover:-translate-y-1"
     >
       <div className="flex items-start justify-between">
-        <div className="font-display text-5xl font-bold gradient-text leading-none">
-          {step.letter}
-        </div>
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-electric/10 ring-1 ring-electric/30">
-          <Icon className="h-5 w-5 text-electric" />
+        <LetterTile letter={step.letter} size="md" />
+        <div className="flex h-10 w-10 items-center justify-center rounded-full border border-ivory/15 bg-emerald-deep/80 text-gold">
+          <Icon className="h-4.5 w-4.5" aria-hidden="true" />
         </div>
       </div>
-      <div className="mt-5 font-display text-base font-semibold tracking-tight">
+      <h3 className="mt-5 font-display text-lg font-semibold tracking-tight text-ivory">
         {step.title}
-      </div>
-      <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-        {step.desc}
-      </p>
+      </h3>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.desc}</p>
     </motion.div>
   );
 }
 
 export function BlueChipSystem() {
-
   return (
-    <section id="system-framework" className="relative py-28">
+    <section id="system-framework" className="relative py-24 sm:py-28">
       <div
-        className="absolute left-1/2 top-10 h-[420px] w-[720px] -translate-x-1/2 rounded-full opacity-25 blur-3xl pointer-events-none"
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-12 h-[420px] w-[720px] -translate-x-1/2 rounded-full opacity-35 blur-3xl"
         style={{
-          background:
-            "radial-gradient(circle, oklch(0.6 0.22 250 / 60%), transparent 70%)",
+          background: "radial-gradient(circle, oklch(0.76 0.125 68 / 18%), transparent 70%)",
         }}
       />
 
@@ -128,28 +128,30 @@ export function BlueChipSystem() {
           transition={{ duration: 0.6 }}
           className="mx-auto max-w-3xl text-center"
         >
-          <p className="text-xs uppercase tracking-[0.3em] text-electric font-semibold">
-            The Framework
-          </p>
-          <h2 className="mt-4 text-4xl md:text-5xl font-bold tracking-tight leading-[1.1]">
-            The <span className="gradient-text">B.L.U.E. C.H.I.P.</span> Career
-            System
+          <FlankedEyebrow>The Framework</FlankedEyebrow>
+          <h2 className="mt-4 font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-[1.12] text-ivory">
+            The <span className="gradient-gold-text">B.L.U.E. C.H.I.P.</span> Career System
           </h2>
-          <p className="mt-5 text-[15px] md:text-base text-muted-foreground leading-relaxed">
-            An end-to-end operating system for your career — from market intel
-            to long-term growth.
+          <p className="mt-4 text-base text-muted-foreground leading-relaxed">
+            An end-to-end operating system for your career — from market intel to long-term growth.
           </p>
         </motion.div>
 
-        {/* B.L.U.E. */}
+        {/* B.L.U.E. — First Half */}
         <div className="mt-14">
-          <div className="mb-5 flex items-center gap-3">
-            <span className="rounded-full glass-strong px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-electric">
-              B.L.U.E.
-            </span>
-            <span className="text-xs text-muted-foreground">
-              Position yourself for the right opportunities
-            </span>
+          <div className="mb-8 flex flex-col items-center text-center gap-4">
+            <FlankedEyebrow>The First Half · B.L.U.E.</FlankedEyebrow>
+            <div className="flex items-center justify-center gap-3 sm:gap-5" aria-hidden="true">
+              {blue.map((s) => (
+                <LetterTile key={s.letter} letter={s.letter} size="lg" />
+              ))}
+            </div>
+            <PositioningBridge
+              from="Market Reality"
+              toPrefix="Your"
+              toEmphasis="POSITIONING"
+              compact
+            />
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {blue.map((s, i) => (
@@ -158,15 +160,20 @@ export function BlueChipSystem() {
           </div>
         </div>
 
-        {/* C.H.I.P. */}
-        <div className="mt-10">
-          <div className="mb-5 flex items-center gap-3">
-            <span className="rounded-full glass-strong px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-electric">
-              C.H.I.P.
-            </span>
-            <span className="text-xs text-muted-foreground">
-              Convert, negotiate, and compound long-term
-            </span>
+        {/* C.H.I.P. — Second Half (Direct visual homage to the reference screenshot) */}
+        <div className="mt-16">
+          <div className="mb-8 flex flex-col items-center text-center gap-4">
+            <FlankedEyebrow>The Second Half · C.H.I.P.</FlankedEyebrow>
+            <div className="flex items-center justify-center gap-3 sm:gap-5" aria-hidden="true">
+              {chip.map((s) => (
+                <LetterTile key={s.letter} letter={s.letter} size="lg" />
+              ))}
+            </div>
+            <PositioningBridge
+              from="Your Positioning"
+              toPrefix="Career"
+              toEmphasis="OPPORTUNITIES"
+            />
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {chip.map((s, i) => (
@@ -181,22 +188,31 @@ export function BlueChipSystem() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="mt-14 rounded-2xl glass-strong p-5 md:p-6"
+          className="mt-14 rounded-3xl emerald-card p-6 sm:p-7"
         >
-          <p className="text-center text-[11px] uppercase tracking-[0.25em] text-muted-foreground font-semibold">
-            The full journey
-          </p>
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 md:gap-3">
-            {journey.map((step, i) => (
-              <div key={step} className="flex items-center gap-2 md:gap-3">
-                <span className="rounded-full glass px-3 py-1.5 text-xs md:text-sm font-medium text-foreground">
-                  {step}
-                </span>
-                {i < journey.length - 1 && (
-                  <ArrowRight className="h-3.5 w-3.5 text-electric" />
-                )}
-              </div>
-            ))}
+          <div className="text-center">
+            <FlankedEyebrow>The Full Journey</FlankedEyebrow>
+          </div>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 md:gap-3">
+            {journey.map((step, i) => {
+              const isLast = i === journey.length - 1;
+              return (
+                <div key={step} className="flex items-center gap-2.5 md:gap-3">
+                  <span
+                    className={
+                      isLast
+                        ? "rounded-full pill-ivory px-4 py-1.5 font-slab text-xs md:text-sm font-bold uppercase tracking-wide"
+                        : "rounded-full pill-emerald-outline px-3.5 py-1.5 font-display text-xs md:text-sm font-medium"
+                    }
+                  >
+                    {step}
+                  </span>
+                  {!isLast && (
+                    <ArrowRight className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
+                  )}
+                </div>
+              );
+            })}
           </div>
         </motion.div>
 
@@ -209,20 +225,21 @@ export function BlueChipSystem() {
           className="mt-12 text-center"
         >
           <p className="font-display text-xl md:text-2xl text-muted-foreground">
-            That's not a one-time job program.
+            That&apos;s not a one-time job program.
           </p>
-          <p className="mt-2 font-display text-2xl md:text-3xl font-semibold tracking-tight">
-            That's a long-term{" "}
-            <span className="gradient-text">career operating system.</span>
+          <p className="mt-2 font-display text-2xl md:text-3xl font-bold tracking-tight text-ivory">
+            That&apos;s a long-term{" "}
+            <span className="gradient-gold-text italic">career operating system.</span>
           </p>
 
           <div className="mt-8 flex justify-center">
-            <RegistrationButton
-              className="group inline-flex items-center gap-2 rounded-xl gradient-electric px-6 py-3.5 text-sm font-semibold text-primary-foreground glow-electric-sm transition hover:scale-[1.02] hover:glow-electric"
-            >
-              <Calendar className="h-4 w-4" />
-              Attend Free Live Masterclass
-              <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+            <RegistrationButton className="group inline-flex min-h-12 items-center gap-2.5 rounded-full pill-ivory px-7 py-3.5 text-sm font-bold transition-transform hover:scale-[1.02]">
+              <Calendar className="h-4 w-4 text-ivory-foreground" aria-hidden="true" />
+              <span>Attend Free Live Masterclass</span>
+              <ArrowRight
+                className="h-4 w-4 text-gold-deep transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </RegistrationButton>
           </div>
         </motion.div>

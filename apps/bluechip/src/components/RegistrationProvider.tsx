@@ -98,39 +98,73 @@ export function RegistrationProvider({ children }: { children: ReactNode }) {
     <RegistrationContext.Provider value={() => { setMessage(""); setOpen(true); }}>
       {children}
       <Dialog open={open} onOpenChange={value => { if (!inFlight.current) setOpen(value); }}>
-        <DialogContent className="z-[60] max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-lg p-5 sm:p-7 [&_h2]:tracking-normal" onEscapeKeyDown={event => { if (busy) event.preventDefault(); }} onPointerDownOutside={event => { if (busy) event.preventDefault(); }}>
+        <DialogContent
+          className="z-[60] max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-3xl emerald-card-elevated border-gold/30 p-5 sm:p-7 [&_h2]:tracking-normal"
+          onEscapeKeyDown={event => { if (busy) event.preventDefault(); }}
+          onPointerDownOutside={event => { if (busy) event.preventDefault(); }}
+        >
           <DialogHeader className="sr-only">
             <DialogTitle>Reserve Your Free Seat</DialogTitle>
             <DialogDescription>BlueChip Career Reset Masterclass</DialogDescription>
           </DialogHeader>
           <form onSubmit={submit} noValidate className="space-y-5">
             <div className="space-y-2">
-              <div className="flex items-center justify-between gap-3 pr-8 text-xs text-muted-foreground sm:pr-0">
-                <span>Step {step + 1} of {totalSteps}</span>
+              <div className="flex items-center justify-between gap-3 pr-8 text-xs font-medium text-muted-foreground sm:pr-0">
+                <span className="font-slab text-gold">Step {step + 1} of {totalSteps}</span>
                 <span>{contactStep ? "Your details" : "About your career"}</span>
               </div>
               <div className="flex gap-1.5" aria-hidden="true">
-                {Array.from({ length: totalSteps }, (_, index) => <span key={index} className={`h-1 flex-1 rounded-full ${index <= step ? "bg-electric" : "bg-secondary"}`} />)}
+                {Array.from({ length: totalSteps }, (_, index) => (
+                  <span
+                    key={index}
+                    className={`h-1 flex-1 rounded-full transition-colors ${
+                      index <= step ? "bg-gold" : "bg-ivory/15"
+                    }`}
+                  />
+                ))}
               </div>
             </div>
             <fieldset disabled={busy} className="min-w-0 space-y-4">
-              <h3 ref={stepHeading} tabIndex={-1} className="font-display text-2xl leading-snug tracking-normal font-bold text-foreground outline-none pb-3 border-b border-border">
-                {contactStep ? "Where can we reach you?" : ineligible ? "Thank you for sharing" : eligibilityStep ? registrationEligibilityQuestion.label : question?.label}
+              <h3
+                ref={stepHeading}
+                tabIndex={-1}
+                className="font-display text-2xl leading-snug tracking-normal font-bold text-ivory outline-none pb-3 border-b border-ivory/15"
+              >
+                {contactStep
+                  ? "Where can we reach you?"
+                  : ineligible
+                    ? "Thank you for sharing"
+                    : eligibilityStep
+                      ? registrationEligibilityQuestion.label
+                      : question?.label}
               </h3>
               {eligibilityStep && !ineligible && (
                 <div role="group" aria-label={registrationEligibilityQuestion.label} className="grid gap-3">
                   {registrationEligibilityQuestion.options.map(option => {
                     const selected = workStatus === option;
                     return (
-                      <Button key={option} type="button" variant="outline" aria-pressed={selected}
+                      <Button
+                        key={option}
+                        type="button"
+                        variant="outline"
+                        aria-pressed={selected}
                         onClick={() => {
                           setWorkStatus(option);
                           setMessage("");
                           if (isEligibleForRegistration(option)) setStep(1);
                         }}
-                        className={`h-auto min-h-14 w-full justify-between gap-3 rounded-lg px-4 py-3 text-left text-base font-normal whitespace-normal transition-colors hover:border-electric hover:bg-electric/10 focus-visible:border-electric ${selected ? "border-electric bg-electric/10 text-foreground" : "border-border bg-secondary/40 text-soft"}`}>
+                        className={`h-auto min-h-14 w-full justify-between gap-3 rounded-xl px-4 py-3 text-left text-base font-normal whitespace-normal transition-colors hover:border-gold hover:bg-gold/10 focus-visible:border-gold ${
+                          selected
+                            ? "border-gold bg-gold/15 text-ivory"
+                            : "border-ivory/15 bg-emerald-deep/70 text-soft"
+                        }`}
+                      >
                         <span className="min-w-0 break-words">{option}</span>
-                        {selected ? <Check className="h-4 w-4 shrink-0 text-electric" /> : <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />}
+                        {selected ? (
+                          <Check className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+                        ) : (
+                          <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                        )}
                       </Button>
                     );
                   })}
@@ -141,9 +175,9 @@ export function RegistrationProvider({ children }: { children: ReactNode }) {
                   <p className="text-sm leading-relaxed text-soft">
                     This masterclass is designed specifically for people who are currently working. If you’re looking for a job right now, we’d be glad to stay connected—please visit our Instagram profile for practical career guidance and updates.
                   </p>
-                  <Button asChild className="h-auto min-h-12 w-full whitespace-normal gradient-electric text-primary-foreground font-semibold">
+                  <Button asChild className="h-auto min-h-12 w-full whitespace-normal rounded-full pill-ivory font-bold">
                     <a href="https://www.instagram.com/deepa.bluechipcareer/" target="_blank" rel="noreferrer">
-                      Visit Instagram profile <ArrowRight />
+                      Visit Instagram profile <ArrowRight aria-hidden="true" />
                     </a>
                   </Button>
                 </div>
@@ -153,11 +187,27 @@ export function RegistrationProvider({ children }: { children: ReactNode }) {
                   {question.options.map(option => {
                     const selected = answers[question.name] === option;
                     return (
-                      <Button key={option} type="button" variant="outline" aria-pressed={selected}
-                        onClick={() => { update(question.name, option); setStep(previous => Math.min(previous + 1, registrationQuestions.length + 1)); }}
-                        className={`h-auto min-h-14 w-full justify-between gap-3 rounded-lg px-4 py-3 text-left text-base font-normal whitespace-normal transition-colors hover:border-electric hover:bg-electric/10 focus-visible:border-electric ${selected ? "border-electric bg-electric/10 text-foreground" : "border-border bg-secondary/40 text-soft"}`}>
+                      <Button
+                        key={option}
+                        type="button"
+                        variant="outline"
+                        aria-pressed={selected}
+                        onClick={() => {
+                          update(question.name, option);
+                          setStep(previous => Math.min(previous + 1, registrationQuestions.length + 1));
+                        }}
+                        className={`h-auto min-h-14 w-full justify-between gap-3 rounded-xl px-4 py-3 text-left text-base font-normal whitespace-normal transition-colors hover:border-gold hover:bg-gold/10 focus-visible:border-gold ${
+                          selected
+                            ? "border-gold bg-gold/15 text-ivory"
+                            : "border-ivory/15 bg-emerald-deep/70 text-soft"
+                        }`}
+                      >
                         <span className="min-w-0 break-words">{option}</span>
-                        {selected ? <Check className="h-4 w-4 shrink-0 text-electric" /> : <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />}
+                        {selected ? (
+                          <Check className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+                        ) : (
+                          <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                        )}
                       </Button>
                     );
                   })}
@@ -170,21 +220,71 @@ export function RegistrationProvider({ children }: { children: ReactNode }) {
                 { name: "phone", label: "Mobile", type: "tel", autocomplete: "tel", max: 30 },
               ] as const).map(field => (
                 <div key={field.name} className="space-y-2">
-                  <Label htmlFor={`registration-${field.name}`}>{field.label} <span className="text-electric" aria-hidden="true">*</span></Label>
-                  <Input id={`registration-${field.name}`} name={field.name} type={field.type} autoComplete={field.autocomplete} maxLength={field.max} required value={answers[field.name] ?? ""} onChange={event => update(field.name, event.target.value)} aria-invalid={!!errors[field.name]} aria-describedby={errors[field.name] ? `${field.name}-error` : undefined} className="h-11 bg-secondary/40 text-base" />
+                  <Label htmlFor={`registration-${field.name}`} className="text-ivory">
+                    {field.label} <span className="text-gold" aria-hidden="true">*</span>
+                  </Label>
+                  <Input
+                    id={`registration-${field.name}`}
+                    name={field.name}
+                    type={field.type}
+                    autoComplete={field.autocomplete}
+                    maxLength={field.max}
+                    required
+                    value={answers[field.name] ?? ""}
+                    onChange={event => update(field.name, event.target.value)}
+                    aria-invalid={!!errors[field.name]}
+                    aria-describedby={errors[field.name] ? `${field.name}-error` : undefined}
+                    className="h-11 rounded-xl border-ivory/20 bg-emerald-deep/80 text-base text-ivory focus-visible:ring-gold"
+                  />
                   {errors[field.name] && <p id={`${field.name}-error`} className="text-xs text-destructive">{errors[field.name]}</p>}
                 </div>
               ))}
-              <div className="hidden" aria-hidden="true"><label htmlFor="registration-website">Website</label><input id="registration-website" name="website" tabIndex={-1} autoComplete="off" maxLength={200} /></div>
+              <div className="hidden" aria-hidden="true">
+                <label htmlFor="registration-website">Website</label>
+                <input id="registration-website" name="website" tabIndex={-1} autoComplete="off" maxLength={200} />
+              </div>
             </fieldset>
             {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
             <div className="flex items-center gap-3">
-              {step > 0 && <Button type="button" variant="ghost" disabled={busy} onClick={() => { setMessage(""); setStep(previous => previous - 1); }} className="shrink-0"><ArrowLeft />Back</Button>}
-              {contactStep && <Button type="submit" disabled={busy} className="h-auto min-h-12 flex-1 whitespace-normal gradient-electric text-primary-foreground font-semibold">
-                {busy ? <><Loader2 className="animate-spin" />Saving registration…</> : <>Register Now<ArrowRight /></>}
-              </Button>}
+              {step > 0 && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={busy}
+                  onClick={() => { setMessage(""); setStep(previous => previous - 1); }}
+                  className="shrink-0 rounded-full text-soft hover:bg-white/10 hover:text-ivory"
+                >
+                  <ArrowLeft aria-hidden="true" />
+                  Back
+                </Button>
+              )}
+              {contactStep && (
+                <Button
+                  type="submit"
+                  disabled={busy}
+                  className="h-auto min-h-12 flex-1 whitespace-normal rounded-full pill-ivory font-bold hover:opacity-95"
+                >
+                  {busy ? (
+                    <>
+                      <Loader2 className="animate-spin" aria-hidden="true" />
+                      Saving registration…
+                    </>
+                  ) : (
+                    <>
+                      Register Now
+                      <ArrowRight aria-hidden="true" />
+                    </>
+                  )}
+                </Button>
+              )}
             </div>
-            {contactStep && <p className="text-center text-xs text-muted-foreground">By registering, you agree to our <Link to="/terms" className="text-electric underline">Terms</Link> and <Link to="/privacy-policy" className="text-electric underline">Privacy Policy</Link>.</p>}
+            {contactStep && (
+              <p className="text-center text-xs text-muted-foreground">
+                By registering, you agree to our{" "}
+                <Link to="/terms" className="text-gold underline">Terms</Link> and{" "}
+                <Link to="/privacy-policy" className="text-gold underline">Privacy Policy</Link>.
+              </p>
+            )}
           </form>
         </DialogContent>
       </Dialog>

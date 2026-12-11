@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { Check } from "lucide-react";
+import { BlueChipLogo, FlankedEyebrow } from "@/components/brand/BrandPrimitives";
 import { getWhatsAppUrl } from "@/lib/whatsapp-schedule";
 
 export const Route = createFileRoute("/join-whatsapp")({
@@ -31,27 +33,28 @@ function JoinWhatsAppPage() {
   useEffect(() => {
     const update = () => setWhatsappUrl(getWhatsAppUrl());
     update();
-    // Re-check every second so the link flips live when the window changes.
     const id = setInterval(update, 1000);
     return () => clearInterval(id);
   }, []);
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-background px-6 py-24 md:py-32">
-      {/* Ambient background */}
-      <div className="pointer-events-none absolute inset-0 grid-bg opacity-40" />
+    <main id="main-content" className="relative min-h-screen overflow-hidden bg-background px-6 py-20 md:py-28">
       <div
+        aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-[60vh]"
         style={{ background: "var(--gradient-hero)" }}
       />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 stage-vignette" />
 
       <div className="relative container mx-auto max-w-2xl">
+        <div className="mb-10 flex justify-center">
+          <BlueChipLogo />
+        </div>
+
         <div className="text-center">
-          <p className="text-xs uppercase tracking-[0.3em] text-electric font-semibold">
-            Private Community
-          </p>
-          <h1 className="mt-5 text-4xl md:text-6xl font-bold tracking-tight">
-            Join Our <span className="gradient-text">WhatsApp</span> Group
+          <FlankedEyebrow>Private Community</FlankedEyebrow>
+          <h1 className="mt-5 font-display text-4xl md:text-6xl font-bold tracking-tight text-ivory">
+            Join Our <span className="gradient-gold-text italic">WhatsApp</span> Group
           </h1>
           <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
             Get insider career strategies, AI-powered job-search frameworks, and
@@ -63,10 +66,10 @@ function JoinWhatsAppPage() {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-xl gradient-electric px-8 py-4 text-base font-semibold text-primary-foreground glow-electric transition hover:scale-[1.02]"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full pill-ivory px-8 py-4 text-base font-bold transition-transform hover:scale-[1.02]"
             >
-              Join WhatsApp Group
-              <span aria-hidden>→</span>
+              <span>Join WhatsApp Group</span>
+              <span aria-hidden="true" className="text-gold-deep">→</span>
             </a>
             <p className="mt-3 text-xs text-muted-foreground">
               Free • Private group • Unsubscribe anytime
@@ -74,25 +77,19 @@ function JoinWhatsAppPage() {
           </div>
         </div>
 
-        {/* What you'll get card */}
-        <div className="relative mt-12 rounded-2xl glass-strong border-glow p-8 md:p-10 shadow-elegant">
-          <ul className="space-y-4 text-muted-foreground">
-            <li className="flex items-start gap-3">
-              <span className="text-electric">✓</span>
-              <span>Weekly AI career tips and recruiter-psychology breakdowns</span>
-            </li>
-            <li className="flex items-start gap-3">
-              <span className="text-electric">✓</span>
-              <span>First access to live masterclass schedules and bonuses</span>
-            </li>
-            <li className="flex items-start gap-3">
-              <span className="text-electric">✓</span>
-              <span>Peer network of ambitious mid-to-senior professionals</span>
-            </li>
-            <li className="flex items-start gap-3">
-              <span className="text-electric">✓</span>
-              <span>Download links to free resources and blueprints</span>
-            </li>
+        <div className="relative mt-12 rounded-3xl emerald-card-elevated p-8 md:p-10">
+          <ul className="space-y-4 text-soft">
+            {[
+              "Weekly AI career tips and recruiter-psychology breakdowns",
+              "First access to live masterclass schedules and bonuses",
+              "Peer network of ambitious mid-to-senior professionals",
+              "Download links to free resources and blueprints",
+            ].map((item) => (
+              <li key={item} className="flex items-start gap-3">
+                <Check className="mt-0.5 h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))}
           </ul>
 
           <div className="mt-8 text-center">
@@ -100,10 +97,10 @@ function JoinWhatsAppPage() {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-xl gradient-electric px-8 py-4 text-base font-semibold text-primary-foreground glow-electric transition hover:scale-[1.02]"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full pill-ivory px-8 py-4 text-base font-bold transition-transform hover:scale-[1.02]"
             >
-              Join WhatsApp Group
-              <span aria-hidden>→</span>
+              <span>Join WhatsApp Group</span>
+              <span aria-hidden="true" className="text-gold-deep">→</span>
             </a>
           </div>
         </div>

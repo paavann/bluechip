@@ -28,41 +28,41 @@ function ContactPage() {
   return (
     <LegalLayout eyebrow="Get in touch" title="Contact Us" updated="July 9, 2026">
       <p>
-        We're here to help. Whether you have a question about a masterclass, need support with
+        We&apos;re here to help. Whether you have a question about a masterclass, need support with
         an order, or want to explore coaching, reach out through any of the channels below.
       </p>
 
       <div className="not-prose mt-8 grid gap-4 sm:grid-cols-2">
         <a
           href="mailto:hello@bluechipcircle.net"
-          className="glass rounded-2xl p-6 transition hover:bg-white/10"
+          className="emerald-card rounded-2xl p-6 transition-colors hover:border-gold/45"
         >
-          <Mail className="h-5 w-5 text-electric" />
+          <Mail className="h-5 w-5 text-gold" aria-hidden="true" />
           <p className="mt-3 text-xs uppercase tracking-widest text-muted-foreground">Email</p>
-          <p className="mt-1 font-semibold text-foreground">hello@bluechipcircle.net</p>
+          <p className="mt-1 font-semibold text-ivory">hello@bluechipcircle.net</p>
           <p className="mt-1 text-sm text-muted-foreground">Replies within 1 business day</p>
         </a>
 
-        <div className="glass rounded-2xl p-6">
-          <MessageCircle className="h-5 w-5 text-electric" />
+        <div className="emerald-card rounded-2xl p-6">
+          <MessageCircle className="h-5 w-5 text-gold" aria-hidden="true" />
           <p className="mt-3 text-xs uppercase tracking-widest text-muted-foreground">WhatsApp</p>
-          <p className="mt-1 font-semibold text-foreground">+91 [TODO: phone]</p>
+          <p className="mt-1 font-semibold text-ivory">+91 [TODO: phone]</p>
           <p className="mt-1 text-sm text-muted-foreground">Mon–Sat, 10 AM – 7 PM IST</p>
         </div>
 
-        <div className="glass rounded-2xl p-6">
-          <MapPin className="h-5 w-5 text-electric" />
+        <div className="emerald-card rounded-2xl p-6">
+          <MapPin className="h-5 w-5 text-gold" aria-hidden="true" />
           <p className="mt-3 text-xs uppercase tracking-widest text-muted-foreground">Registered address</p>
-          <p className="mt-1 font-semibold text-foreground">BlueChipCircle</p>
+          <p className="mt-1 font-semibold text-ivory">BlueChipCircle</p>
           <p className="mt-1 text-sm text-muted-foreground">
             [TODO: Street, City, State, PIN], India
           </p>
         </div>
 
-        <div className="glass rounded-2xl p-6">
-          <Clock className="h-5 w-5 text-electric" />
+        <div className="emerald-card rounded-2xl p-6">
+          <Clock className="h-5 w-5 text-gold" aria-hidden="true" />
           <p className="mt-3 text-xs uppercase tracking-widest text-muted-foreground">Business hours</p>
-          <p className="mt-1 font-semibold text-foreground">Mon – Sat</p>
+          <p className="mt-1 font-semibold text-ivory">Mon – Sat</p>
           <p className="mt-1 text-sm text-muted-foreground">10:00 AM – 7:00 PM IST</p>
         </div>
       </div>
@@ -76,7 +76,7 @@ function ContactPage() {
 
       <p>
         For partnership or media enquiries, please use the same email with the subject line
-        starting with <em>"Partnership:"</em> or <em>"Media:"</em>.
+        starting with <em>&ldquo;Partnership:&rdquo;</em> or <em>&ldquo;Media:&rdquo;</em>.
       </p>
     </LegalLayout>
   );

@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import coachPortrait from "@/assets/coach-portrait.webp";
 import { RegistrationButton } from "@/components/RegistrationButton";
-
+import { FlankedEyebrow } from "@/components/brand/BrandPrimitives";
 
 const pillars = [
   { icon: TrendingUp, title: "Influence", desc: "Become the name that opens doors." },
@@ -18,13 +18,14 @@ const pillars = [
 ];
 
 export function Coach() {
-
   return (
-    <section id="coach" className="relative py-28">
-      {/* Ambient glow */}
+    <section id="coach" className="relative py-24 sm:py-28">
       <div
-        className="absolute left-1/2 top-20 h-[420px] w-[720px] -translate-x-1/2 rounded-full opacity-30 blur-3xl pointer-events-none"
-        style={{ background: "radial-gradient(circle, oklch(0.6 0.22 250 / 60%), transparent 70%)" }}
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-20 h-[400px] w-[680px] -translate-x-1/2 rounded-full opacity-35 blur-3xl"
+        style={{
+          background: "radial-gradient(circle, oklch(0.76 0.125 68 / 16%), transparent 70%)",
+        }}
       />
 
       <div className="container relative mx-auto max-w-7xl px-6">
@@ -35,23 +36,21 @@ export function Coach() {
           transition={{ duration: 0.6 }}
           className="mx-auto max-w-3xl text-center"
         >
-          <p className="text-xs uppercase tracking-[0.3em] text-electric font-semibold">
-            Meet Your Coach
-          </p>
+          <FlankedEyebrow>Meet Your Coach</FlankedEyebrow>
         </motion.div>
 
-        <div className="mt-12 grid gap-10 lg:grid-cols-[420px_1fr] items-start">
+        <div className="mt-12 grid items-start gap-10 lg:grid-cols-[400px_1fr]">
           {/* LEFT — Portrait + Identity card */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
+            transition={{ duration: 0.65 }}
             className="space-y-5"
           >
             {/* Portrait */}
-            <div className="relative overflow-hidden rounded-3xl glass-strong border-glow">
-              <div className="aspect-[4/5] w-full overflow-hidden">
+            <div className="relative overflow-hidden rounded-3xl emerald-card-elevated p-2">
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl">
                 <img
                   src={coachPortrait}
                   alt="Deepa Rajan — Career Coach and Founder of BlueChip Career OS, Bangalore India"
@@ -59,25 +58,25 @@ export function Coach() {
                   height={1043}
                   loading="lazy"
                   decoding="async"
-                  className="h-full w-full object-cover scale-105"
+                  className="h-full w-full object-cover"
                 />
-              </div>
 
-              {/* Top right LinkedIn pill */}
-              <div className="absolute top-5 right-5 flex items-center gap-1.5 rounded-full glass-strong px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider">
-                <Linkedin className="h-3 w-3 text-electric" />
-                Top Voice
-              </div>
+                {/* Top right LinkedIn pill */}
+                <div className="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full pill-ivory px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider">
+                  <Linkedin className="h-3 w-3 text-gold-deep" aria-hidden="true" />
+                  <span>Top Voice</span>
+                </div>
 
-              {/* Bottom-left "20+ years" badge */}
-              <div className="absolute bottom-5 left-5">
-                <div className="relative rounded-2xl gradient-electric p-[1px] glow-electric-sm">
-                  <div className="rounded-2xl bg-background/85 backdrop-blur-xl px-5 py-4">
-                    <div className="font-display text-3xl font-bold gradient-text leading-none">
+                {/* Bottom-left "20+ years" amber tile badge */}
+                <div className="absolute bottom-4 left-4">
+                  <div className="amber-tile rounded-2xl px-4 py-3.5 text-left">
+                    <div className="font-slab text-3xl font-extrabold leading-none">
                       20+
                     </div>
-                    <div className="mt-1.5 text-[9px] uppercase tracking-[0.18em] text-muted-foreground font-semibold leading-tight">
-                      Years In Recruitment<br />& Hiring Decisions
+                    <div className="mt-1 text-[9px] font-bold uppercase tracking-[0.16em] leading-tight">
+                      Years In Recruitment
+                      <br />
+                      &amp; Hiring Decisions
                     </div>
                   </div>
                 </div>
@@ -85,101 +84,99 @@ export function Coach() {
             </div>
 
             {/* Identity card */}
-            <div className="rounded-2xl glass-strong p-6 text-center">
-              <div className="font-display text-xl font-semibold tracking-tight">
+            <div className="rounded-2xl emerald-card p-6 text-center">
+              <div className="font-display text-xl font-bold tracking-tight text-ivory">
                 Deepa Rajan
               </div>
-              <div className="mt-1 text-xs text-electric font-medium uppercase tracking-[0.2em]">
+              <div className="mt-1 text-xs font-semibold uppercase tracking-[0.2em] text-gold">
                 Corporate Recruiter Insider
               </div>
-              <div className="my-4 h-px w-full bg-gradient-to-r from-transparent via-white/15 to-transparent" />
-              <p className="font-display italic text-sm text-muted-foreground leading-relaxed">
-                “I don't teach careers. I decode how decisions are actually made.”
+              <div className="my-4 h-px w-full bg-gradient-to-r from-transparent via-gold/35 to-transparent" />
+              <p className="font-display italic text-sm leading-relaxed text-muted-foreground">
+                “I don&apos;t teach careers. I decode how decisions are actually made.”
               </p>
             </div>
           </motion.div>
 
-          {/* RIGHT — Story + pillars + stats */}
+          {/* RIGHT — Story + pillars + CTA */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.7, delay: 0.1 }}
+            transition={{ duration: 0.65, delay: 0.08 }}
           >
-            <h2 className="text-4xl md:text-5xl font-bold tracking-tight leading-[1.1]">
-              I've Walked This Journey <span className="gradient-text italic">Myself.</span>
+            <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-[1.12] text-ivory">
+              I&apos;ve Walked This Journey{" "}
+              <span className="gradient-gold-text italic font-semibold">Myself.</span>
             </h2>
 
-            <div className="mt-7 space-y-5 text-[15px] text-muted-foreground leading-relaxed max-w-2xl">
+            <div className="mt-7 max-w-2xl space-y-5 text-[15px] leading-relaxed text-muted-foreground">
               <p>
-                With over <span className="text-foreground font-semibold">20+ years of corporate experience</span>, I understand the
-                challenges senior professionals face firsthand. I've navigated career
-                transitions, faced visibility struggles, and rebuilt my professional
-                identity in an ever-shifting market.
+                With over{" "}
+                <span className="font-semibold text-ivory">20+ years of corporate experience</span>,
+                I understand the challenges senior professionals face firsthand. I&apos;ve navigated
+                career transitions, faced visibility struggles, and rebuilt my professional identity
+                in an ever-shifting market.
               </p>
               <p>
                 Now I help professionals build careers that amplify their{" "}
-                <span className="text-electric font-semibold">Influence</span>, multiply
-                their <span className="text-electric font-semibold">Impact</span>, and
-                grow their <span className="text-electric font-semibold">Income</span>.
-                My system is practical, not motivational — I don't sell dreams, I build
-                positioning.
+                <span className="font-semibold text-gold">Influence</span>, multiply their{" "}
+                <span className="font-semibold text-gold">Impact</span>, and grow their{" "}
+                <span className="font-semibold text-gold">Income</span>. My system is practical, not
+                motivational — I don&apos;t sell dreams, I build positioning.
               </p>
               <p>
-                I deeply understand working professionals' fears because I've lived them.
+                I deeply understand working professionals&apos; fears because I&apos;ve lived them.
                 My approach combines{" "}
-                <span className="text-foreground font-semibold">
+                <span className="font-semibold text-ivory">
                   AI + personal branding + recruiter strategy
                 </span>{" "}
                 to create long-term career assets, not just short-term job wins.
               </p>
               <p>
-                Based in Bangalore, Deepa coaches professionals across India — Mumbai,
-                Delhi, Hyderabad, Pune, Chennai — and internationally.
+                Based in Bangalore, Deepa coaches professionals across India — Mumbai, Delhi,
+                Hyderabad, Pune, Chennai — and internationally.
               </p>
             </div>
 
             {/* Influence / Impact / Income */}
-            <div className="mt-9 grid grid-cols-3 gap-3 sm:gap-4">
+            <div className="mt-9 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               {pillars.map((p, i) => (
                 <motion.div
                   key={p.title}
                   initial={{ opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ duration: 0.4, delay: 0.15 + i * 0.08 }}
-                  className="group relative rounded-2xl glass p-5 text-center hover:bg-white/[0.06] transition border-glow"
+                  transition={{ duration: 0.4, delay: 0.1 + i * 0.06 }}
+                  className="rounded-2xl emerald-card p-5 text-center transition-colors hover:border-gold/40"
                 >
-                  <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-electric/10 ring-1 ring-electric/30">
-                    <p.icon className="h-5 w-5 text-electric" />
+                  <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-gold/30 bg-emerald-deep text-gold">
+                    <p.icon className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <div className="mt-3 font-display font-semibold text-sm md:text-base">
+                  <div className="mt-3 font-display text-base font-semibold text-ivory">
                     {p.title}
                   </div>
-                  <div className="mt-1 hidden sm:block text-[11px] text-muted-foreground leading-snug">
-                    {p.desc}
-                  </div>
+                  <div className="mt-1 text-xs leading-snug text-muted-foreground">{p.desc}</div>
                 </motion.div>
               ))}
             </div>
 
-
             {/* Pull quote + CTA */}
-            <div className="mt-8 relative rounded-2xl glass-strong p-6 border-glow">
-              <Quote className="absolute -top-3 -left-3 h-7 w-7 rotate-180 text-electric opacity-80" />
-              <p className="font-display text-lg md:text-xl leading-snug">
-                “The market doesn't reward the most qualified. It rewards the most{" "}
-                <span className="gradient-text">strategically visible.</span> I'll show
-                you how to become both — live.”
+            <div className="relative mt-8 rounded-3xl emerald-card-elevated p-6 sm:p-8">
+              <Quote
+                className="h-7 w-7 rotate-180 text-gold opacity-85"
+                aria-hidden="true"
+              />
+              <p className="mt-3 font-display text-lg md:text-xl leading-snug text-ivory">
+                “The market doesn&apos;t reward the most qualified. It rewards the most{" "}
+                <span className="gradient-gold-text italic">strategically visible.</span> I&apos;ll
+                show you how to become both — live.”
               </p>
 
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <RegistrationButton
-
-                  className="group inline-flex items-center gap-2 rounded-xl gradient-electric px-5 py-3 text-sm font-semibold text-primary-foreground glow-electric-sm transition hover:scale-[1.02]"
-                >
-                  <Mic2 className="h-4 w-4" />
-                  Learn Live From Deepa — Free Masterclass
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <RegistrationButton className="group inline-flex min-h-12 items-center gap-2 rounded-full pill-ivory px-6 py-3 text-sm font-bold transition-transform hover:scale-[1.02]">
+                  <Mic2 className="h-4 w-4 text-ivory-foreground" aria-hidden="true" />
+                  <span>Learn Live From Deepa — Free Masterclass</span>
                 </RegistrationButton>
               </div>
             </div>

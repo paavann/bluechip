@@ -5,6 +5,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { FlankedEyebrow } from "@/components/brand/BrandPrimitives";
 
 const faqs = [
   {
@@ -31,7 +32,7 @@ const faqs = [
 
 export function FAQ() {
   return (
-    <section id="faq" className="relative py-28">
+    <section id="faq" className="relative py-24 sm:py-28">
       <div className="container mx-auto max-w-4xl px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -40,11 +41,10 @@ export function FAQ() {
           transition={{ duration: 0.6 }}
           className="mx-auto max-w-3xl text-center"
         >
-          <p className="text-xs uppercase tracking-[0.3em] text-electric font-semibold">
-            FAQ
-          </p>
-          <h2 className="mt-3 text-4xl md:text-5xl font-bold tracking-tight">
-            Frequently Asked <span className="gradient-text">Questions</span>
+          <FlankedEyebrow>FAQ</FlankedEyebrow>
+          <h2 className="mt-4 font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-ivory">
+            Frequently Asked{" "}
+            <span className="gradient-gold-text italic font-semibold">Questions</span>
           </h2>
         </motion.div>
 
@@ -52,16 +52,16 @@ export function FAQ() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="mt-12 rounded-2xl glass-strong p-2 md:p-4"
+          transition={{ duration: 0.6, delay: 0.08 }}
+          className="mt-12 rounded-3xl emerald-card-elevated p-3 md:p-6"
         >
           <Accordion type="single" collapsible className="w-full">
             {faqs.map((f, i) => (
-              <AccordionItem key={i} value={`item-${i}`} className="border-white/5">
-                <AccordionTrigger className="text-left text-base md:text-lg font-medium px-4 hover:no-underline hover:text-electric">
+              <AccordionItem key={i} value={`item-${i}`} className="border-ivory/12 last:border-b-0">
+                <AccordionTrigger className="px-4 py-5 text-left font-display text-base md:text-lg font-semibold text-ivory hover:no-underline hover:text-gold">
                   {f.q}
                 </AccordionTrigger>
-                <AccordionContent className="px-4 text-muted-foreground leading-relaxed">
+                <AccordionContent className="px-4 pb-5 text-sm sm:text-base leading-relaxed text-muted-foreground">
                   {f.a}
                 </AccordionContent>
               </AccordionItem>

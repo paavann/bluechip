@@ -1,52 +1,60 @@
 import { m as motion } from "framer-motion";
 import { ArrowRight, Calendar } from "lucide-react";
 import { RegistrationButton } from "@/components/RegistrationButton";
+import { FlankedEyebrow, LetterTile } from "@/components/brand/BrandPrimitives";
 
 export function FinalCta() {
-
   return (
-    <section id="cta" className="relative py-28">
+    <section id="cta" className="relative py-24 sm:py-28">
       <div className="container mx-auto max-w-6xl px-6">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 26 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
-          className="relative overflow-hidden rounded-3xl glass-strong p-12 md:p-20 text-center border-glow"
+          transition={{ duration: 0.65 }}
+          className="relative overflow-hidden rounded-3xl emerald-card-elevated p-10 sm:p-14 md:p-20 text-center"
         >
-          {/* Glow orbs */}
-          <div className="absolute -top-20 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full opacity-40 blur-3xl animate-pulse-glow"
-            style={{ background: "radial-gradient(circle, oklch(0.65 0.25 245), transparent 70%)" }}
-          />
-          <div className="absolute -bottom-32 right-1/4 h-80 w-80 rounded-full opacity-25 blur-3xl"
-            style={{ background: "radial-gradient(circle, oklch(0.75 0.2 220), transparent 70%)" }}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-20 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full opacity-35 blur-3xl"
+            style={{
+              background: "radial-gradient(circle, oklch(0.76 0.125 68 / 35%), transparent 70%)",
+            }}
           />
 
           <div className="relative">
-            <p className="text-xs uppercase tracking-[0.25em] text-electric font-semibold">
-              Final Step
-            </p>
-            <h2 className="mt-4 text-4xl md:text-6xl font-bold tracking-tight">
-              Your career should not <span className="gradient-text">depend on luck.</span>
+            <FlankedEyebrow>Final Step</FlankedEyebrow>
+
+            <div className="mt-6 flex items-center justify-center gap-2.5" aria-hidden="true">
+              {["B", "L", "U", "E"].map((l) => (
+                <LetterTile key={l} letter={l} size="sm" />
+              ))}
+              <span className="mx-1 font-slab text-gold">·</span>
+              {["C", "H", "I", "P"].map((l) => (
+                <LetterTile key={l} letter={l} size="sm" />
+              ))}
+            </div>
+
+            <h2 className="mt-6 font-display text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight text-ivory">
+              Your career should not{" "}
+              <span className="gradient-gold-text italic font-semibold">depend on luck.</span>
             </h2>
-            <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
+            <p className="mx-auto mt-6 max-w-2xl text-base sm:text-lg leading-relaxed text-muted-foreground">
               The market rewards professionals who know how to position themselves. Step inside the
               system designed for the next decade of your career.
             </p>
 
             <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-              <RegistrationButton
-                className="group inline-flex items-center gap-2 rounded-xl gradient-electric px-7 py-4 text-sm font-semibold text-primary-foreground glow-electric transition hover:scale-[1.03]"
-              >
-                Enter BlueChip Career OS™
-                <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+              <RegistrationButton className="group inline-flex min-h-12 items-center gap-2 rounded-full pill-ivory px-7 py-4 text-sm font-bold transition-transform hover:scale-[1.02]">
+                <span>Enter BlueChip Career OS™</span>
+                <ArrowRight
+                  className="h-4 w-4 text-gold-deep transition-transform group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
               </RegistrationButton>
-              <RegistrationButton
-                className="inline-flex items-center gap-2 rounded-xl glass px-7 py-4 text-sm font-semibold text-foreground transition hover:bg-white/10"
-              >
-
-                <Calendar className="h-4 w-4" />
-                Book Your Free Career Strategy Session
+              <RegistrationButton className="inline-flex min-h-12 items-center gap-2 rounded-full pill-emerald-outline px-7 py-4 text-sm font-semibold transition-colors hover:bg-white/10">
+                <Calendar className="h-4 w-4 text-gold" aria-hidden="true" />
+                <span>Book Your Free Career Strategy Session</span>
               </RegistrationButton>
             </div>
           </div>

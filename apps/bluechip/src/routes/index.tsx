@@ -145,7 +145,7 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <RegistrationProvider>
-    <main className="relative min-h-screen overflow-x-hidden">
+    <main id="main-content" className="relative min-h-screen overflow-x-hidden">
       <Navbar />
       <Hero />
       <Problem />

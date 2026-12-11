@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { BlueChipLogo, FlankedEyebrow } from "@/components/brand/BrandPrimitives";
 
 export const Route = createFileRoute("/blog")({
   component: BlogPage,
@@ -28,22 +29,23 @@ export const Route = createFileRoute("/blog")({
 
 function BlogPage() {
   return (
-    <main className="relative min-h-screen bg-background px-6 py-32">
+    <main id="main-content" className="relative min-h-screen bg-background px-6 py-24 sm:py-32">
       <div className="container mx-auto max-w-3xl text-center">
-        <p className="text-xs uppercase tracking-[0.3em] text-electric font-semibold">
-          Career Blog
-        </p>
-        <h1 className="mt-4 text-4xl md:text-5xl font-bold tracking-tight">
-          Coming <span className="gradient-text">Soon.</span>
+        <div className="mb-12 flex justify-center">
+          <BlueChipLogo />
+        </div>
+        <FlankedEyebrow>Career Blog</FlankedEyebrow>
+        <h1 className="mt-5 font-display text-4xl md:text-5xl font-bold tracking-tight text-ivory">
+          Coming <span className="gradient-gold-text italic">Soon.</span>
         </h1>
-        <p className="mt-5 text-muted-foreground">
+        <p className="mt-5 text-base text-muted-foreground">
           Deep dives on recruiter psychology, LinkedIn authority, and senior salary
           negotiation are on the way. In the meantime, join the free live masterclass.
         </p>
         <div className="mt-10">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 rounded-xl gradient-electric px-6 py-3 text-sm font-semibold text-primary-foreground glow-electric-sm transition hover:scale-[1.02]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full pill-ivory px-7 py-3 text-sm font-bold transition-transform hover:scale-[1.02]"
           >
             Back to BlueChip Career OS™
           </Link>

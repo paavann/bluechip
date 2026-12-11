@@ -11,6 +11,7 @@ import {
   Zap,
 } from "lucide-react";
 import { RegistrationButton } from "@/components/RegistrationButton";
+import { FlankedEyebrow } from "@/components/brand/BrandPrimitives";
 import { getNextMasterclass, type MasterclassInfo } from "@/lib/masterclass-schedule";
 
 const outcomes = [
@@ -71,11 +72,11 @@ function useCountdown() {
 
 function TimeUnit({ value, label }: { value: number; label: string }) {
   return (
-    <div className="flex flex-col items-center">
-      <div className="font-display text-2xl md:text-3xl font-bold tabular-nums gradient-text min-w-[2.5ch] text-center">
+    <div className="flex flex-col items-center rounded-xl border border-ivory/15 bg-emerald-deep/80 px-3 py-2.5 min-w-[3.4rem]">
+      <div className="font-slab text-2xl md:text-3xl font-bold tabular-nums text-gold text-center">
         {String(value).padStart(2, "0")}
       </div>
-      <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground mt-1">
+      <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
         {label}
       </div>
     </div>
@@ -90,7 +91,7 @@ export function Masterclass() {
   const pct = Math.min(100, (seatsTaken / seatsTotal) * 100);
 
   return (
-    <section id="masterclass" className="relative py-28">
+    <section id="masterclass" className="relative py-24 sm:py-28">
       <div className="container mx-auto max-w-7xl px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -99,93 +100,91 @@ export function Masterclass() {
           transition={{ duration: 0.6 }}
           className="mx-auto max-w-3xl text-center"
         >
-          <div className="inline-flex items-center gap-2 rounded-full glass px-3.5 py-1.5 text-[11px] font-medium">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-electric opacity-75" style={{ backgroundColor: "var(--electric)" }} />
-              <span className="relative inline-flex h-2 w-2 rounded-full" style={{ backgroundColor: "var(--electric)" }} />
+          <FlankedEyebrow>Live · Free · Limited Seats</FlankedEyebrow>
+          <h2 className="mt-4 font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-ivory">
+            The 90-Minute Masterclass That{" "}
+            <span className="gradient-gold-text italic font-semibold">
+              Rewires Your Career.
             </span>
-            Live · Free · Limited Seats
-          </div>
-          <h2 className="mt-4 text-4xl md:text-5xl font-bold tracking-tight">
-            The 90-Minute Masterclass That <span className="gradient-text">Rewires Your Career.</span>
           </h2>
-          <p className="mt-4 text-muted-foreground">
-            Join Deepa live and walk away with the exact system used by professionals
-            landing ₹50L+ roles — without applying to a single job board.
+          <p className="mt-4 text-base text-muted-foreground">
+            Join Deepa live and walk away with the exact system used by professionals landing
+            ₹50L+ roles — without applying to a single job board.
           </p>
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
-          className="relative mt-14 overflow-hidden rounded-3xl glass-strong border-glow"
+          transition={{ duration: 0.65 }}
+          className="relative mt-14 overflow-hidden rounded-3xl emerald-card-elevated"
         >
-          {/* Glow accents */}
-          <div className="absolute -top-32 -left-20 h-80 w-80 rounded-full opacity-40 blur-3xl animate-pulse-glow"
-            style={{ background: "radial-gradient(circle, oklch(0.7 0.22 245), transparent 70%)" }}
-          />
-          <div className="absolute -bottom-32 -right-20 h-80 w-80 rounded-full opacity-30 blur-3xl"
-            style={{ background: "radial-gradient(circle, oklch(0.82 0.18 215), transparent 70%)" }}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-32 -left-20 h-80 w-80 rounded-full opacity-30 blur-3xl"
+            style={{
+              background: "radial-gradient(circle, oklch(0.76 0.125 68), transparent 70%)",
+            }}
           />
 
-          {/* Perforated ticket divider */}
-          <div className="absolute top-1/2 left-0 right-0 hidden lg:block">
-            <div className="border-t border-dashed border-white/10" />
-          </div>
-
-          <div className="relative grid lg:grid-cols-[1.15fr_0.85fr]">
-            {/* Left — ticket main */}
-            <div className="p-8 md:p-12 border-b lg:border-b-0 lg:border-r border-white/10">
+          <div className="relative grid lg:grid-cols-[1.18fr_0.82fr]">
+            {/* Left — invitation details */}
+            <div className="border-b border-ivory/12 p-7 sm:p-10 md:p-12 lg:border-b-0 lg:border-r">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-1.5 rounded-md gradient-electric px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
-                  <Zap className="h-3 w-3" /> Cohort #14
+                <span className="amber-tile inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-slab text-[11px] font-bold uppercase tracking-wider">
+                  <Zap className="h-3 w-3" aria-hidden="true" /> Cohort #14
                 </span>
-                <span className="text-xs text-muted-foreground">Hosted by Deepa Rajan</span>
+                <span className="text-xs font-medium text-muted-foreground">
+                  Hosted by Deepa Rajan
+                </span>
               </div>
 
-              <h3 className="mt-5 font-display text-2xl md:text-3xl font-semibold leading-tight">
+              <h3 className="mt-5 font-display text-2xl md:text-3xl font-bold leading-tight text-ivory">
                 Become the Candidate Recruiters Chase — Live in 90 Minutes
               </h3>
 
-              <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
-                <div className="rounded-xl glass p-3">
-                  <CalendarDays className="h-4 w-4 text-electric" />
-                  <div className="mt-2 font-semibold text-foreground">{weekdayLong || "Monday"}</div>
-                  <div className="text-xs text-muted-foreground">{dateLabel || "Next session"}</div>
+              <div className="mt-6 grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
+                <div className="rounded-xl border border-ivory/12 bg-emerald-deep/75 p-3.5">
+                  <CalendarDays className="h-4 w-4 text-gold" aria-hidden="true" />
+                  <div className="mt-2 font-semibold text-ivory">{weekdayLong || "Monday"}</div>
+                  <div className="text-xs text-muted-foreground">
+                    {dateLabel || "Next session"}
+                  </div>
                 </div>
-                <div className="rounded-xl glass p-3">
-                  <Clock className="h-4 w-4 text-electric" />
-                  <div className="mt-2 font-semibold text-foreground">{time || "7:30 PM IST"}</div>
+                <div className="rounded-xl border border-ivory/12 bg-emerald-deep/75 p-3.5">
+                  <Clock className="h-4 w-4 text-gold" aria-hidden="true" />
+                  <div className="mt-2 font-semibold text-ivory">{time || "7:30 PM IST"}</div>
                   <div className="text-xs text-muted-foreground">90 minutes</div>
                 </div>
-
-                <div className="rounded-xl glass p-3 col-span-2 sm:col-span-1">
-                  <Video className="h-4 w-4 text-electric" />
-                  <div className="mt-2 font-semibold text-foreground">Live on Zoom</div>
+                <div className="col-span-2 rounded-xl border border-ivory/12 bg-emerald-deep/75 p-3.5 sm:col-span-1">
+                  <Video className="h-4 w-4 text-gold" aria-hidden="true" />
+                  <div className="mt-2 font-semibold text-ivory">Live on Zoom</div>
                   <div className="text-xs text-muted-foreground">Replay included</div>
                 </div>
               </div>
 
               <div className="mt-7">
-                <p className="text-xs uppercase tracking-[0.2em] text-electric font-semibold">
-                  What you'll walk away with
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">
+                  What you&apos;ll walk away with
                 </p>
                 <ul className="mt-3 space-y-2.5">
                   {outcomes.map((o) => (
-                    <li key={o} className="flex items-start gap-3 text-sm text-foreground/85">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-electric" />
+                    <li key={o} className="flex items-start gap-3 text-sm text-ivory/90">
+                      <CheckCircle2
+                        className="mt-0.5 h-4 w-4 shrink-0 text-gold"
+                        aria-hidden="true"
+                      />
                       <span>{o}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="mt-7 rounded-xl glass p-4">
+              <div className="mt-7 rounded-2xl border border-gold/25 bg-emerald-deep/75 p-4">
                 <div className="flex items-center gap-2 text-xs">
-                  <Gift className="h-3.5 w-3.5 text-electric" />
-                  <span className="uppercase tracking-[0.2em] text-electric font-semibold">
+                  <Gift className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
+                  <span className="font-semibold uppercase tracking-[0.2em] text-gold">
                     Bonus stack · Worth ₹12,000
                   </span>
                 </div>
@@ -193,7 +192,7 @@ export function Masterclass() {
                   {bonuses.map((b) => (
                     <span
                       key={b}
-                      className="rounded-full bg-white/[0.04] border border-white/10 px-3 py-1 text-[11px] text-muted-foreground"
+                      className="rounded-full border border-ivory/15 bg-background/60 px-3 py-1 text-[11px] font-medium text-soft"
                     >
                       {b}
                     </span>
@@ -202,39 +201,52 @@ export function Masterclass() {
               </div>
             </div>
 
-            {/* Right — ticket stub: countdown + CTA */}
-            <div className="p-8 md:p-12 flex flex-col justify-between">
+            {/* Right — countdown + registration stub */}
+            <div className="flex flex-col justify-between bg-emerald-deep/55 p-7 sm:p-10 md:p-12">
               <div>
-                <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground">
+                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-muted-foreground">
                   Doors close in
                 </p>
-                <div className="mt-4 flex items-end gap-4">
+                <div className="mt-4 flex flex-wrap items-center gap-2.5">
                   <TimeUnit value={days} label="Days" />
-                  <span className="font-display text-2xl text-muted-foreground/40 pb-5">:</span>
+                  <span aria-hidden="true" className="font-slab text-xl text-gold/55">
+                    :
+                  </span>
                   <TimeUnit value={hours} label="Hrs" />
-                  <span className="font-display text-2xl text-muted-foreground/40 pb-5">:</span>
+                  <span aria-hidden="true" className="font-slab text-xl text-gold/55">
+                    :
+                  </span>
                   <TimeUnit value={minutes} label="Min" />
-                  <span className="font-display text-2xl text-muted-foreground/40 pb-5">:</span>
+                  <span aria-hidden="true" className="font-slab text-xl text-gold/55">
+                    :
+                  </span>
                   <TimeUnit value={seconds} label="Sec" />
                 </div>
 
                 <div className="mt-8">
                   <div className="flex items-center justify-between text-xs">
                     <span className="flex items-center gap-1.5 text-muted-foreground">
-                      <Users className="h-3.5 w-3.5 text-electric" />
+                      <Users className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
                       {seatsTaken.toLocaleString()} / {seatsTotal.toLocaleString()} seats reserved
                     </span>
-                    <span className="text-electric font-semibold">
+                    <span className="font-semibold text-gold">
                       {seatsTotal - seatsTaken} left
                     </span>
                   </div>
-                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                  <div
+                    role="progressbar"
+                    aria-valuenow={seatsTaken}
+                    aria-valuemin={0}
+                    aria-valuemax={seatsTotal}
+                    aria-label="Masterclass seats reserved"
+                    className="mt-2 h-2 w-full overflow-hidden rounded-full bg-ivory/10"
+                  >
                     <motion.div
                       initial={{ width: 0 }}
                       whileInView={{ width: `${pct}%` }}
                       viewport={{ once: true }}
-                      transition={{ duration: 1.2, ease: "easeOut" }}
-                      className="h-full gradient-electric glow-electric-sm"
+                      transition={{ duration: 1, ease: "easeOut" }}
+                      className="h-full gradient-gold"
                     />
                   </div>
                 </div>
@@ -242,27 +254,25 @@ export function Masterclass() {
 
               <div className="mt-10">
                 <div className="flex items-baseline gap-3">
-                  <span className="font-display text-3xl font-bold gradient-text">
-                    ₹0
-                  </span>
-                  <span className="text-sm text-muted-foreground line-through">
-                    ₹4,999
-                  </span>
-                  <span className="text-xs text-electric font-semibold uppercase tracking-wider">
+                  <span className="font-slab text-4xl font-extrabold text-ivory">₹0</span>
+                  <span className="text-sm text-muted-foreground line-through">₹4,999</span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-gold">
                     Free this cohort
                   </span>
                 </div>
 
-                <RegistrationButton
-                  className="group mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl gradient-electric px-6 py-4 text-sm font-semibold text-primary-foreground glow-electric transition hover:scale-[1.01]"
-                >
-                  Reserve My Free Seat
-                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                <RegistrationButton className="group mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full pill-ivory px-6 py-4 text-sm font-bold transition-transform hover:scale-[1.01]">
+                  <span>Reserve My Free Seat</span>
+                  <ArrowRight
+                    className="h-4 w-4 text-gold-deep transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </RegistrationButton>
 
                 <p className="mt-4 text-center text-[11px] text-muted-foreground">
-                  Last cohort: <span className="text-foreground/80 font-semibold">2,847 attendees</span> ·
-                  Rated <span className="text-foreground/80 font-semibold">4.9★</span> · No spam, ever
+                  Last cohort:{" "}
+                  <span className="font-semibold text-ivory">2,847 attendees</span> · Rated{" "}
+                  <span className="font-semibold text-gold">4.9★</span> · No spam, ever
                 </p>
               </div>
             </div>

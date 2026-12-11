@@ -1,9 +1,10 @@
 import { AnimatePresence, m as motion, useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { Quote, Linkedin } from "lucide-react";
+import { Quote, Linkedin, Pause, Play, ArrowRight } from "lucide-react";
 import tShanmukh from "@/assets/test-shanmukh.webp";
 import tLukka from "@/assets/test-lukka.webp";
 import tHariharaRaman from "@/assets/test-arjun.webp";
+import { FlankedEyebrow } from "@/components/brand/BrandPrimitives";
 
 const testimonials = [
   {
@@ -44,7 +45,6 @@ const testimonials = [
   },
 ];
 
-// Premium wordmarks — companies where members have landed roles
 const companies = [
   { name: "Google", className: "font-medium tracking-tight" },
   { name: "Microsoft", className: "font-light tracking-tight" },
@@ -52,15 +52,15 @@ const companies = [
   { name: "Meta", className: "font-semibold tracking-tight" },
   { name: "Stripe", className: "font-bold tracking-tight" },
   { name: "Deloitte", className: "font-light tracking-wide" },
-  { name: "McKinsey & Co.", className: "font-serif tracking-tight" },
-  { name: "Goldman Sachs", className: "font-serif tracking-wide" },
-  { name: "JPMorgan", className: "font-serif tracking-wide" },
+  { name: "McKinsey & Co.", className: "font-display tracking-tight" },
+  { name: "Goldman Sachs", className: "font-display tracking-wide" },
+  { name: "JPMorgan", className: "font-display tracking-wide" },
   { name: "Accenture", className: "font-medium tracking-tight" },
   { name: "Flipkart", className: "font-bold tracking-tight" },
   { name: "Razorpay", className: "font-semibold tracking-tight" },
   { name: "Swiggy", className: "font-bold italic tracking-tight" },
-  { name: "PwC", className: "font-serif font-bold tracking-wide" },
-  { name: "EY", className: "font-serif font-bold tracking-wide" },
+  { name: "PwC", className: "font-slab font-bold tracking-wide" },
+  { name: "EY", className: "font-slab font-bold tracking-wide" },
   { name: "Zomato", className: "font-bold tracking-tight" },
 ];
 
@@ -68,20 +68,22 @@ export function Testimonials() {
   const sectionRef = useRef<HTMLElement>(null);
   const isVisible = useInView(sectionRef);
   const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [marqueePaused, setMarqueePaused] = useState(false);
   const DURATION = 6000;
 
   useEffect(() => {
-    if (!isVisible) return;
+    if (!isVisible || paused) return;
     const id = setInterval(() => {
       setActive((i) => (i + 1) % testimonials.length);
     }, DURATION);
     return () => clearInterval(id);
-  }, [isVisible]);
+  }, [isVisible, paused]);
 
   const t = testimonials[active];
 
   return (
-    <section ref={sectionRef} id="stories" className="relative py-28 overflow-hidden">
+    <section ref={sectionRef} id="stories" className="relative overflow-hidden py-24 sm:py-28">
       <div className="container mx-auto max-w-7xl px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -90,42 +92,38 @@ export function Testimonials() {
           transition={{ duration: 0.6 }}
           className="mx-auto max-w-3xl text-center"
         >
-          <p className="text-xs uppercase tracking-[0.3em] text-electric font-semibold">
-            Member Stories
-          </p>
-          <h2 className="mt-3 text-4xl md:text-5xl font-bold tracking-tight">
-            Executives who <span className="gradient-text">rewrote their trajectory.</span>
+          <FlankedEyebrow>Member Stories</FlankedEyebrow>
+          <h2 className="mt-4 font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-ivory">
+            Executives who{" "}
+            <span className="gradient-gold-text italic font-semibold">
+              rewrote their trajectory.
+            </span>
           </h2>
-          <p className="mt-4 text-muted-foreground">
+          <p className="mt-4 text-base text-muted-foreground">
             Real names. Real numbers. Real recruiters — spotlighted one at a time.
           </p>
         </motion.div>
 
         {/* Spotlight stage */}
-        <div className="mt-14 relative mx-auto max-w-5xl">
-          <div className="relative rounded-[2rem] glass-strong border-glow overflow-hidden min-h-[440px] md:min-h-[380px]">
-            {/* ambient drifting glow */}
-            <motion.div
-              key={`glow-${active}`}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.5 }}
-              transition={{ duration: 1.2 }}
-              className="pointer-events-none absolute -top-32 -right-24 h-80 w-80 rounded-full blur-3xl"
-              style={{ background: "var(--electric)" }}
+        <div className="relative mx-auto mt-14 max-w-5xl">
+          <div className="relative min-h-[440px] overflow-hidden rounded-3xl emerald-card-elevated md:min-h-[380px]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-28 -right-24 h-72 w-72 rounded-full bg-gold/15 blur-3xl"
             />
 
             <AnimatePresence mode="wait">
               <motion.div
                 key={t.name}
-                initial={{ opacity: 0, y: 24, filter: "blur(8px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, y: -24, filter: "blur(8px)" }}
-                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                className="relative grid md:grid-cols-[260px_1fr] gap-8 p-8 md:p-10"
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -18 }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                className="relative grid gap-8 p-7 sm:p-10 md:grid-cols-[250px_1fr]"
               >
                 {/* Portrait */}
-                <div className="relative">
-                  <div className="relative rounded-3xl gradient-electric p-[1.5px] glow-electric-sm">
+                <div className="relative mx-auto w-full max-w-[250px]">
+                  <div className="relative rounded-3xl border-2 border-gold/55 p-1 bg-emerald-deep">
                     <img
                       src={t.img}
                       alt={t.imgAlt}
@@ -133,45 +131,45 @@ export function Testimonials() {
                       height={512}
                       loading="lazy"
                       decoding="async"
-                      className="h-full w-full aspect-square rounded-3xl object-cover"
+                      className="aspect-square h-full w-full rounded-[1.25rem] object-cover"
                     />
                   </div>
-                  <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 rounded-full glass-strong px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider ring-1 ring-white/10">
-                    <Linkedin className="h-3 w-3 text-electric" />
-                    Verified
+                  <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full pill-ivory px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider">
+                    <Linkedin className="h-3 w-3 text-gold-deep" aria-hidden="true" />
+                    <span>Verified</span>
                   </div>
                 </div>
 
                 {/* Content */}
                 <div className="flex flex-col">
                   <div className="flex flex-wrap items-center gap-3">
-                    <p className="font-display font-semibold text-2xl">{t.name}</p>
-                    <span className="rounded-full bg-electric/10 ring-1 ring-electric/30 px-3 py-1 text-[11px] font-semibold text-electric">
+                    <p className="font-display text-2xl font-bold text-ivory">{t.name}</p>
+                    <span className="amber-tile rounded-full px-3 py-1 font-slab text-[11px] font-bold">
                       {t.tag}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm text-muted-foreground">{t.role}</p>
+                  <p className="mt-1 text-sm font-medium text-muted-foreground">{t.role}</p>
 
                   <div className="relative mt-5">
-                    <Quote className="h-6 w-6 text-electric opacity-50" />
-                    <p className="mt-2 text-[17px] md:text-lg leading-relaxed text-foreground/90">
-                      "{t.quote}"
+                    <Quote className="h-6 w-6 text-gold opacity-75" aria-hidden="true" />
+                    <p className="mt-2 text-base md:text-lg leading-relaxed text-ivory/95">
+                      &ldquo;{t.quote}&rdquo;
                     </p>
                   </div>
 
-                  <div className="mt-auto pt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-xl bg-white/[0.03] ring-1 ring-white/10 p-3">
-                    <div>
-                      <div className="text-[9px] uppercase tracking-[0.18em] text-muted-foreground/70">
-                        Before
-                      </div>
-                      <div className="mt-0.5 text-xs font-medium">{t.before}</div>
-                    </div>
-                    <div className="text-electric">→</div>
-                    <div className="text-right">
-                      <div className="text-[9px] uppercase tracking-[0.18em] text-electric/80">
-                        After
-                      </div>
-                      <div className="mt-0.5 text-xs font-semibold gradient-text">{t.after}</div>
+                  {/* Before -> After matching the screenshot's Positioning -> Opportunities bridge */}
+                  <div className="mt-auto pt-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ivory/12 bg-emerald-deep/70 p-3.5">
+                      <span className="rounded-full pill-emerald-outline px-3.5 py-1.5 text-xs font-medium">
+                        <span className="mr-1.5 text-[10px] uppercase tracking-wider text-muted-foreground">
+                          Before:
+                        </span>
+                        {t.before}
+                      </span>
+                      <ArrowRight className="h-4 w-4 text-gold shrink-0" aria-hidden="true" />
+                      <span className="rounded-full pill-ivory px-3.5 py-1.5 font-slab text-xs font-bold">
+                        {t.after}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -179,50 +177,100 @@ export function Testimonials() {
             </AnimatePresence>
           </div>
 
-          {/* Auto-advance progress indicator */}
-          <div className="mt-6 mx-auto max-w-xs h-[3px] rounded-full bg-white/10 overflow-hidden">
-            <motion.div
-              key={`progress-${active}`}
-              initial={{ scaleX: 0 }}
-              animate={{ scaleX: isVisible ? 1 : 0 }}
-              transition={{ duration: DURATION / 1000, ease: "linear" }}
-              className="h-full origin-left gradient-electric rounded-full"
-            />
+          {/* Story navigation + WCAG 2.2.2 Pause control */}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-4">
+            <div className="flex items-center gap-2" role="tablist" aria-label="Member stories">
+              {testimonials.map((item, idx) => (
+                <button
+                  key={item.name}
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === active}
+                  aria-label={`View story from ${item.name}`}
+                  onClick={() => setActive(idx)}
+                  className={`min-h-6 min-w-6 cursor-pointer rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
+                    idx === active
+                      ? "pill-ivory"
+                      : "pill-emerald-outline hover:bg-white/10"
+                  }`}
+                >
+                  {item.name}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setPaused((p) => !p)}
+              aria-label={paused ? "Play story rotation" : "Pause story rotation"}
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-full pill-emerald-outline px-3 py-1 text-xs font-medium hover:bg-white/10 cursor-pointer"
+            >
+              {paused ? (
+                <>
+                  <Play className="h-3 w-3 text-gold" aria-hidden="true" />
+                  <span>Play</span>
+                </>
+              ) : (
+                <>
+                  <Pause className="h-3 w-3 text-gold" aria-hidden="true" />
+                  <span>Pause</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
       </div>
 
-
-      {/* Companies — premium wordmark marquee */}
+      {/* Companies wordmark marquee */}
       <div className="relative mt-24">
         <div className="container mx-auto max-w-7xl px-6 mb-6 text-center">
-          <p className="text-[11px] uppercase tracking-[0.3em] text-electric font-semibold">
-            Where Members Land
-          </p>
-          <h3 className="mt-3 font-display text-2xl md:text-3xl font-semibold tracking-tight">
-            Offers placed across the world's most <span className="gradient-text">recognised companies</span>
+          <FlankedEyebrow>Where Members Land</FlankedEyebrow>
+          <h3 className="mt-4 font-display text-2xl md:text-3xl font-semibold tracking-tight text-ivory">
+            Offers placed across the world&apos;s most{" "}
+            <span className="gradient-gold-text italic">recognised companies</span>
           </h3>
         </div>
 
         <div className="relative">
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-40 bg-gradient-to-r from-background to-transparent" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-40 bg-gradient-to-l from-background to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-32 bg-gradient-to-r from-background to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-32 bg-gradient-to-l from-background to-transparent" />
 
-          <div className="overflow-hidden border-y border-white/10 bg-gradient-to-b from-white/[0.02] to-transparent py-8">
-            <div className="flex animate-marquee gap-14 md:gap-20 whitespace-nowrap will-change-transform">
+          <div className="overflow-hidden border-y border-ivory/12 bg-emerald-deep/45 py-8">
+            <div
+              className="flex animate-marquee gap-14 md:gap-20 whitespace-nowrap will-change-transform"
+              style={marqueePaused ? { animationPlayState: "paused" } : undefined}
+            >
               {[...companies, ...companies].map((c, idx) => (
-                <div
-                  key={idx}
-                  className="group inline-flex items-center"
-                >
+                <div key={idx} className="group inline-flex items-center">
                   <span
-                    className={`text-[22px] md:text-[26px] text-foreground/55 group-hover:text-foreground transition-colors duration-500 ${c.className}`}
+                    className={`text-[22px] md:text-[26px] text-soft/75 transition-colors duration-300 group-hover:text-ivory ${c.className}`}
                   >
                     {c.name}
                   </span>
                 </div>
               ))}
             </div>
+          </div>
+
+          <div className="mt-3 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setMarqueePaused((p) => !p)}
+              aria-label={marqueePaused ? "Play company marquee" : "Pause company marquee"}
+              className="inline-flex min-h-7 items-center gap-1.5 rounded-full pill-emerald-outline px-3 py-1 text-[11px] font-medium text-muted-foreground hover:text-ivory cursor-pointer"
+            >
+              {marqueePaused ? (
+                <>
+                  <Play className="h-3 w-3 text-gold" aria-hidden="true" />
+                  <span>Resume marquee</span>
+                </>
+              ) : (
+                <>
+                  <Pause className="h-3 w-3 text-gold" aria-hidden="true" />
+                  <span>Pause marquee</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
       </div>
