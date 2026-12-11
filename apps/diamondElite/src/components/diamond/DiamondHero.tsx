@@ -1,4 +1,3 @@
-import { FlankedEyebrow } from "@bluechip/ui";
 import { m as motion } from "framer-motion";
 import { ArrowRight, Diamond, Play, Sparkles } from "lucide-react";
 import { brand, settings } from "@/content";
@@ -28,19 +27,11 @@ export function DiamondHero() {
         <div className="grid items-center gap-12 lg:grid-cols-[1.16fr_0.84fr]">
           {/* Left editorial column */}
           <div>
-            <motion.div
-              initial={false}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              <FlankedEyebrow>Diamond Elite · Apex · For BlueChip Ascenders</FlankedEyebrow>
-            </motion.div>
-
             <motion.h1
               initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.08 }}
-              className="mt-6 font-display font-bold leading-[1.08] tracking-tight text-ivory"
+              className="font-display font-bold leading-[1.08] tracking-tight text-ivory"
               style={{ fontSize: "clamp(2.25rem, 1.35rem + 2.7vw, 3.85rem)" }}
             >
               How to Become{" "}
