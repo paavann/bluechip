@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { domAnimation, LazyMotion } from "framer-motion";
 import { describe, expect, it, vi } from "vitest";
-import { resolveVideoEmbed } from "@/components/diamond/actions";
+import { resolveVideoEmbed, resolveVoucherFormUrl } from "@/components/diamond/actions";
 import { DiamondLanding } from "@/components/diamond-landing";
 
 function renderLanding() {
@@ -32,6 +32,19 @@ describe("resolveVideoEmbed", () => {
 
     expect(resolveVideoEmbed("")).toBeNull();
     expect(resolveVideoEmbed("javascript:alert(1)")).toBeNull();
+  });
+});
+
+describe("resolveVoucherFormUrl", () => {
+  it("normalizes valid form links and falls back safely for empty or unsafe URLs", () => {
+    expect(resolveVoucherFormUrl("https://docs.google.com/forms/")).toBe(
+      "https://docs.google.com/forms/",
+    );
+    expect(resolveVoucherFormUrl("https://docs.google.com/forms/d/e/1FAIpQLSfTest/viewform")).toBe(
+      "https://docs.google.com/forms/d/e/1FAIpQLSfTest/viewform",
+    );
+    expect(resolveVoucherFormUrl("")).toBe("https://docs.google.com/forms/");
+    expect(resolveVoucherFormUrl("javascript:alert(1)")).toBe("https://docs.google.com/forms/");
   });
 });
 
@@ -113,53 +126,23 @@ describe("DiamondLanding", () => {
     ).toBeInTheDocument();
   });
 
-  it("validates VoucherForm fields cleanly and shows confirmation state on submit", async () => {
+  it("routes all voucher CTA links to the Google Form and omits the on-page questionnaire", () => {
     window.fbq = vi.fn();
     renderLanding();
 
-    const form = screen.getByRole("form", {
-      name: /Ready to build your next career \+ income chapter faster\?/i,
-    });
-    const submitButton = within(form).getByRole("button", {
-      name: /CLAIM YOUR DIAMOND VOUCHER/i,
-    });
-    fireEvent.click(submitButton);
+    expect(screen.queryByRole("form")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Full name/i)).not.toBeInTheDocument();
 
-    expect(within(form).getByText("Enter your full name.")).toBeInTheDocument();
-    expect(within(form).getByLabelText(/Full name/i)).toHaveAttribute("aria-invalid", "true");
+    const ctaLinks = screen.getAllByRole("link", { name: /Claim.*Voucher/i });
+    expect(ctaLinks).toHaveLength(4);
 
-    fireEvent.change(within(form).getByLabelText(/Full name/i), {
-      target: { value: "Aarav Mehta" },
-    });
-    fireEvent.change(within(form).getByLabelText(/^Email/i), {
-      target: { value: "aarav@example.com" },
-    });
-    fireEvent.change(within(form).getByLabelText(/WhatsApp number/i), {
-      target: { value: "+91 9876543210" },
-    });
-    fireEvent.change(within(form).getByLabelText(/number one career or income outcome/i), {
-      target: { value: "VP Product offer within 6 months" },
-    });
-    fireEvent.change(within(form).getByLabelText(/Which stage are you in right now/i), {
-      target: { value: "SCALE" },
-    });
-    fireEvent.change(within(form).getByLabelText(/biggest obstacle stopping you/i), {
-      target: { value: "Career stagnation" },
-    });
-    fireEvent.change(within(form).getByLabelText(/What have you already tried/i), {
-      target: { value: "Executive resume rewrite and LinkedIn networking" },
-    });
-    fireEvent.change(within(form).getByLabelText(/How committed are you/i), {
-      target: { value: "Fully committed" },
-    });
-    fireEvent.change(within(form).getByLabelText(/Why do you believe Diamond/i), {
-      target: { value: "Need structured accountability and AI leverage" },
-    });
-    fireEvent.click(within(form).getByLabelText(/agree to receive Showcase details/i));
+    for (const link of ctaLinks) {
+      expect(link).toHaveAttribute("href", "https://docs.google.com/forms/");
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    }
 
-    fireEvent.click(submitButton);
-
-    expect(await screen.findByText("Your voucher request is in.")).toBeInTheDocument();
-    expect(window.fbq).toHaveBeenCalledWith("track", "Lead");
+    fireEvent.click(ctaLinks[0]);
+    expect(window.fbq).toHaveBeenCalledWith("trackCustom", "VoucherCTAClick");
   });
 });

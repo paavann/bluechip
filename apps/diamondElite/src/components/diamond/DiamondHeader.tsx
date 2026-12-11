@@ -2,7 +2,7 @@ import { BlueChipLogo } from "@bluechip/ui";
 import { m as motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
-import { scrollToVoucher } from "./actions";
+import { VoucherCtaLink } from "./VoucherCtaLink";
 
 const navItems = [
   { label: "Briefing", href: "#video" },
@@ -55,18 +55,14 @@ export function DiamondHeader() {
             ))}
           </nav>
 
-          <button
-            type="button"
-            onClick={scrollToVoucher}
-            className="group inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full pill-ivory px-4 py-2 text-xs sm:text-sm font-semibold transition-transform hover:scale-[1.03]"
-          >
+          <VoucherCtaLink className="group inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full pill-ivory px-4 py-2 text-xs sm:text-sm font-semibold transition-transform hover:scale-[1.03]">
             <span className="sm:hidden">Claim Voucher</span>
             <span className="hidden sm:inline">Claim Your Diamond Voucher</span>
             <ArrowRight
               className="h-3.5 w-3.5 text-ivory-foreground transition-transform group-hover:translate-x-0.5"
               aria-hidden="true"
             />
-          </button>
+          </VoucherCtaLink>
         </div>
       </div>
     </motion.header>

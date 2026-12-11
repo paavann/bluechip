@@ -17,8 +17,26 @@ export function scrollToSection(selector: string, trackingEvent?: string): void 
   document.querySelector(selector)?.scrollIntoView({ behavior: "smooth" });
 }
 
-export function scrollToVoucher(): void {
-  scrollToSection("#voucher", "VoucherCTAClick");
+const DEFAULT_VOUCHER_FORM_URL = "https://docs.google.com/forms/";
+
+/**
+ * Validates external voucher Google Form URLs against http/https protocols,
+ * falling back safely to Google Forms if blank or unsafe.
+ */
+export function resolveVoucherFormUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return DEFAULT_VOUCHER_FORM_URL;
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.toString();
+    }
+  } catch {
+    // Fall through to safe default when URL parsing fails.
+  }
+
+  return DEFAULT_VOUCHER_FORM_URL;
 }
 
 export type ResolvedVideoEmbed =

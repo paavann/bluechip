@@ -13,7 +13,6 @@ import { ComparisonSection } from "@/components/diamond/ComparisonSection";
 import { ResultsSection } from "@/components/diamond/ResultsSection";
 import { FitSection } from "@/components/diamond/FitSection";
 import { GuideSection } from "@/components/diamond/GuideSection";
-import { VoucherSection } from "@/components/diamond/VoucherSection";
 import { FaqSection } from "@/components/diamond/FaqSection";
 import { DiamondFooter, FinalInviteSection } from "@/components/diamond/DiamondFooter";
 
@@ -64,7 +63,6 @@ export function DiamondLanding() {
         <ResultsSection />
         <FitSection />
         <GuideSection />
-        <VoucherSection />
         <FaqSection />
         <FinalInviteSection />
       </main>

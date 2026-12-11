@@ -2,7 +2,8 @@ import { BlueChipLogo, FlankedEyebrow, LetterTile } from "@bluechip/ui";
 import { m as motion } from "framer-motion";
 import { ArrowRight, Diamond } from "lucide-react";
 import { settings } from "@/content";
-import { DIAMOND_CTA_LABEL, scrollToVoucher } from "./actions";
+import { DIAMOND_CTA_LABEL } from "./actions";
+import { VoucherCtaLink } from "./VoucherCtaLink";
 
 export function FinalInviteSection() {
   return (
@@ -41,18 +42,14 @@ export function FinalInviteSection() {
             </h2>
 
             <div className="mt-9 flex justify-center">
-              <button
-                type="button"
-                onClick={scrollToVoucher}
-                className="group inline-flex min-h-12 cursor-pointer items-center gap-2.5 rounded-full pill-ivory px-7 py-3.5 text-sm font-bold transition-transform hover:scale-[1.02]"
-              >
+              <VoucherCtaLink className="group inline-flex min-h-12 cursor-pointer items-center gap-2.5 rounded-full pill-ivory px-7 py-3.5 text-sm font-bold transition-transform hover:scale-[1.02]">
                 <Diamond className="h-4 w-4 text-gold-deep" aria-hidden="true" />
                 <span>{DIAMOND_CTA_LABEL}</span>
                 <ArrowRight
                   className="h-4 w-4 text-gold-deep transition-transform group-hover:translate-x-0.5"
                   aria-hidden="true"
                 />
-              </button>
+              </VoucherCtaLink>
             </div>
           </div>
         </motion.div>

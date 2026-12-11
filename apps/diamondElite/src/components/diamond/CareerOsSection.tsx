@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { careerOs } from "@/content";
-import { scrollToVoucher } from "./actions";
+import { VoucherCtaLink } from "./VoucherCtaLink";
 
 const pillarIcons = [Target, RouteIcon, Flag];
 const moveIcons = [Compass, TrendingUp, Users, Focus];
@@ -31,7 +31,8 @@ export function CareerOsSection() {
     const count = careerOs.moves.length;
     let next: number | null = null;
     if (event.key === "ArrowDown" || event.key === "ArrowRight") next = (index + 1) % count;
-    else if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = (index - 1 + count) % count;
+    else if (event.key === "ArrowUp" || event.key === "ArrowLeft")
+      next = (index - 1 + count) % count;
     else if (event.key === "Home") next = 0;
     else if (event.key === "End") next = count - 1;
 
@@ -227,17 +228,13 @@ export function CareerOsSection() {
             <h3 className="font-display text-xl font-bold text-ivory">{careerOs.closingTitle}</h3>
             <p className="mt-1 text-sm text-muted-foreground">{careerOs.closingText}</p>
           </div>
-          <button
-            type="button"
-            onClick={scrollToVoucher}
-            className="group inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-full pill-ivory px-6 py-3 text-sm font-bold transition-transform hover:scale-[1.02]"
-          >
+          <VoucherCtaLink className="group inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-full pill-ivory px-6 py-3 text-sm font-bold transition-transform hover:scale-[1.02]">
             <span>{careerOs.cta.replace(" →", "")}</span>
             <ArrowRight
               className="h-4 w-4 text-gold-deep transition-transform group-hover:translate-x-0.5"
               aria-hidden="true"
             />
-          </button>
+          </VoucherCtaLink>
         </div>
       </div>
     </section>
