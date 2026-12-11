@@ -181,11 +181,6 @@ export function DiamondHero() {
                 />
 
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-emerald-deep/95 via-emerald-deep/55 to-transparent" />
-
-                <div className="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full pill-ivory px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider">
-                  <Diamond className="h-3 w-3 text-gold-deep" aria-hidden="true" />
-                  <span>Apex Mentor</span>
-                </div>
               </div>
 
               <div className="mt-2.5 rounded-2xl border border-ivory/10 bg-emerald-deep/85 px-5 py-4 text-left">
