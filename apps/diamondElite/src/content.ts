@@ -116,4 +116,8 @@ export const faqs = [
     "How do the Showcase and Gen AI Bootcamps work?",
     "You start by claiming a voucher for a complimentary 75-minute live Diamond Elite Showcase to map your goals, identify your stage, and experience the system firsthand. Inside Diamond, Gen AI Bootcamps, live coaching, and weekly implementation sessions run periodically.",
   ],
+  [
+    "What is CareerOS?",
+    "CareerOS is the operating system that helps organise your goals, actions, checkups and progress in one place.",
+  ],
 ] as const;

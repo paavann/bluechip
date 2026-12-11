@@ -124,6 +124,13 @@ describe("DiamondLanding", () => {
     fireEvent.click(trigger);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText(/LAUNCH \(getting clarity\)/i)).toBeInTheDocument();
+
+    const careerOsTrigger = screen.getByRole("button", { name: "What is CareerOS?" });
+    fireEvent.click(careerOsTrigger);
+    expect(careerOsTrigger).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByText(/operating system that helps organise your goals/i),
+    ).toBeInTheDocument();
   });
 
   it("routes all voucher CTA links to the Google Form and omits the on-page questionnaire", () => {
