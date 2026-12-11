@@ -93,10 +93,10 @@ export const careerOs = {
 };
 
 export const results = [
-  { name: "Harshvardhan Patel", result: "225% hike in 32 days", quote: "" },
-  { name: "Abhinay Shanmukh", result: "103% hike in 45 days", quote: "Oracle to JP Morgan" },
-  { name: "Jignesh Lukka", result: "56% hike and a Director promotion", quote: "" },
-  { name: "Manogna Prizzy", result: "3 interviews in 2 weeks", quote: "" },
+  { name: "Ravi", videoUrl: "https://youtu.be/Vqn2ZK_bxwQ" },
+  { name: "Ria", videoUrl: "https://youtu.be/D6zgce266Ps" },
+  { name: "Arpita", videoUrl: "https://youtu.be/EyD3Onz2l6I" },
+  { name: "Syed", videoUrl: "https://youtu.be/H9NVI0HXBDs" },
 ] as const;
 
 export const faqs = [

@@ -1,8 +1,8 @@
 import { FlankedEyebrow } from "@bluechip/ui";
 import { m as motion } from "framer-motion";
 import { Check, Play } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
 import { resolveVideoEmbed, trackDiamondEvent } from "@/components/diamond/actions";
+import { YouTubeFacadePlayer } from "@/components/diamond/YouTubeFacadePlayer";
 import { settings } from "@/content";
 
 const briefingHighlights = [
@@ -14,15 +14,6 @@ const briefingHighlights = [
 
 export function BriefingSection() {
   const resolvedVideo = resolveVideoEmbed(settings.videoUrl);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [posterSrc, setPosterSrc] = useState<string | null>(null);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
-
-  useEffect(() => {
-    if (isPlaying) {
-      iframeRef.current?.focus({ preventScroll: true });
-    }
-  }, [isPlaying]);
 
   return (
     <section id="video" className="relative py-20 sm:py-24">
@@ -38,73 +29,23 @@ export function BriefingSection() {
             {/* Left Video / Cinema Theatre */}
             <div className="relative border-b border-ivory/12 bg-emerald-deep/75 p-4 sm:p-6 lg:border-b-0 lg:border-r">
               {resolvedVideo?.kind === "youtube" ? (
-                isPlaying ? (
-                  <div className="aspect-video w-full overflow-hidden rounded-2xl border border-gold/30 bg-emerald-deep">
-                    <iframe
-                      ref={iframeRef}
-                      tabIndex={-1}
-                      src={resolvedVideo.embedUrl}
-                      title="Diamond Elite introduction briefing"
-                      loading="lazy"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      referrerPolicy="strict-origin-when-cross-origin"
-                      allowFullScreen
-                      className="h-full w-full border-0"
-                    />
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      trackDiamondEvent("VideoPlay");
-                      setIsPlaying(true);
-                    }}
-                    aria-label="Play The Diamond Briefing video (5 minutes)"
-                    className="group relative flex aspect-video w-full cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border border-gold/30 bg-emerald-deep text-center transition hover:border-gold/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-                  >
-                    <img
-                      src={posterSrc ?? resolvedVideo.posterUrl}
-                      alt=""
-                      width={1280}
-                      height={720}
-                      loading="lazy"
-                      onError={() => {
-                        if (posterSrc !== resolvedVideo.fallbackPosterUrl) {
-                          setPosterSrc(resolvedVideo.fallbackPosterUrl);
-                        }
-                      }}
-                      className="absolute inset-0 h-full w-full object-cover motion-safe:transition motion-safe:duration-500 motion-safe:group-hover:scale-[1.02]"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 block bg-gradient-to-t from-emerald-deep/90 via-emerald-deep/55 to-emerald-deep/40 transition duration-300 group-hover:via-emerald-deep/45"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 block stage-vignette"
-                    />
-
-                    <span className="relative z-10 flex flex-col items-center px-6">
-                      <span className="amber-tile flex h-16 w-16 items-center justify-center rounded-full shadow-2xl motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:scale-105">
-                        <Play
-                          className="h-6 w-6 translate-x-0.5"
-                          fill="currentColor"
-                          aria-hidden="true"
-                        />
-                      </span>
-                      <span className="mt-5 block rounded-2xl border border-gold/25 bg-emerald-deep/85 px-5 py-2.5 backdrop-blur-sm">
-                        <span className="inline-flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.26em] text-soft">
-                          <span aria-hidden="true" className="h-px w-7 bg-gold/55" />
-                          <span>The Diamond Briefing</span>
-                          <span aria-hidden="true" className="h-px w-7 bg-gold/55" />
-                        </span>
-                        <span className="mt-1.5 block font-slab text-xs font-bold uppercase tracking-[0.2em] text-gold">
-                          Watch Briefing · 5 Minutes
-                        </span>
-                      </span>
+                <YouTubeFacadePlayer
+                  embed={resolvedVideo}
+                  iframeTitle="Diamond Elite introduction briefing"
+                  playAriaLabel="Play The Diamond Briefing video (5 minutes)"
+                  onPlay={() => trackDiamondEvent("VideoPlay")}
+                >
+                  <span className="mt-5 block rounded-2xl border border-gold/25 bg-emerald-deep/85 px-5 py-2.5 backdrop-blur-sm">
+                    <span className="inline-flex items-center justify-center gap-3 text-[11px] font-semibold uppercase tracking-[0.26em] text-soft">
+                      <span aria-hidden="true" className="h-px w-7 bg-gold/55" />
+                      <span>The Diamond Briefing</span>
+                      <span aria-hidden="true" className="h-px w-7 bg-gold/55" />
                     </span>
-                  </button>
-                )
+                    <span className="mt-1.5 block font-slab text-xs font-bold uppercase tracking-[0.2em] text-gold">
+                      Watch Briefing · 5 Minutes
+                    </span>
+                  </span>
+                </YouTubeFacadePlayer>
               ) : resolvedVideo?.kind === "iframe" ? (
                 <div className="aspect-video w-full overflow-hidden rounded-2xl border border-gold/25 bg-emerald-deep">
                   <iframe

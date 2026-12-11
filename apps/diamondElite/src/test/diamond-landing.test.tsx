@@ -148,4 +148,38 @@ describe("DiamondLanding", () => {
     fireEvent.click(ctaLinks[0]);
     expect(window.fbq).toHaveBeenCalledWith("trackCustom", "VoucherCTAClick");
   });
+
+  it("renders all four member testimonial YouTube facades and mounts privacy embeds on click", () => {
+    window.fbq = vi.fn();
+    renderLanding();
+
+    const expectedVideos = [
+      { name: "Ravi", id: "Vqn2ZK_bxwQ" },
+      { name: "Ria", id: "D6zgce266Ps" },
+      { name: "Arpita", id: "EyD3Onz2l6I" },
+      { name: "Syed", id: "H9NVI0HXBDs" },
+    ];
+
+    for (const video of expectedVideos) {
+      const trigger = screen.getByRole("button", {
+        name: new RegExp(`Play ${video.name}'s member testimonial video`, "i"),
+      });
+      expect(trigger.querySelector("img")).toHaveAttribute(
+        "src",
+        `https://i.ytimg.com/vi/${video.id}/maxresdefault.jpg`,
+      );
+
+      fireEvent.click(trigger);
+
+      const iframe = screen.getByTitle(`${video.name} — Diamond Elite member testimonial`);
+      expect(iframe).toHaveAttribute(
+        "src",
+        `https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0`,
+      );
+      expect(iframe).toHaveAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    }
+
+    expect(window.fbq).toHaveBeenCalledTimes(4);
+    expect(window.fbq).toHaveBeenCalledWith("trackCustom", "VideoPlay");
+  });
 });
