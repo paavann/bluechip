@@ -20,7 +20,7 @@ export const brand = {
 };
 
 export const settings = {
-  videoUrl: "",
+  videoUrl: "https://youtu.be/qxHYsqzUpdA",
   formWebhookUrl: "",
   pixelId: "",
   whatsappUrl: "",

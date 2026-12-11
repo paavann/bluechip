@@ -144,7 +144,7 @@ export function DiamondHero() {
                 className="inline-flex min-h-12 cursor-pointer items-center gap-2.5 rounded-full pill-emerald-outline px-6 py-3.5 text-sm font-semibold transition-colors hover:bg-white/10"
               >
                 <Play className="h-4 w-4 text-gold" fill="currentColor" aria-hidden="true" />
-                <span>Watch the 3-minute video</span>
+                <span>Watch the 5-minute video</span>
               </button>
             </motion.div>
 

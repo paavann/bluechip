@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { domAnimation, LazyMotion } from "framer-motion";
 import { describe, expect, it, vi } from "vitest";
+import { resolveVideoEmbed } from "@/components/diamond/actions";
 import { DiamondLanding } from "@/components/diamond-landing";
 
 function renderLanding() {
@@ -11,7 +12,58 @@ function renderLanding() {
   );
 }
 
+describe("resolveVideoEmbed", () => {
+  it("converts youtu.be and youtube.com URLs into privacy-enhanced youtube-nocookie embeds", () => {
+    expect(resolveVideoEmbed("https://youtu.be/qxHYsqzUpdA")).toEqual({
+      kind: "youtube",
+      videoId: "qxHYsqzUpdA",
+      embedUrl: "https://www.youtube-nocookie.com/embed/qxHYsqzUpdA?autoplay=1&rel=0",
+      posterUrl: "https://i.ytimg.com/vi/qxHYsqzUpdA/maxresdefault.jpg",
+      fallbackPosterUrl: "https://i.ytimg.com/vi/qxHYsqzUpdA/hqdefault.jpg",
+    });
+
+    expect(
+      resolveVideoEmbed("https://www.youtube.com/watch?v=qxHYsqzUpdA&feature=shared"),
+    ).toMatchObject({
+      kind: "youtube",
+      videoId: "qxHYsqzUpdA",
+      embedUrl: "https://www.youtube-nocookie.com/embed/qxHYsqzUpdA?autoplay=1&rel=0",
+    });
+
+    expect(resolveVideoEmbed("")).toBeNull();
+    expect(resolveVideoEmbed("javascript:alert(1)")).toBeNull();
+  });
+});
+
 describe("DiamondLanding", () => {
+  it("renders a privacy-preserving YouTube facade and mounts the embed iframe on play", () => {
+    window.fbq = vi.fn();
+    renderLanding();
+
+    expect(screen.getByRole("button", { name: /Watch the 5-minute video/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /Watch this first\. It takes 5 minutes\./i }),
+    ).toBeInTheDocument();
+
+    const playTrigger = screen.getByRole("button", {
+      name: /Play The Diamond Briefing video \(5 minutes\)/i,
+    });
+    expect(screen.queryByTitle("Diamond Elite introduction briefing")).not.toBeInTheDocument();
+
+    const poster = playTrigger.querySelector("img");
+    expect(poster).toHaveAttribute("src", "https://i.ytimg.com/vi/qxHYsqzUpdA/maxresdefault.jpg");
+
+    fireEvent.click(playTrigger);
+
+    const iframe = screen.getByTitle("Diamond Elite introduction briefing");
+    expect(iframe).toHaveAttribute(
+      "src",
+      "https://www.youtube-nocookie.com/embed/qxHYsqzUpdA?autoplay=1&rel=0",
+    );
+    expect(iframe).toHaveAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    expect(window.fbq).toHaveBeenCalledWith("trackCustom", "VideoPlay");
+  });
+
   it("renders proper landmarks, single main heading, and core brand sections", () => {
     renderLanding();
 
