@@ -137,7 +137,10 @@ describe("DiamondLanding", () => {
     expect(ctaLinks).toHaveLength(4);
 
     for (const link of ctaLinks) {
-      expect(link).toHaveAttribute("href", "https://docs.google.com/forms/");
+      expect(link).toHaveAttribute(
+        "href",
+        "https://docs.google.com/forms/d/1xpFSIC1cnM5XxOViJ0EA-lRkzBFBBpmJM52GkkdHPPg/edit",
+      );
       expect(link).toHaveAttribute("target", "_blank");
       expect(link).toHaveAttribute("rel", "noopener noreferrer");
     }
