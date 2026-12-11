@@ -1,64 +1,37 @@
 import * as Accordion from "@radix-ui/react-accordion";
-import {
-  ArrowDown,
-  ArrowRight,
-  Check,
-  ChevronDown,
-  Compass,
-  Diamond,
-  Flag,
-  Focus,
-  Quote,
-  Route as RouteIcon,
-  Sparkles,
-  Target,
-  TrendingUp,
-  Users,
-} from "lucide-react";
+import { Check, ChevronDown, Diamond, Quote } from "lucide-react";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { FlankedEyebrow, LetterTile } from "@bluechip/ui";
-import {
-  brand,
-  careerOs,
-  engines,
-  faqs,
-  outcomes,
-  results,
-  settings,
-  stages,
-  stageImages,
-} from "@/content";
+import { brand, engines, faqs, results, settings, stages } from "@/content";
 import { scrollToVoucher, trackDiamondEvent } from "@/components/diamond/actions";
 import { DiamondHeader } from "@/components/diamond/DiamondHeader";
 import { DiamondHero } from "@/components/diamond/DiamondHero";
 import { BriefingSection } from "@/components/diamond/BriefingSection";
+import { EnginesSection } from "@/components/diamond/EnginesSection";
+import { FormulaSection } from "@/components/diamond/FormulaSection";
+import { StagesSection } from "@/components/diamond/StagesSection";
+import { OutcomesSection } from "@/components/diamond/OutcomesSection";
+import { CareerOsSection } from "@/components/diamond/CareerOsSection";
+import { ComparisonSection } from "@/components/diamond/ComparisonSection";
 
 function ActionButton({
   children = "Claim Your Diamond Voucher →",
   variant = "primary",
   onClick = scrollToVoucher,
   type = "button",
-  pressed,
 }: {
   children?: ReactNode;
-  variant?: "primary" | "ghost" | "command";
+  variant?: "primary" | "ghost";
   onClick?: () => void;
   type?: "button" | "submit";
-  pressed?: boolean;
 }) {
   const classes =
-    variant === "command"
-      ? `flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors ${
-          pressed
-            ? "pill-ivory border-ivory"
-            : "border-ivory/15 bg-emerald-deep/75 text-soft hover:border-gold/40"
-        }`
-      : variant === "primary"
-        ? "inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full pill-ivory px-7 py-3.5 text-sm font-bold transition-transform hover:scale-[1.02]"
-        : "inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full pill-emerald-outline px-6 py-3.5 text-sm font-semibold transition-colors hover:bg-white/10";
+    variant === "primary"
+      ? "inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full pill-ivory px-7 py-3.5 text-sm font-bold transition-transform hover:scale-[1.02]"
+      : "inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full pill-emerald-outline px-6 py-3.5 text-sm font-semibold transition-colors hover:bg-white/10";
 
   return (
-    <button type={type} onClick={onClick} aria-pressed={pressed} className={classes}>
+    <button type={type} onClick={onClick} className={classes}>
       {children}
     </button>
   );
@@ -105,262 +78,6 @@ function PortraitSlot({ name, large = false }: { name: string; large?: boolean }
     .join("")
     .slice(0, 2);
   return <LetterTile letter={initials} size="md" />;
-}
-
-function EnginesSection() {
-  return (
-    <section id="engines" className="relative py-20 sm:py-24">
-      <div className="container mx-auto max-w-7xl px-6">
-        <SectionHeading
-          eyebrow="The connected system"
-          title="Ten problems keep capable professionals stuck. Each one has an engine."
-          intro="You do not need another random course. These problems are connected. Diamond connects the engines so your career, opportunity, execution and environment start reinforcing each other."
-        />
-        <div className="mt-12 grid gap-4 md:grid-cols-2">
-          {engines.map(([problem, behaviour, engine]) => (
-            <article className="emerald-card rounded-2xl p-6" key={problem}>
-              <p className="text-sm text-muted-foreground">{problem}</p>
-              <ArrowDown className="my-2 h-4 w-4 text-gold" aria-hidden="true" />
-              <strong className="font-display text-xl text-ivory">{behaviour}</strong>
-              <div className="mt-3 text-xs font-semibold uppercase tracking-wider text-gold">
-                {engine}
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function FormulaSection() {
-  const cards = [
-    [
-      "YOU",
-      "Human Intelligence",
-      "Future-ready identity, confidence, mindset, disciplined execution and wealth thinking.",
-    ],
-    [
-      "SYSTEM",
-      "Artificial Intelligence",
-      "Goals, actions, habits, checkups, points, projects and certification. Powered by CareerOS.",
-    ],
-    [
-      "TRIBE",
-      "Human Intelligence",
-      "Peers, leaders, industry experts, coffee clubs and strategic relationships.",
-    ],
-  ];
-  return (
-    <section className="relative py-20 sm:py-24">
-      <div className="container mx-auto max-w-7xl px-6">
-        <SectionHeading
-          eyebrow="The Irreplaceable Accelerator"
-          title="Knowledge alone has not solved it. Three things must change together."
-        />
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
-          {cards.map(([name, type, text]) => (
-            <article className="emerald-card-elevated rounded-2xl p-7" key={name}>
-              <Sparkles className="h-5 w-5 text-gold" aria-hidden="true" />
-              <p className="mt-4 text-xs font-semibold uppercase tracking-widest text-gold">{type}</p>
-              <h3 className="mt-2 font-display text-2xl font-bold text-ivory">{name}</h3>
-              <p className="mt-3 text-sm text-muted-foreground">{text}</p>
-            </article>
-          ))}
-        </div>
-        <p className="mt-10 text-center font-display text-lg text-soft">
-          YOU changes the player. <span className="text-gold italic">SYSTEM changes the process.</span>{" "}
-          TRIBE changes the environment.
-        </p>
-      </div>
-    </section>
-  );
-}
-
-function StagesSection() {
-  return (
-    <section id="stages" className="relative py-20 sm:py-24">
-      <div className="container mx-auto max-w-7xl px-6">
-        <SectionHeading
-          eyebrow="Your progress map"
-          title="Which stage are you in? Your next system becomes obvious."
-        />
-        <div className="mt-12 grid gap-6 md:grid-cols-2">
-          {stages.map((stage) => (
-            <article className="emerald-card-elevated flex flex-col rounded-3xl p-6" key={stage.name}>
-              <h3 className="font-display text-2xl font-bold text-ivory">{stage.name}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{stage.description}</p>
-              <figure className="mt-5 overflow-hidden rounded-2xl">
-                <img
-                  src={stageImages[stage.name].src}
-                  alt={stageImages[stage.name].alt}
-                  width={1024}
-                  height={640}
-                  loading="lazy"
-                  className="aspect-[16/10] w-full object-cover"
-                />
-              </figure>
-              <div className="mt-5 rounded-xl border border-ivory/10 bg-emerald-deep/70 p-4">
-                <small className="text-[10px] font-bold uppercase tracking-widest text-gold">
-                  FINISH LINE
-                </small>
-                <p className="mt-1 text-sm text-ivory/90">{stage.finish}</p>
-              </div>
-              <p className="mt-4 text-xs font-semibold uppercase tracking-wider text-soft">
-                {stage.engines}
-              </p>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function OutcomesSection() {
-  return (
-    <section id="outcomes" className="relative py-20 sm:py-24">
-      <div className="container mx-auto max-w-7xl px-6">
-        <SectionHeading eyebrow="The environment" title="One connected environment. Six outcomes." />
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
-          {outcomes.map(([name, text]) => (
-            <article className="emerald-card rounded-2xl p-6" key={name}>
-              <h3 className="font-display text-xl font-bold text-ivory">{name}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{text}</p>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function CareerOsSection() {
-  const [selected, setSelected] = useState(0);
-  const move = careerOs.moves[selected] ?? careerOs.moves[0];
-  const moveIcons = [Compass, TrendingUp, Users, Focus];
-  const pillarIcons = [Target, RouteIcon, Flag];
-  if (!move) return null;
-
-  return (
-    <section id="career-os" className="relative py-20 sm:py-24" aria-labelledby="command-title">
-      <div className="container mx-auto max-w-7xl px-6">
-        <SectionHeading
-          eyebrow={careerOs.eyebrow}
-          title={careerOs.title}
-          intro={`${careerOs.intro} ${careerOs.description}`}
-        />
-
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
-          {careerOs.pillars.map((pillar, index) => {
-            const Icon = pillarIcons[index] ?? Target;
-            return (
-              <div className="emerald-card rounded-2xl p-6" key={pillar.title}>
-                <Icon className="h-5 w-5 text-gold" aria-hidden="true" />
-                <h3 className="mt-4 font-display text-lg font-bold text-ivory">{pillar.title}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{pillar.text}</p>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="mt-8 rounded-3xl emerald-card-elevated p-6 sm:p-8">
-          <div className="flex items-center gap-3 border-b border-ivory/12 pb-5">
-            <Diamond className="h-6 w-6 text-gold" aria-hidden="true" />
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">
-                {careerOs.workspaceLabel}
-              </p>
-              <h3 id="command-title" className="font-display text-xl font-bold text-ivory">
-                {careerOs.workspaceTitle}
-              </h3>
-            </div>
-          </div>
-
-          <div className="mt-6 grid gap-6 lg:grid-cols-[280px_1fr]">
-            <nav className="flex flex-col gap-2.5" aria-label={careerOs.workspaceLabel}>
-              {careerOs.moves.map((item, index) => {
-                const Icon = moveIcons[index] ?? Compass;
-                return (
-                  <ActionButton
-                    key={item.label}
-                    variant="command"
-                    pressed={selected === index}
-                    onClick={() => setSelected(index)}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span className="flex-1">{item.label}</span>
-                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  </ActionButton>
-                );
-              })}
-            </nav>
-
-            <div className="rounded-2xl border border-ivory/12 bg-emerald-deep/70 p-6" aria-live="polite" aria-atomic="true">
-              <h3 className="font-display text-2xl font-bold text-ivory">{move.title}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{move.description}</p>
-              <p className="mt-5 text-xs font-semibold uppercase tracking-widest text-gold">
-                {careerOs.planLabel}
-              </p>
-              <ul className="mt-3 space-y-2.5">
-                {move.actions.map((action) => (
-                  <li key={action} className="flex items-start gap-2.5 text-sm text-ivory/90">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
-                    <span>{action}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-6 border-t border-ivory/12 pt-4">
-                <p className="text-xs font-semibold uppercase tracking-widest text-gold">
-                  {careerOs.outcomeLabel}
-                </p>
-                <p className="mt-1 text-sm text-ivory">{move.outcome}</p>
-                <p className="mt-3 text-xs text-muted-foreground">{move.support}</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl emerald-card p-6 sm:flex-row sm:items-center">
-          <div>
-            <h3 className="font-display text-xl font-bold text-ivory">{careerOs.closingTitle}</h3>
-            <p className="mt-1 text-sm text-muted-foreground">{careerOs.closingText}</p>
-          </div>
-          <ActionButton>{careerOs.cta}</ActionButton>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function ComparisonSection() {
-  const comparisons = [
-    ["Knowing what to do", "Doing it every week"],
-    ["Learning alone", "A system and a tribe around you"],
-    ["AI as a threat", "AI as a copilot"],
-    ["Silent expertise", "Visible authority"],
-    ["Motivation that fades", "Tracking and accountability"],
-    ["Scattered courses", "One connected implementation environment"],
-  ];
-  return (
-    <section className="relative py-20 sm:py-24">
-      <div className="container mx-auto max-w-5xl px-6">
-        <SectionHeading eyebrow="The distinction" title="Same market. Two speeds." />
-        <div className="mt-12 overflow-hidden rounded-3xl emerald-card-elevated divide-y divide-ivory/10">
-          {comparisons.map(([from, to]) => (
-            <div className="grid items-center gap-3 p-5 sm:grid-cols-[1fr_auto_1fr]" key={from}>
-              <span className="text-sm text-muted-foreground">{from}</span>
-              <ArrowRight className="hidden h-4 w-4 text-gold sm:block" aria-hidden="true" />
-              <strong className="inline-flex items-center gap-2 text-sm font-semibold text-ivory">
-                <Check className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
-                <span>{to}</span>
-              </strong>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
 }
 
 function ResultsSection() {
