@@ -93,10 +93,14 @@ export const careerOs = {
 };
 
 export const results = [
-  { name: "Ravi", videoUrl: "https://youtu.be/Vqn2ZK_bxwQ" },
-  { name: "Ria", videoUrl: "https://youtu.be/D6zgce266Ps" },
-  { name: "Arpita", videoUrl: "https://youtu.be/EyD3Onz2l6I" },
-  { name: "Syed", videoUrl: "https://youtu.be/H9NVI0HXBDs" },
+  {
+    title: "Salary Hike 103% in just 45 days | Real Success Story | Deepa Rajan",
+    videoUrl: "https://youtu.be/vtE9Gr8AgKE?si=m4HHuaQPHZlOhvij",
+  },
+  {
+    title: "How My Client Started Earning ₹50K/Month Passive Income in Just 3 Weeks",
+    videoUrl: "https://youtu.be/ey_mO6VrDlI?si=PJBEWMxsKUnNxz5g",
+  },
 ] as const;
 
 export const faqs = [

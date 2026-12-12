@@ -174,20 +174,38 @@ describe("DiamondLanding", () => {
     expect(window.fbq).toHaveBeenCalledWith("trackCustom", "VoucherCTAClick");
   });
 
-  it("renders all four member testimonial YouTube facades and mounts privacy embeds on click", () => {
+  it("renders only the two updated results YouTube videos with YouTube headings and no member-name badges", () => {
     window.fbq = vi.fn();
     renderLanding();
 
+    for (const removedText of [
+      "Member Testimonial",
+      "Story 01",
+      "Story 02",
+      "Ravi",
+      "Ria",
+      "Arpita",
+      "Syed",
+    ]) {
+      expect(screen.queryByText(removedText)).not.toBeInTheDocument();
+    }
+
     const expectedVideos = [
-      { name: "Ravi", id: "Vqn2ZK_bxwQ" },
-      { name: "Ria", id: "D6zgce266Ps" },
-      { name: "Arpita", id: "EyD3Onz2l6I" },
-      { name: "Syed", id: "H9NVI0HXBDs" },
+      {
+        title: "Salary Hike 103% in just 45 days | Real Success Story | Deepa Rajan",
+        id: "vtE9Gr8AgKE",
+      },
+      {
+        title: "How My Client Started Earning ₹50K/Month Passive Income in Just 3 Weeks",
+        id: "ey_mO6VrDlI",
+      },
     ];
 
     for (const video of expectedVideos) {
+      expect(screen.getByRole("heading", { level: 3, name: video.title })).toBeInTheDocument();
+
       const trigger = screen.getByRole("button", {
-        name: new RegExp(`Play ${video.name}'s member testimonial video`, "i"),
+        name: `Play video: ${video.title}`,
       });
       expect(trigger.querySelector("img")).toHaveAttribute(
         "src",
@@ -196,7 +214,7 @@ describe("DiamondLanding", () => {
 
       fireEvent.click(trigger);
 
-      const iframe = screen.getByTitle(`${video.name} — Diamond Elite member testimonial`);
+      const iframe = screen.getByTitle(video.title);
       expect(iframe).toHaveAttribute(
         "src",
         `https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0`,
@@ -204,7 +222,7 @@ describe("DiamondLanding", () => {
       expect(iframe).toHaveAttribute("referrerpolicy", "strict-origin-when-cross-origin");
     }
 
-    expect(window.fbq).toHaveBeenCalledTimes(4);
+    expect(window.fbq).toHaveBeenCalledTimes(2);
     expect(window.fbq).toHaveBeenCalledWith("trackCustom", "VideoPlay");
   });
 });
