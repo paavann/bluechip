@@ -4,7 +4,7 @@ declare global {
   }
 }
 
-export const DIAMOND_CTA_LABEL = "Claim Your Diamond Voucher";
+export const DIAMOND_CTA_LABEL = "Claim My Diamond Showcase Voucher";
 
 export function trackDiamondEvent(event: string): void {
   window.fbq?.("trackCustom", event);

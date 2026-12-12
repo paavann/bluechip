@@ -1,10 +1,11 @@
+import { FlankedEyebrow } from "@bluechip/ui";
 import { m as motion } from "framer-motion";
-import { ArrowRight, Diamond, Play, Sparkles } from "lucide-react";
+import { ArrowRight, Diamond, Play } from "lucide-react";
 import { brand, settings } from "@/content";
 import { DIAMOND_CTA_LABEL, scrollToSection } from "./actions";
 import { VoucherCtaLink } from "./VoucherCtaLink";
 
-const selfCheckQuestions = ["Where am I?", "What is my next step?", "Why take it now?"];
+const pillarTrack = ["Reinvent", "Elevate", "Lead"];
 
 const trustMetrics = [
   { figure: "20+", label: "years in recruitment & L&D" },
@@ -27,88 +28,59 @@ export function DiamondHero() {
         <div className="grid items-center gap-12 lg:grid-cols-[1.16fr_0.84fr]">
           {/* Left editorial column */}
           <div>
+            <FlankedEyebrow>Exclusive Diamond Elite Showcase</FlankedEyebrow>
+
             <motion.h1
               initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.08 }}
-              className="font-display font-bold leading-[1.08] tracking-tight text-ivory"
-              style={{ fontSize: "clamp(2.25rem, 1.35rem + 2.7vw, 3.85rem)" }}
+              className="mt-5 font-display font-bold leading-[1.08] tracking-tight text-ivory"
+              style={{ fontSize: "clamp(2.25rem, 1.35rem + 2.65vw, 3.8rem)" }}
             >
-              How to Become{" "}
-              <span className="gradient-gold-text italic font-semibold">Irreplaceable</span>{" "}
-              <span className="block">in the Evolving Market</span>
+              Your Next Three Years Can Redefine{" "}
+              <span className="gradient-gold-text italic font-semibold">Your Next Thirty.</span>
             </motion.h1>
 
             <motion.p
               initial={false}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.14 }}
-              className="mt-5 max-w-2xl text-base sm:text-lg leading-relaxed text-muted-foreground"
+              transition={{ duration: 0.6, delay: 0.12 }}
+              className="mt-4 font-display text-xl sm:text-2xl font-semibold italic text-gold"
             >
-              Ascenders build the path. Apex helps you move through it faster, with a system and a
-              tribe around you.
+              From Employable to Irreplaceable.
             </motion.p>
 
-            {/* Diamond Equation Lockup (HI + AI = IRREPLACEABLE) */}
+            <motion.p
+              initial={false}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.16 }}
+              className="mt-4 max-w-2xl text-base sm:text-lg leading-relaxed text-muted-foreground"
+            >
+              Discover how experienced professionals can combine human intelligence, artificial
+              intelligence and a powerful career ecosystem to become visible, valuable and
+              future-ready.
+            </motion.p>
+
+            {/* Strategic Identity Lockup (Reinvent · Elevate · Lead) */}
             <motion.div
               initial={false}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              aria-label="Human Intelligence plus Artificial Intelligence equals Irreplaceable"
-              className="mt-7 emerald-card-elevated rounded-2xl p-4 sm:p-5"
+              transition={{ duration: 0.6, delay: 0.22 }}
+              className="mt-7 inline-flex flex-wrap items-center gap-3 rounded-2xl emerald-card-elevated px-5 py-3.5"
             >
-              <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-                <div className="rounded-xl border border-ivory/12 bg-emerald-deep/75 px-3.5 py-2">
-                  <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                    Human
-                  </span>
-                  <span className="font-display text-sm sm:text-base font-bold text-ivory">
-                    Intelligence
-                  </span>
-                </div>
-
-                <span
-                  aria-hidden="true"
-                  className="font-slab text-xl font-bold text-gold select-none"
-                >
-                  +
-                </span>
-
-                <div className="rounded-xl border border-ivory/12 bg-emerald-deep/75 px-3.5 py-2">
-                  <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                    Artificial
-                  </span>
-                  <span className="font-display text-sm sm:text-base font-bold text-ivory">
-                    Intelligence
+              {pillarTrack.map((pillar, idx) => (
+                <div key={pillar} className="inline-flex items-center gap-3">
+                  {idx > 0 && (
+                    <span aria-hidden="true" className="text-gold select-none">
+                      ·
+                    </span>
+                  )}
+                  <span className="font-slab text-sm sm:text-base font-extrabold uppercase tracking-[0.2em] text-ivory">
+                    {pillar}
                   </span>
                 </div>
-
-                <span
-                  aria-hidden="true"
-                  className="font-slab text-xl font-bold text-gold select-none"
-                >
-                  =
-                </span>
-
-                <div className="amber-tile inline-flex items-center gap-2 rounded-xl px-4 py-2.5 font-slab text-sm sm:text-base font-extrabold tracking-wider">
-                  <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>IRREPLACEABLE</span>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Diagnostic question prompts */}
-            <div className="mt-5 flex flex-wrap gap-2">
-              {selfCheckQuestions.map((q) => (
-                <span
-                  key={q}
-                  className="inline-flex items-center gap-2 rounded-full border border-ivory/14 bg-emerald-deep/60 px-3.5 py-1.5 text-xs font-medium text-soft"
-                >
-                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-gold" />
-                  <span>{q}</span>
-                </span>
               ))}
-            </div>
+            </motion.div>
 
             {/* Hero Actions */}
             <motion.div
@@ -136,11 +108,10 @@ export function DiamondHero() {
               </button>
             </motion.div>
 
-            {settings.seatCount && (
-              <p className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-gold">
-                {settings.seatCount} Showcase seats available
-              </p>
-            )}
+            <p className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-gold">
+              Exclusive live orientation
+              {settings.seatCount ? ` · ${settings.seatCount} Showcase seats available` : ""}
+            </p>
           </div>
 
           {/* Right Portrait Dossier */}

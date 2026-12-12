@@ -92,7 +92,8 @@ describe("DiamondLanding", () => {
 
     const headings = screen.getAllByRole("heading", { level: 1 });
     expect(headings).toHaveLength(1);
-    expect(headings[0]).toHaveTextContent(/How to Become Irreplaceable in the Evolving Market/i);
+    expect(headings[0]).toHaveTextContent(/Your Next Three Years Can Redefine Your Next Thirty\./i);
+    expect(screen.getByText(/From Employable to Irreplaceable\./i)).toBeInTheDocument();
   });
 
   it("switches CareerOS Command Center tabs cleanly via click and keyboard arrows", () => {
