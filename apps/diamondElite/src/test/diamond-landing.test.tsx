@@ -94,6 +94,23 @@ describe("DiamondLanding", () => {
     expect(headings).toHaveLength(1);
     expect(headings[0]).toHaveTextContent(/Your Next Three Years Can Redefine Your Next Thirty\./i);
     expect(screen.getByText(/From Employable to Irreplaceable\./i)).toBeInTheDocument();
+
+    const orderedSectionIds = Array.from(document.querySelectorAll("main > section[id]")).map(
+      (el) => el.id,
+    );
+    expect(orderedSectionIds).toEqual([
+      "top",
+      "showcase",
+      "video",
+      "results",
+      "relevance-gap",
+      "engines",
+      "differentiation",
+      "methodology",
+      "career-os",
+      "stages",
+      "faq",
+    ]);
   });
 
   it("switches CareerOS Command Center tabs cleanly via click and keyboard arrows", () => {

@@ -6,10 +6,11 @@ import { VoucherCtaLink } from "./VoucherCtaLink";
 
 const navItems = [
   { label: "Briefing", href: "#video" },
-  { label: "Engines", href: "#engines" },
-  { label: "Stages", href: "#stages" },
-  { label: "CareerOS", href: "#career-os" },
   { label: "Results", href: "#results" },
+  { label: "Relevance Gap", href: "#relevance-gap" },
+  { label: "Engines", href: "#engines" },
+  { label: "CareerOS", href: "#career-os" },
+  { label: "Roadmap", href: "#stages" },
 ];
 
 export function DiamondHeader() {

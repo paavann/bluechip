@@ -3,6 +3,27 @@ import { m as motion } from "framer-motion";
 import { Flag } from "lucide-react";
 import { stageImages, stages } from "@/content";
 
+const identityArc = [
+  {
+    phase: "Reinvent",
+    stageRange: "LAUNCH",
+    summary:
+      "Clarify your next-chapter direction and reposition years of depth for an AI-enabled market.",
+  },
+  {
+    phase: "Elevate",
+    stageRange: "EARN & SCALE",
+    summary:
+      "Turn expertise and AI leverage into active income pathways, authority, and strategic relationships.",
+  },
+  {
+    phase: "Lead",
+    stageRange: "IMPACT",
+    summary:
+      "Compound into wealth habits, freedom, and lasting leadership contribution on your own terms.",
+  },
+] as const;
+
 export function StagesSection() {
   return (
     <section id="stages" className="relative py-20 sm:py-24">
@@ -14,14 +35,36 @@ export function StagesSection() {
           transition={{ duration: 0.55 }}
           className="mx-auto max-w-3xl text-center"
         >
-          <FlankedEyebrow>Your Progress Map</FlankedEyebrow>
+          <FlankedEyebrow>The Reinvent – Elevate – Lead Roadmap</FlankedEyebrow>
           <h2 className="mt-4 font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-ivory">
-            Which stage are you in?{" "}
+            From your current role to{" "}
             <span className="gradient-gold-text italic font-semibold">
-              Your next system becomes obvious.
+              Reinvent · Elevate · Lead.
             </span>
           </h2>
+          <p className="mt-4 text-base text-muted-foreground leading-relaxed">
+            Four structured stages guide your future identity — so your next move becomes obvious.
+          </p>
         </motion.div>
+
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          {identityArc.map((arc, idx) => (
+            <div
+              key={arc.phase}
+              className="emerald-card rounded-2xl border border-gold/25 px-6 py-5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-slab text-xs font-extrabold uppercase tracking-[0.2em] text-gold">
+                  0{idx + 1} · {arc.phase}
+                </span>
+                <span className="rounded-full border border-ivory/15 bg-emerald-deep/75 px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-soft">
+                  {arc.stageRange}
+                </span>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{arc.summary}</p>
+            </div>
+          ))}
+        </div>
 
         <div className="mt-14 grid gap-6 md:grid-cols-2">
           {stages.map((stage, idx) => (

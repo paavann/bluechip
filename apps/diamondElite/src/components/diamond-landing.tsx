@@ -5,13 +5,14 @@ import { DiamondHeader } from "@/components/diamond/DiamondHeader";
 import { DiamondHero } from "@/components/diamond/DiamondHero";
 import { ShowcaseInviteSection } from "@/components/diamond/ShowcaseInviteSection";
 import { BriefingSection } from "@/components/diamond/BriefingSection";
-import { EnginesSection } from "@/components/diamond/EnginesSection";
-import { FormulaSection } from "@/components/diamond/FormulaSection";
-import { StagesSection } from "@/components/diamond/StagesSection";
-import { OutcomesSection } from "@/components/diamond/OutcomesSection";
-import { CareerOsSection } from "@/components/diamond/CareerOsSection";
-import { ComparisonSection } from "@/components/diamond/ComparisonSection";
 import { ResultsSection } from "@/components/diamond/ResultsSection";
+import { RelevanceGapSection } from "@/components/diamond/RelevanceGapSection";
+import { EnginesSection } from "@/components/diamond/EnginesSection";
+import { IntelligenceSection } from "@/components/diamond/IntelligenceSection";
+import { FormulaSection } from "@/components/diamond/FormulaSection";
+import { CareerOsSection } from "@/components/diamond/CareerOsSection";
+import { StagesSection } from "@/components/diamond/StagesSection";
+import { ComparisonSection } from "@/components/diamond/ComparisonSection";
 import { FitSection } from "@/components/diamond/FitSection";
 import { GuideSection } from "@/components/diamond/GuideSection";
 import { FaqSection } from "@/components/diamond/FaqSection";
@@ -56,13 +57,14 @@ export function DiamondLanding() {
         <DiamondHero />
         <ShowcaseInviteSection />
         <BriefingSection />
-        <EnginesSection />
-        <FormulaSection />
-        <StagesSection />
-        <OutcomesSection />
-        <CareerOsSection />
-        <ComparisonSection />
         <ResultsSection />
+        <RelevanceGapSection />
+        <EnginesSection />
+        <IntelligenceSection />
+        <FormulaSection />
+        <CareerOsSection />
+        <StagesSection />
+        <ComparisonSection />
         <FitSection />
         <GuideSection />
         <FaqSection />

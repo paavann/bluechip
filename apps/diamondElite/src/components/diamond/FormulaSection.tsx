@@ -31,7 +31,7 @@ const acceleratorPillars = [
 
 export function FormulaSection() {
   return (
-    <section className="relative overflow-hidden py-20 sm:py-24">
+    <section id="methodology" className="relative overflow-hidden py-20 sm:py-24">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-1/2 top-16 h-[380px] w-[680px] -translate-x-1/2 rounded-full opacity-30 blur-3xl"
@@ -48,7 +48,7 @@ export function FormulaSection() {
           transition={{ duration: 0.55 }}
           className="mx-auto max-w-3xl text-center"
         >
-          <FlankedEyebrow>The Irreplaceable Accelerator</FlankedEyebrow>
+          <FlankedEyebrow>The Methodology · You – System – Tribe</FlankedEyebrow>
           <h2 className="mt-4 font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-ivory">
             Knowledge alone has not solved it.{" "}
             <span className="gradient-gold-text italic font-semibold">
@@ -57,27 +57,8 @@ export function FormulaSection() {
           </h2>
         </motion.div>
 
-        {/* Compact Equation Pill Bar */}
-        <div className="mx-auto mt-10 flex max-w-3xl flex-wrap items-center justify-center gap-3 rounded-2xl emerald-card px-5 py-4">
-          <span className="rounded-full pill-emerald-outline px-4 py-1.5 font-display text-sm font-medium">
-            Human Intelligence
-          </span>
-          <span aria-hidden="true" className="font-slab text-lg font-bold text-gold">
-            +
-          </span>
-          <span className="rounded-full pill-emerald-outline px-4 py-1.5 font-display text-sm font-medium">
-            Artificial Intelligence
-          </span>
-          <span aria-hidden="true" className="font-slab text-lg font-bold text-gold">
-            =
-          </span>
-          <span className="rounded-full pill-ivory px-5 py-1.5 font-slab text-sm font-extrabold uppercase tracking-wider">
-            IRREPLACEABLE
-          </span>
-        </div>
-
         {/* Triptych */}
-        <div className="mt-10 grid gap-5 lg:grid-cols-3">
+        <div className="mt-12 grid gap-5 lg:grid-cols-3">
           {acceleratorPillars.map((card, idx) => {
             const Icon = card.icon;
             return (
@@ -88,9 +69,7 @@ export function FormulaSection() {
                 viewport={{ once: true, margin: "-40px" }}
                 transition={{ duration: 0.45, delay: idx * 0.06 }}
                 className={`relative overflow-hidden rounded-3xl p-7 sm:p-8 ${
-                  card.featured
-                    ? "emerald-card-elevated border-gold/45"
-                    : "emerald-card"
+                  card.featured ? "emerald-card-elevated border-gold/45" : "emerald-card"
                 }`}
               >
                 {card.featured && (
