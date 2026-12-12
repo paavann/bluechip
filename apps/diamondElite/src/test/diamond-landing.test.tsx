@@ -192,7 +192,7 @@ describe("DiamondLanding", () => {
 
     const expectedVideos = [
       {
-        title: "Salary Hike 103% in just 45 days | Real Success Story | Deepa Rajan",
+        title: "Salary Hike 103% in just 45 days",
         id: "vtE9Gr8AgKE",
       },
       {

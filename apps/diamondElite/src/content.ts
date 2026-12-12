@@ -94,11 +94,11 @@ export const careerOs = {
 
 export const results = [
   {
-    title: "Salary Hike 103% in just 45 days | Real Success Story | Deepa Rajan",
+    title: "Salary Hike 103% in just 45 days",
     videoUrl: "https://youtu.be/vtE9Gr8AgKE?si=m4HHuaQPHZlOhvij",
   },
   {
-    title: "How My Client Started Earning ₹50K/Month Passive Income in Just 3 Weeks",
+    title: "₹50K/Month Passive Income in Just 3 Weeks",
     videoUrl: "https://youtu.be/ey_mO6VrDlI?si=PJBEWMxsKUnNxz5g",
   },
 ] as const;
