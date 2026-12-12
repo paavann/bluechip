@@ -96,6 +96,10 @@ export function BriefingSection() {
                 Watch this first. It takes{" "}
                 <span className="gradient-gold-text italic font-semibold">5 minutes.</span>
               </h2>
+              <p className="mt-3 text-sm sm:text-base leading-relaxed text-muted-foreground">
+                AI shifts what roles stay visible faster than traditional career timelines adjust.
+                Five minutes here will show you where you stand right now.
+              </p>
 
               <ul className="mt-7 divide-y divide-ivory/10">
                 {briefingHighlights.map((item, idx) => (

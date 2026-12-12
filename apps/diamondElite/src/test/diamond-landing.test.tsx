@@ -142,7 +142,7 @@ describe("DiamondLanding", () => {
     expect(screen.queryByLabelText(/Full name/i)).not.toBeInTheDocument();
 
     const ctaLinks = screen.getAllByRole("link", { name: /Claim.*Voucher/i });
-    expect(ctaLinks).toHaveLength(4);
+    expect(ctaLinks).toHaveLength(5);
 
     for (const link of ctaLinks) {
       expect(link).toHaveAttribute(

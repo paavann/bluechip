@@ -41,7 +41,13 @@ export function FinalInviteSection() {
               </span>
             </h2>
 
-            <div className="mt-9 flex justify-center">
+            <p className="mx-auto mt-5 max-w-2xl text-sm sm:text-base leading-relaxed text-muted-foreground">
+              The cost of waiting another six months on an outdated playbook compounds quietly.
+              Showcase vouchers are allocated per live cohort — claim yours while this cycle&apos;s
+              seats remain open.
+            </p>
+
+            <div className="mt-8 flex justify-center">
               <VoucherCtaLink className="group inline-flex min-h-12 cursor-pointer items-center gap-2.5 rounded-full pill-ivory px-7 py-3.5 text-sm font-bold transition-transform hover:scale-[1.02]">
                 <Diamond className="h-4 w-4 text-gold-deep" aria-hidden="true" />
                 <span>{DIAMOND_CTA_LABEL}</span>
@@ -51,6 +57,7 @@ export function FinalInviteSection() {
                 />
               </VoucherCtaLink>
             </div>
+            <p className="mt-4 text-xs text-muted-foreground">{settings.voucherNote}</p>
           </div>
         </motion.div>
       </div>

@@ -3,6 +3,7 @@ import { settings } from "@/content";
 import { trackDiamondEvent } from "@/components/diamond/actions";
 import { DiamondHeader } from "@/components/diamond/DiamondHeader";
 import { DiamondHero } from "@/components/diamond/DiamondHero";
+import { ShowcaseInviteSection } from "@/components/diamond/ShowcaseInviteSection";
 import { BriefingSection } from "@/components/diamond/BriefingSection";
 import { EnginesSection } from "@/components/diamond/EnginesSection";
 import { FormulaSection } from "@/components/diamond/FormulaSection";
@@ -53,6 +54,7 @@ export function DiamondLanding() {
       <DiamondHeader />
       <main id="main-content">
         <DiamondHero />
+        <ShowcaseInviteSection />
         <BriefingSection />
         <EnginesSection />
         <FormulaSection />
