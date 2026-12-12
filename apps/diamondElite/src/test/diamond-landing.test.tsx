@@ -162,10 +162,7 @@ describe("DiamondLanding", () => {
     expect(ctaLinks).toHaveLength(5);
 
     for (const link of ctaLinks) {
-      expect(link).toHaveAttribute(
-        "href",
-        "https://docs.google.com/forms/d/1xpFSIC1cnM5XxOViJ0EA-lRkzBFBBpmJM52GkkdHPPg/edit",
-      );
+      expect(link).toHaveAttribute("href", "https://forms.gle/UjhiopnfSd3MAsUf9");
       expect(link).toHaveAttribute("target", "_blank");
       expect(link).toHaveAttribute("rel", "noopener noreferrer");
     }
@@ -196,7 +193,7 @@ describe("DiamondLanding", () => {
         id: "vtE9Gr8AgKE",
       },
       {
-        title: "How My Client Started Earning ₹50K/Month Passive Income in Just 3 Weeks",
+        title: "₹50K/Month Passive Income in Just 3 Weeks",
         id: "ey_mO6VrDlI",
       },
     ];

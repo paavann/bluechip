@@ -21,7 +21,7 @@ export const brand = {
 
 export const settings = {
   videoUrl: "https://youtu.be/qxHYsqzUpdA",
-  voucherFormUrl: "https://docs.google.com/forms/d/1xpFSIC1cnM5XxOViJ0EA-lRkzBFBBpmJM52GkkdHPPg/edit",
+  voucherFormUrl: "https://forms.gle/UjhiopnfSd3MAsUf9",
   formWebhookUrl: "",
   pixelId: "",
   whatsappUrl: "",
