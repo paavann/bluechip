@@ -1,5 +1,7 @@
+import { FlankedEyebrow, LetterTile, PositioningBridge, SectionHeader } from "@bluechip/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Play } from "lucide-react";
+import { m as motion } from "framer-motion";
+import { ArrowRight, BadgeCheck, Play } from "lucide-react";
 import portraitUrl from "@/assets/deepa-rajan.png";
 import { EventsSection, MethodologySection, ProgramShowcase } from "@/components/BlueChipJourney";
 import { DiagnosisButton, Layout, ReserveButton } from "@/components/Layout";
@@ -49,136 +51,221 @@ export const Route = createFileRoute("/")({
   }),
 });
 
-function SectionHeading({ eyebrow, title, dark = false }: { eyebrow?: string; title: string; dark?: boolean }) {
-  return (
-    <div className="mx-auto max-w-3xl text-center">
-      {eyebrow && (
-        <p className={`text-xs font-semibold uppercase tracking-[0.25em] ${dark ? "text-gold" : "text-berry"}`}>
-          {eyebrow}
-        </p>
-      )}
-      <h2
-        className={`mt-3 font-serif text-3xl font-bold leading-tight sm:text-4xl ${dark ? "text-cream" : "text-navy"}`}
-      >
-        {title}
-      </h2>
-    </div>
-  );
-}
-
 function Home() {
   return (
     <Layout>
       {/* 1. Hero */}
-      <section className="hero-stage overflow-hidden text-cream">
-        <div className="mx-auto grid min-h-[720px] max-w-[1120px] items-center gap-14 px-4 py-16 sm:px-6 md:grid-cols-[1.12fr_0.88fr] md:py-20 lg:gap-24">
-          <div className="fade-in max-w-[650px]">
-            <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-gold">
-              <span className="h-px w-8 bg-gold" />
-              {HERO.eyebrow}
-            </p>
-            <h1 className="mt-7 font-serif text-5xl font-bold leading-[1.04] sm:text-6xl lg:text-7xl">
-              Become the professional <span className="text-gold">AI cannot replace.</span>
-            </h1>
-            <p className="mt-7 max-w-xl text-base leading-relaxed text-cream/65 sm:text-lg">{HERO.subhead}</p>
-            <div className="mt-8 flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-              <ReserveButton />
-              <Link
-                to="/stories"
-                className="group inline-flex min-h-12 items-center gap-3 font-semibold text-gold transition-colors hover:text-gold-soft"
+      <section className="relative overflow-hidden pt-28 pb-20 lg:pt-36 lg:pb-28">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{ background: "var(--gradient-hero)" }}
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 stage-vignette" />
+
+        <div className="container relative mx-auto max-w-7xl px-6">
+          <div className="grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
+            <motion.div
+              initial={false}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55 }}
+            >
+              <FlankedEyebrow className="justify-start">{HERO.eyebrow}</FlankedEyebrow>
+
+              <h1
+                className="mt-5 font-display font-bold leading-[1.08] tracking-tight text-ivory"
+                style={{ fontSize: "clamp(2.25rem, 1.45rem + 2.7vw, 4rem)" }}
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full border border-gold/60 transition-colors group-hover:bg-gold/10">
-                  <Play size={12} fill="currentColor" />
-                </span>
-                See success stories
-              </Link>
-              <DiagnosisButton />
-            </div>
-            <div className="mt-10 grid max-w-xl grid-cols-3 border-t border-cream/10 pt-6">
-              {[
-                ["20+", "Years in recruitment"],
-                ["3,000+", "Professionals trained"],
-                ["1,000+", "Community members"],
-              ].map(([number, label]) => (
-                <div key={label} className="border-r border-cream/10 pr-3 last:border-r-0 sm:pr-6">
-                  <p className="font-serif text-xl font-bold text-cream sm:text-2xl">{number}</p>
-                  <p className="mt-1 text-[11px] leading-snug text-cream/45 sm:text-xs">{label}</p>
+                Become the professional{" "}
+                <span className="gradient-gold-text italic font-semibold">AI cannot replace.</span>
+              </h1>
+
+              <p className="mt-6 max-w-xl text-base sm:text-lg leading-relaxed text-muted-foreground">
+                {HERO.subhead}
+              </p>
+
+              <div className="mt-7">
+                <PositioningBridge
+                  from="Human Intelligence"
+                  toPrefix="+ AI ="
+                  toEmphasis="IRREPLACEABLE"
+                  compact
+                  className="justify-start"
+                />
+              </div>
+
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <ReserveButton />
+                <Link
+                  to="/stories"
+                  className="group inline-flex min-h-12 items-center gap-2.5 rounded-full pill-emerald-outline px-6 py-3 text-sm font-semibold transition-colors hover:bg-white/10"
+                >
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full border border-gold/60 text-gold">
+                    <Play size={11} fill="currentColor" aria-hidden="true" />
+                  </span>
+                  <span>See success stories</span>
+                </Link>
+                <DiagnosisButton />
+              </div>
+
+              <div className="mt-10 grid max-w-xl grid-cols-3 border-t border-ivory/12 pt-6">
+                {[
+                  ["20+", "Years in recruitment"],
+                  ["3,000+", "Professionals trained"],
+                  ["1,000+", "Community members"],
+                ].map(([number, label]) => (
+                  <div
+                    key={label}
+                    className="border-r border-ivory/12 pr-3 last:border-r-0 sm:pr-6"
+                  >
+                    <p className="font-slab text-2xl sm:text-3xl font-extrabold text-ivory">
+                      {number}
+                    </p>
+                    <p className="mt-1 text-[11px] sm:text-xs leading-snug text-muted-foreground">
+                      {label}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={false}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.65, delay: 0.15 }}
+              className="mx-auto w-full max-w-[420px] space-y-4 lg:justify-self-end"
+            >
+              <div className="relative overflow-hidden rounded-3xl emerald-card-elevated p-2">
+                <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-emerald-deep">
+                  <img
+                    src={portraitUrl}
+                    alt="Deepa Rajan, AI Career Strategist and Coach, at her desk"
+                    width={1254}
+                    height={1254}
+                    fetchPriority="high"
+                    decoding="async"
+                    className="h-full w-full object-contain"
+                  />
+                  <div className="absolute top-4 right-4 rounded-full pill-ivory px-3 py-1 text-[10px] font-bold uppercase tracking-wider">
+                    Recruiter Insider
+                  </div>
+                  <div className="absolute bottom-4 left-4 amber-tile rounded-2xl px-4 py-3 text-left">
+                    <div className="font-slab text-2xl font-extrabold leading-none">20+</div>
+                    <div className="mt-1 text-[9px] font-bold uppercase tracking-[0.16em] leading-tight">
+                      Years Hiring
+                      <br />
+                      &amp; L&amp;D
+                    </div>
+                  </div>
                 </div>
-              ))}
-            </div>
-          </div>
-          <div className="fade-in relative mx-auto w-full max-w-[430px] md:mx-0 md:justify-self-end">
-            <div className="absolute -left-5 top-10 h-[88%] w-px bg-gold/50" />
-            <div className="absolute -left-5 top-10 h-px w-20 bg-gold/50" />
-            <img src={portraitUrl} alt="Deepa Rajan, AI Career Strategist and Coach, at her desk" className="portrait-frame aspect-square w-full object-contain" fetchPriority="high" />
-            <div className="absolute -bottom-5 right-0 max-w-[90%] border border-gold/50 bg-navy-deep px-5 py-3 text-right shadow-2xl">
-              <p className="font-serif text-base font-semibold text-cream">{SITE.name}</p>
-              <p className="mt-0.5 text-[10px] uppercase tracking-[0.18em] text-gold">{SITE.title}</p>
-            </div>
-          </div>
-        </div>
-        {/* Formula band */}
-        <div className="border-t border-gold/15 bg-navy-deep/80">
-          <div className="mx-auto flex max-w-[1120px] flex-col items-center justify-center gap-2 px-4 py-7 text-center font-serif text-lg sm:flex-row sm:gap-4 sm:text-xl">
-            <span className="text-cream/90">Human Intelligence</span>
-            <span className="text-gold">+</span>
-            <span className="text-cream/90">Artificial Intelligence</span>
-            <span className="text-gold">=</span>
-            <span className="text-2xl font-bold tracking-wide text-gold sm:text-3xl">
-              IRREPLACEABLE
-            </span>
+              </div>
+
+              <div className="rounded-2xl emerald-card p-5 text-center">
+                <p className="font-display text-lg font-bold text-ivory">{SITE.name}</p>
+                <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">
+                  {SITE.title}
+                </p>
+              </div>
+            </motion.div>
           </div>
         </div>
       </section>
 
       {/* 2. Trust strip */}
-      <section className="bg-pearl">
-        <div className="mx-auto grid max-w-[1120px] gap-6 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+      <section className="border-y border-ivory/12 bg-emerald-deep/50">
+        <div className="container mx-auto grid max-w-7xl gap-5 px-6 py-10 sm:grid-cols-2 lg:grid-cols-4">
           {STATS.map((s) => (
             <div key={s} className="flex items-start gap-3">
-              <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-gold" />
-              <p className="font-medium text-navy">{s}</p>
+              <span
+                aria-hidden="true"
+                className="mt-2 h-2 w-2 shrink-0 rounded-full bg-gold shadow-sm"
+              />
+              <p className="text-sm font-medium leading-relaxed text-soft">{s}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* 3. The shift */}
-      <section className="bg-cream">
-        <div className="mx-auto max-w-[800px] px-4 py-20 sm:px-6">
-          <SectionHeading title="The market changed. The rules of being valuable changed with it." />
-          <p className="mt-8 text-center text-lg leading-relaxed text-navy/80">
-            AI now handles the tasks. Recruiters and leaders now look for the person who directs it. When your
-            value sits only in tasks, it is easier to replace. When your value sits in judgment, influence and
-            visible leadership, it is much harder. I know how that decision gets made. I sat on the hiring side
-            for 20 years.
-          </p>
+      <section className="relative py-20 sm:py-24">
+        <div className="container mx-auto max-w-5xl px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.55 }}
+            className="relative overflow-hidden rounded-3xl emerald-card-elevated p-8 sm:p-12 md:p-14 text-center"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-20 left-1/2 h-56 w-80 -translate-x-1/2 rounded-full bg-gold/12 blur-3xl"
+            />
+            <div className="relative">
+              <SectionHeader
+                eyebrow="The Shift"
+                title="The market changed. The rules of being valuable"
+                emphasis="changed with it."
+              />
+              <p className="mx-auto mt-6 max-w-3xl text-base sm:text-lg leading-relaxed text-muted-foreground">
+                AI now handles the tasks. Recruiters and leaders now look for the person who directs
+                it. When your value sits only in tasks, it is easier to replace. When your value
+                sits in judgment, influence and visible leadership, it is much harder. I know how
+                that decision gets made. I sat on the hiring side for 20 years.
+              </p>
+            </div>
+          </motion.div>
         </div>
       </section>
 
       {/* 4. The BlueChip Method */}
-      <section className="bg-pearl">
-        <div className="mx-auto max-w-[1120px] px-4 py-20 sm:px-6">
-          <SectionHeading eyebrow="The BlueChip Method" title="Persona. Positioning. Power." />
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {METHOD.map((m) => (
-              <div
+      <section className="relative py-20 sm:py-24">
+        <div className="container mx-auto max-w-7xl px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.55 }}
+          >
+            <SectionHeader
+              eyebrow="The BlueChip Method"
+              title="Persona. Positioning."
+              emphasis="Power."
+            />
+          </motion.div>
+
+          <div className="mt-14 grid gap-6 md:grid-cols-3">
+            {METHOD.map((m, i) => (
+              <motion.article
                 key={m.title}
-                className="premium-panel rounded-md p-8 transition-all hover:-translate-y-1"
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: 0.45, delay: i * 0.06 }}
+                className="emerald-card rounded-3xl p-8 transition-transform hover:-translate-y-1 hover:border-gold/40"
               >
-                <h3 className="font-serif text-2xl font-bold text-navy">{m.title}</h3>
-                <span className="mt-2 block h-0.5 w-10 bg-gold" />
-                <p className="mt-4 leading-relaxed text-navy/75">{m.text}</p>
-              </div>
+                <div className="flex items-center justify-between">
+                  <LetterTile letter={`0${i + 1}`} size="sm" className="w-11 text-base" />
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">
+                    Pillar 0{i + 1}
+                  </span>
+                </div>
+                <h3 className="mt-6 font-display text-2xl font-bold text-ivory">{m.title}</h3>
+                <div className="mt-2 h-0.5 w-10 bg-gold" />
+                <p className="mt-4 text-sm sm:text-base leading-relaxed text-muted-foreground">
+                  {m.text}
+                </p>
+              </motion.article>
             ))}
           </div>
+
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             {FRAMEWORKS.map((f) => (
               <span
                 key={f}
-                className="rounded-full border border-gold/35 bg-cream px-4 py-2 text-sm font-medium text-berry"
+                className="inline-flex items-center gap-2 rounded-full pill-emerald-outline px-4 py-2 text-xs sm:text-sm font-medium text-soft"
               >
-                {f}
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-gold" />
+                <span>{f}</span>
               </span>
             ))}
           </div>
@@ -188,27 +275,66 @@ function Home() {
       <MethodologySection />
 
       {/* Human + AI */}
-      <section className="navy-luxe text-cream">
-        <div className="mx-auto max-w-[1120px] px-4 py-20 sm:px-6">
-          <SectionHeading dark title="AI gives you speed. You give it meaning." />
-          <p className="mt-8 text-center font-serif text-2xl text-gold sm:text-3xl">
-            Human Intelligence + Artificial Intelligence = IRREPLACEABLE
-          </p>
+      <section className="relative py-20 sm:py-24">
+        <div className="container mx-auto max-w-6xl px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.55 }}
+          >
+            <SectionHeader
+              eyebrow="The Formula"
+              title="AI gives you speed."
+              emphasis="You give it meaning."
+            />
+          </motion.div>
+
+          <div className="mt-8 flex justify-center">
+            <PositioningBridge
+              from="Human Intelligence"
+              toPrefix="+ AI ="
+              toEmphasis="IRREPLACEABLE"
+            />
+          </div>
+
           <div className="mt-12 grid gap-6 md:grid-cols-2">
-            <div className="rounded-lg bg-navy-card p-8">
-              <h3 className="font-serif text-xl font-bold text-gold">Human Intelligence</h3>
-              <p className="mt-4 leading-relaxed text-cream/85">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 0.45 }}
+              className="emerald-card-elevated rounded-3xl p-8"
+            >
+              <div className="flex items-center gap-4">
+                <LetterTile letter="HI" size="sm" className="w-12 text-base" />
+                <h3 className="font-display text-2xl font-bold text-ivory">Human Intelligence</h3>
+              </div>
+              <p className="mt-5 text-base leading-relaxed text-muted-foreground">
                 Judgment. Empathy. Storytelling. Leadership presence. Trust. What AI cannot copy.
               </p>
-            </div>
-            <div className="rounded-lg bg-navy-card p-8">
-              <h3 className="font-serif text-xl font-bold text-gold">Artificial Intelligence</h3>
-              <p className="mt-4 leading-relaxed text-cream/85">
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 0.45, delay: 0.08 }}
+              className="emerald-card-elevated rounded-3xl p-8"
+            >
+              <div className="flex items-center gap-4">
+                <LetterTile letter="AI" size="sm" className="w-12 text-base" />
+                <h3 className="font-display text-2xl font-bold text-ivory">
+                  Artificial Intelligence
+                </h3>
+              </div>
+              <p className="mt-5 text-base leading-relaxed text-muted-foreground">
                 Research. Drafting. Practice. Analysis. Scale. What gives you your time back.
               </p>
-            </div>
+            </motion.div>
           </div>
-          <p className="mt-10 text-center text-lg text-cream/80">
+
+          <p className="mt-10 text-center font-display text-lg italic text-soft">
             Human Intelligence earns trust. AI earns time. Together they earn the next level.
           </p>
         </div>
@@ -218,89 +344,224 @@ function Home() {
       <EventsSection />
 
       {/* 7. Verified results */}
-      <section className="bg-pearl">
-        <div className="mx-auto max-w-[1120px] px-4 py-20 sm:px-6">
-          <SectionHeading title="Real people. Meaningful momentum." />
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {RESULTS.map((r) => (
-              <div key={r.name} className="premium-panel rounded-md p-6 text-center">
-                <div className="img-slot mx-auto aspect-square w-24 rounded-full text-xs">Photo</div>
-                <p className="mt-5 font-serif text-2xl font-bold text-berry">{r.result}</p>
-                <p className="mt-1 text-sm text-navy/70">{r.context}</p>
-                <p className="mt-3 text-sm font-semibold text-navy">{r.name}</p>
-              </div>
+      <section className="relative py-20 sm:py-24">
+        <div className="container mx-auto max-w-7xl px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.55 }}
+          >
+            <SectionHeader
+              eyebrow="Verified Outcomes"
+              title="Real people."
+              emphasis="Meaningful momentum."
+            />
+          </motion.div>
+
+          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {RESULTS.map((r, i) => (
+              <motion.article
+                key={r.name}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: 0.45, delay: i * 0.05 }}
+                className="flex flex-col rounded-3xl emerald-card-elevated p-7 transition-transform hover:-translate-y-1"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <LetterTile letter={r.name.charAt(0)} size="sm" />
+                  <span className="inline-flex items-center gap-1 rounded-full pill-emerald-outline px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-gold">
+                    <BadgeCheck className="h-3 w-3" aria-hidden="true" />
+                    <span>Member</span>
+                  </span>
+                </div>
+                <p className="mt-6 font-slab text-3xl font-extrabold gradient-gold-text">
+                  {r.result}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-soft">{r.context}</p>
+                <p className="mt-auto pt-5 font-display text-base font-semibold text-ivory">
+                  {r.name}
+                </p>
+              </motion.article>
             ))}
           </div>
-          <p className="mt-8 text-center text-xs text-navy/50">Individual results. Not typical. See disclaimer below.</p>
-          <p className="mt-6 text-center">
-            <Link to="/stories" className="font-medium text-berry underline-offset-4 hover:underline">
-              <span className="inline-flex items-center gap-2">Read their stories <ArrowRight size={16} /></span>
-            </Link>
+
+          <p className="mt-8 text-center text-xs text-muted-foreground">
+            Individual results. Not typical. See disclaimer below.
           </p>
+          <div className="mt-6 flex justify-center">
+            <Link
+              to="/stories"
+              className="group inline-flex min-h-11 items-center gap-2 rounded-full pill-emerald-outline px-6 py-2.5 text-sm font-semibold transition-colors hover:bg-white/10"
+            >
+              <span>Read their stories</span>
+              <ArrowRight
+                className="h-4 w-4 text-gold transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
         </div>
       </section>
 
       {/* 8. Career Clarity Diagnosis */}
       {LINKS.DIAGNOSIS_URL && (
-        <section className="navy-luxe text-cream">
-          <div className="mx-auto max-w-[800px] px-4 py-20 text-center sm:px-6">
-            <SectionHeading dark title="Not sure where you stand? Find out in a few minutes." />
-            <p className="mt-6 text-lg leading-relaxed text-cream/80">
-              Take the Career Clarity Diagnosis. Get a clear scorecard of where your career stands today and what
-              to fix first.
-            </p>
-            <DiagnosisButton className="mt-8" />
+        <section className="relative py-16 sm:py-20">
+          <div className="container mx-auto max-w-5xl px-6">
+            <div className="rounded-3xl emerald-card-elevated p-8 sm:p-12 text-center">
+              <SectionHeader
+                eyebrow="Diagnostic"
+                title="Not sure where you stand? Find out in"
+                emphasis="a few minutes."
+                subtitle="Take the Career Clarity Diagnosis. Get a clear scorecard of where your career stands today and what to fix first."
+              />
+              <DiagnosisButton className="mt-8" />
+            </div>
           </div>
         </section>
       )}
 
       {/* 9. Meet Deepa */}
-      <section className="bg-cream">
-        <div className="mx-auto grid max-w-[1120px] items-center gap-12 px-4 py-20 sm:px-6 md:grid-cols-2">
-          <img src={portraitUrl} alt="Deepa Rajan at her desk" className="aspect-square w-full object-contain" loading="lazy" />
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-berry">Meet Deepa</p>
-            <h2 className="mt-3 font-serif text-3xl font-bold text-navy sm:text-4xl">
-              Twenty years on the hiring side. Now on yours.
-            </h2>
-            <p className="mt-6 leading-relaxed text-navy/80">
-              I spent 20+ years inside corporate recruitment and L&D at Kelly OCG, Coca-Cola and Tata. I sat on
-              the hiring side. I know what gets a profile shortlisted and what gets it ignored. Today I help
-              mid-to-senior professionals combine that insight with AI to become the person the market cannot
-              overlook. My values are Family, Financial Freedom and Service.
-            </p>
-            <Link
-              to="/about"
-              className="mt-8 inline-flex min-h-12 items-center justify-center rounded-md border border-navy/30 px-6 py-3 font-medium text-navy transition-all hover:-translate-y-0.5 hover:border-gold hover:text-berry"
+      <section className="relative py-20 sm:py-24">
+        <div className="container mx-auto max-w-7xl px-6">
+          <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.55 }}
+              className="mx-auto w-full max-w-[420px]"
             >
-              Read my story
-            </Link>
+              <div className="overflow-hidden rounded-3xl emerald-card-elevated p-2">
+                <div className="aspect-square w-full overflow-hidden rounded-2xl bg-emerald-deep">
+                  <img
+                    src={portraitUrl}
+                    alt="Deepa Rajan at her desk"
+                    width={1254}
+                    height={1254}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.55, delay: 0.08 }}
+            >
+              <SectionHeader
+                align="left"
+                eyebrow="Meet Deepa"
+                title="Twenty years on the hiring side."
+                emphasis="Now on yours."
+              />
+              <p className="mt-6 text-base sm:text-lg leading-relaxed text-muted-foreground">
+                I spent 20+ years inside corporate recruitment and L&amp;D at Kelly OCG, Coca-Cola
+                and Tata. I sat on the hiring side. I know what gets a profile shortlisted and what
+                gets it ignored. Today I help mid-to-senior professionals combine that insight with
+                AI to become the person the market cannot overlook. My values are Family, Financial
+                Freedom and Service.
+              </p>
+              <Link
+                to="/about"
+                className="group mt-8 inline-flex min-h-12 items-center gap-2 rounded-full pill-emerald-outline px-6 py-3 text-sm font-semibold transition-colors hover:bg-white/10"
+              >
+                <span>Read my story</span>
+                <ArrowRight
+                  className="h-4 w-4 text-gold transition-transform group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+            </motion.div>
           </div>
         </div>
       </section>
 
       {/* 10. FAQ */}
-      <section className="bg-pearl">
-        <div className="mx-auto max-w-[800px] px-4 py-20 sm:px-6">
-          <SectionHeading title="Questions, answered." />
-          <Accordion type="single" collapsible className="mt-10">
-            {HOME_FAQ.map((f, i) => (
-              <AccordionItem key={f.q} value={`faq-${i}`} className="border-gold/30">
-                <AccordionTrigger className="min-h-12 text-left font-medium text-navy">{f.q}</AccordionTrigger>
-                <AccordionContent className="leading-relaxed text-navy/75">{f.a}</AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+      <section className="relative py-20 sm:py-24">
+        <div className="container mx-auto max-w-4xl px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.55 }}
+          >
+            <SectionHeader eyebrow="FAQ" title="Questions," emphasis="answered." />
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.55, delay: 0.06 }}
+            className="mt-12 rounded-3xl emerald-card-elevated p-3 md:p-6"
+          >
+            <Accordion type="single" collapsible className="w-full">
+              {HOME_FAQ.map((f, i) => (
+                <AccordionItem
+                  key={f.q}
+                  value={`faq-${i}`}
+                  className="border-ivory/12 last:border-b-0"
+                >
+                  <AccordionTrigger className="min-h-12 px-4 py-5 text-left font-display text-base md:text-lg font-semibold text-ivory hover:no-underline hover:text-gold">
+                    {f.q}
+                  </AccordionTrigger>
+                  <AccordionContent className="px-4 pb-5 text-sm sm:text-base leading-relaxed text-muted-foreground">
+                    {f.a}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </motion.div>
         </div>
       </section>
 
       {/* 11. Final CTA */}
-      <section className="jewel-stage text-cream">
-        <div className="mx-auto max-w-[800px] px-4 py-24 text-center sm:px-6">
-          <h2 className="font-serif text-3xl font-bold leading-tight sm:text-5xl">
-            Your experience is strong. Make it impossible to overlook.
-          </h2>
-          <ReserveButton className="mt-10" />
+      <section className="relative py-20 sm:py-24">
+        <div className="container mx-auto max-w-6xl px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.55 }}
+            className="relative overflow-hidden rounded-3xl emerald-card-elevated p-10 sm:p-14 md:p-20 text-center"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-20 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-gold/18 blur-3xl"
+            />
+            <div className="relative">
+              <FlankedEyebrow>Your Next Chapter</FlankedEyebrow>
+
+              <div
+                className="mt-6 flex flex-wrap items-center justify-center gap-2"
+                aria-hidden="true"
+              >
+                {["B", "L", "U", "E"].map((l) => (
+                  <LetterTile key={l} letter={l} size="sm" />
+                ))}
+                <span className="mx-1 font-slab text-gold">·</span>
+                {["C", "H", "I", "P"].map((l) => (
+                  <LetterTile key={l} letter={l} size="sm" />
+                ))}
+              </div>
+
+              <h2 className="mt-7 font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-ivory">
+                Your experience is strong.{" "}
+                <span className="gradient-gold-text italic font-semibold">
+                  Make it impossible to overlook.
+                </span>
+              </h2>
+              <div className="mt-9 flex justify-center">
+                <ReserveButton />
+              </div>
+            </div>
+          </motion.div>
         </div>
       </section>
     </Layout>
