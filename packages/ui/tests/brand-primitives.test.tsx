@@ -5,8 +5,10 @@ import {
   BrandErrorCard,
   BrandNotFoundCard,
   FlankedEyebrow,
+  FloatingHeaderShell,
   LetterTile,
   PositioningBridge,
+  SectionHeader,
   cn,
   renderBrandErrorPage,
 } from "../src/index";
@@ -62,5 +64,25 @@ describe("@bluechip/ui", () => {
     const html = renderBrandErrorPage();
     expect(html).toContain("#02382C");
     expect(html).toContain("This page didn't load");
+  });
+
+  it("renders SectionHeader and FloatingHeaderShell", () => {
+    render(
+      <>
+        <FloatingHeaderShell>
+          <span>Brand</span>
+        </FloatingHeaderShell>
+        <SectionHeader
+          eyebrow="Methodology"
+          title="Build your edge"
+          emphasis="faster."
+          subtitle="Six structured steps."
+        />
+      </>,
+    );
+    expect(screen.getByText("Brand")).toBeInTheDocument();
+    expect(screen.getByText("Methodology")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Build your edge faster.");
+    expect(screen.getByText("Six structured steps.")).toBeInTheDocument();
   });
 });

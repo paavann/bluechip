@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { cn } from "./utils";
 
@@ -201,5 +201,111 @@ export function BrandErrorCard({
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * Editorial section header combining a flanked eyebrow, Fraunces display heading,
+ * optional gold-gradient italic emphasis, and muted supporting copy.
+ */
+export function SectionHeader({
+  eyebrow,
+  title,
+  emphasis,
+  subtitle,
+  as = "h2",
+  align = "center",
+  className,
+}: {
+  eyebrow?: string;
+  title: ReactNode;
+  emphasis?: string;
+  subtitle?: ReactNode;
+  as?: "h1" | "h2";
+  align?: "center" | "left";
+  className?: string;
+}) {
+  const Heading = as;
+  const centered = align === "center";
+  return (
+    <div
+      className={cn(centered ? "mx-auto max-w-3xl text-center" : "max-w-3xl text-left", className)}
+    >
+      {eyebrow && (
+        <FlankedEyebrow className={centered ? "justify-center" : "justify-start"}>
+          {eyebrow}
+        </FlankedEyebrow>
+      )}
+      <Heading
+        className={cn(
+          "font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-[1.12] text-ivory",
+          eyebrow && "mt-4",
+        )}
+      >
+        {title}
+        {emphasis && (
+          <>
+            {" "}
+            <span className="gradient-gold-text italic font-semibold">{emphasis}</span>
+          </>
+        )}
+      </Heading>
+      {subtitle && (
+        <p
+          className={cn(
+            "mt-4 text-base leading-relaxed text-muted-foreground",
+            centered && "mx-auto max-w-2xl",
+          )}
+        >
+          {subtitle}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Scroll-aware fixed floating pill header container matching the BlueChip navbar shell.
+ */
+export function FloatingHeaderShell({
+  children,
+  className,
+  pillClassName,
+}: {
+  children: ReactNode;
+  className?: string;
+  pillClassName?: string;
+}) {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <header
+      className={cn(
+        "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
+        scrolled ? "py-3" : "py-5",
+        className,
+      )}
+    >
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6">
+        <div
+          className={cn(
+            "flex items-center justify-between gap-4 rounded-full px-4 py-2.5 transition-all duration-300",
+            scrolled
+              ? "bg-emerald-deep/90 backdrop-blur-md border border-ivory/15 shadow-xl"
+              : "border border-transparent",
+            pillClassName,
+          )}
+        >
+          {children}
+        </div>
+      </div>
+    </header>
   );
 }

@@ -1,8 +1,10 @@
 export {
   BlueChipLogo,
   FlankedEyebrow,
+  FloatingHeaderShell,
   LetterTile,
   PositioningBridge,
+  SectionHeader,
   BrandNotFoundCard,
   BrandErrorCard,
 } from "./brand-primitives";
