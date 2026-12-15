@@ -171,18 +171,45 @@ export const EVENTS = [
 ];
 
 export const RESULTS = [
-  { name: "Harshvardhan Patel", result: "225% hike", context: "in 32 days", story: "A 225% salary hike in 32 days — a significant step forward in his career.", quote: "", city: "" },
-  { name: "Abhinay Shanmukh", result: "103% hike", context: "in 45 days. Oracle to JP Morgan.", story: "From Oracle to JP Morgan in 45 days, with a 103% salary hike.", quote: "", city: "" },
-  { name: "Jignesh Lukka", result: "56% hike", context: "and a Director promotion", story: "A promotion to Director, alongside a 56% salary hike — progress in both responsibility and compensation.", quote: "", city: "" },
-  { name: "Manogna Prizzy", result: "3 interviews", context: "in 2 weeks", story: "Three interviews in two weeks — meaningful momentum in her job search.", quote: "", city: "" },
+  {
+    name: "Harshvardhan Patel",
+    result: "225% hike",
+    context: "in 32 days",
+    story: "A 225% salary hike in 32 days — a significant step forward in his career.",
+    quote: "",
+    city: "",
+  },
+  {
+    name: "Abhinay Shanmukh",
+    result: "103% hike",
+    context: "in 45 days. Oracle to JP Morgan.",
+    story: "From Oracle to JP Morgan in 45 days, with a 103% salary hike.",
+    quote: "",
+    city: "",
+  },
+  {
+    name: "Jignesh Lukka",
+    result: "56% hike",
+    context: "and a Director promotion",
+    story:
+      "A promotion to Director, alongside a 56% salary hike — progress in both responsibility and compensation.",
+    quote: "",
+    city: "",
+  },
+  {
+    name: "Manogna Prizzy",
+    result: "3 interviews",
+    context: "in 2 weeks",
+    story: "Three interviews in two weeks — meaningful momentum in her job search.",
+    quote: "",
+    city: "",
+  },
 ];
 
 // Testimonial videos — fill in as they become available.
 // Any entry with an empty url hides automatically; the whole
 // section stays hidden while every url is empty.
-export const TESTIMONIAL_VIDEOS = [
-  { name: "", city: "", quote: "", url: "" },
-];
+export const TESTIMONIAL_VIDEOS = [{ name: "", city: "", quote: "", url: "" }];
 
 export const HOME_FAQ = [
   {
@@ -256,9 +283,18 @@ export const TIMELINE = [
 ];
 
 export const VALUES = [
-  { title: "Family", text: "Everything I coach is built to give you more time and security for the people who matter." },
-  { title: "Financial Freedom", text: "Your career should fund the life you want, not consume it." },
-  { title: "Service", text: "I coach because I sat on the other side for 20 years and know how the decision gets made." },
+  {
+    title: "Family",
+    text: "Everything I coach is built to give you more time and security for the people who matter.",
+  },
+  {
+    title: "Financial Freedom",
+    text: "Your career should fund the life you want, not consume it.",
+  },
+  {
+    title: "Service",
+    text: "I coach because I sat on the other side for 20 years and know how the decision gets made.",
+  },
 ];
 
 export const DISCLAIMER =
@@ -266,7 +302,13 @@ export const DISCLAIMER =
 
 // Fire a Meta Pixel custom event on CTA clicks.
 export function trackCTA(label: string) {
-  if (typeof window !== "undefined" && PIXEL_ID && (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq) {
-    (window as unknown as { fbq: (...a: unknown[]) => void }).fbq("trackCustom", "CTAClick", { label });
+  if (
+    typeof window !== "undefined" &&
+    PIXEL_ID &&
+    (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq
+  ) {
+    (window as unknown as { fbq: (...a: unknown[]) => void }).fbq("trackCustom", "CTAClick", {
+      label,
+    });
   }
 }

@@ -1,5 +1,8 @@
+import { FlankedEyebrow, SectionHeader } from "@bluechip/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { m as motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import { EventsSection, MethodologySection, ProgramShowcase } from "@/components/BlueChipJourney";
 import { Layout } from "@/components/Layout";
 import {
   Accordion,
@@ -8,8 +11,6 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { PROGRAMS_FAQ } from "@/content";
-import { EventsSection, MethodologySection, ProgramShowcase } from "@/components/BlueChipJourney";
-import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/programs")({
   component: Programs,
@@ -24,7 +25,8 @@ export const Route = createFileRoute("/programs")({
       { property: "og:title", content: "BlueChip Transformation Journey | Deepa Rajan" },
       {
         property: "og:description",
-        content: "Upskill yourself and become the top 10% in your industry — one proven step at a time.",
+        content:
+          "Upskill yourself and become the top 10% in your industry — one proven step at a time.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "/programs" },
@@ -38,37 +40,59 @@ function Programs() {
   return (
     <Layout>
       {/* Hero */}
-      <section className="jewel-stage relative overflow-hidden text-cream">
-        <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/3 h-[420px] w-[820px] max-w-full -translate-x-1/2 -translate-y-1/2 rounded-full bg-plum-soft/30 blur-[120px]" />
-        <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-[26%] h-[260px] w-[420px] max-w-full -translate-x-1/2 rounded-full bg-gold/10 blur-[100px]" />
-        <div className="relative mx-auto flex max-w-[1000px] flex-col items-center px-4 py-24 text-center sm:px-6">
-          <p className="gold-kicker justify-center"><span className="gold-kicker-line" />Programs<span className="gold-kicker-line" /></p>
-          <h1 className="mt-8 font-serif text-5xl font-bold leading-[1.05] sm:text-7xl">
-            Your <span className="font-medium italic text-gold">Transformation</span>
-            <br />
-            <span className="bg-gradient-to-b from-cream to-pearl/45 bg-clip-text text-transparent">Journey</span>
+      <section className="relative overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-24">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{ background: "var(--gradient-hero)" }}
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 stage-vignette" />
+
+        <div className="container relative mx-auto flex max-w-5xl flex-col items-center px-6 text-center">
+          <FlankedEyebrow>Programs</FlankedEyebrow>
+
+          <h1 className="mt-6 font-display text-5xl sm:text-6xl md:text-7xl font-bold leading-[1.06] tracking-tight text-ivory">
+            Your <span className="gradient-gold-text italic font-semibold">Transformation</span>{" "}
+            Journey
           </h1>
-          <p className="mx-auto mt-8 max-w-2xl text-lg font-light leading-relaxed text-pearl/70">
-            Upskill yourself and become the <span className="font-medium text-pearl">top 10%</span> in your industry. The BlueChip journey moves you from where you are to career breakthrough — one proven step at a time.
+
+          <p className="mx-auto mt-6 max-w-2xl text-base sm:text-lg leading-relaxed text-muted-foreground">
+            Upskill yourself and become the{" "}
+            <span className="font-semibold text-ivory">top 10%</span> in your industry. The BlueChip
+            journey moves you from where you are to career breakthrough — one proven step at a time.
           </p>
-          <div className="relative mt-14 flex flex-wrap items-center justify-center gap-4 md:flex-nowrap md:gap-0">
-            <div aria-hidden="true" className="absolute left-0 right-0 top-1/2 hidden h-px -translate-y-1/2 bg-gradient-to-r from-transparent via-navy-card/60 to-transparent md:block" />
+
+          <div className="relative mt-14 flex flex-wrap items-center justify-center gap-4 md:flex-nowrap md:gap-2">
             {[
               { phase: "Phase 01", label: "See where you stand" },
               { phase: "Phase 02", label: "Build your edge" },
               { phase: "Phase 03", label: "Accelerate with AI" },
             ].map((step, i) => (
-              <div key={step.phase} className="relative flex items-center">
-                <div className={`z-10 flex flex-col items-center gap-1 rounded-xl border px-7 py-4 backdrop-blur-md transition-colors duration-500 ${i === 1 ? "scale-110 border-gold/40 bg-navy-deep/60" : "border-cream/10 bg-navy-deep/40 hover:border-gold/30"}`}>
-                  <span className="text-[10px] font-bold uppercase text-gold/80">{step.phase}</span>
-                  <span className={`whitespace-nowrap ${i === 1 ? "text-base font-semibold text-cream" : "text-sm font-medium text-pearl/75"}`}>{step.label}</span>
+              <div key={step.phase} className="relative flex items-center gap-2">
+                <div
+                  className={`flex flex-col items-center gap-1.5 rounded-2xl px-7 py-5 transition-transform ${
+                    i === 1 ? "emerald-card-elevated border-gold/45 md:scale-105" : "emerald-card"
+                  }`}
+                >
+                  <span className="font-slab text-[11px] font-bold uppercase tracking-[0.2em] text-gold">
+                    {step.phase}
+                  </span>
+                  <span
+                    className={`whitespace-nowrap font-display ${
+                      i === 1 ? "text-lg font-bold text-ivory" : "text-base font-semibold text-soft"
+                    }`}
+                  >
+                    {step.label}
+                  </span>
                 </div>
-                {i < 2 && <ArrowRight aria-hidden="true" className="z-0 mx-1 hidden w-5 shrink-0 text-gold/40 md:block" />}
+                {i < 2 && (
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="hidden h-5 w-5 shrink-0 text-gold md:block"
+                  />
+                )}
               </div>
             ))}
-          </div>
-          <div aria-hidden="true" className="mt-16 flex flex-col items-center opacity-30">
-            <div className="h-12 w-px bg-gradient-to-b from-gold/60 to-transparent" />
           </div>
         </div>
       </section>
@@ -78,25 +102,64 @@ function Programs() {
       <EventsSection />
 
       {/* FAQ */}
-      <section className="bg-cream">
-        <div className="mx-auto max-w-[800px] px-4 py-20 sm:px-6">
-          <p className="gold-kicker"><span className="gold-kicker-line" />FAQ<span className="gold-kicker-line" /></p>
-          <h2 className="mt-6 text-center font-serif text-3xl font-bold text-navy sm:text-4xl">Frequently Asked Questions</h2>
-          <Accordion type="single" collapsible className="mt-10">
-            {PROGRAMS_FAQ.map((f, i) => (
-              <AccordionItem key={f.q} value={`faq-${i}`} className="border-gold/30">
-                <AccordionTrigger className="min-h-12 text-left font-medium text-navy">{f.q}</AccordionTrigger>
-                <AccordionContent className="leading-relaxed text-navy/75">{f.a}</AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+      <section className="relative py-20 sm:py-24">
+        <div className="container mx-auto max-w-4xl px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.55 }}
+          >
+            <SectionHeader eyebrow="FAQ" title="Frequently Asked" emphasis="Questions" />
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.55, delay: 0.06 }}
+            className="mt-12 rounded-3xl emerald-card-elevated p-3 md:p-6"
+          >
+            <Accordion type="single" collapsible className="w-full">
+              {PROGRAMS_FAQ.map((f, i) => (
+                <AccordionItem
+                  key={f.q}
+                  value={`faq-${i}`}
+                  className="border-ivory/12 last:border-b-0"
+                >
+                  <AccordionTrigger className="min-h-12 px-4 py-5 text-left font-display text-base md:text-lg font-semibold text-ivory hover:no-underline hover:text-gold">
+                    {f.q}
+                  </AccordionTrigger>
+                  <AccordionContent className="px-4 pb-5 text-sm sm:text-base leading-relaxed text-muted-foreground">
+                    {f.a}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </motion.div>
         </div>
       </section>
 
-      <section className="bg-pearl">
-        <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-12 sm:px-6 md:flex-row md:items-center md:justify-between">
-          <div><h2 className="font-serif text-2xl font-bold text-navy">Career Documents</h2><p className="mt-3 max-w-xl text-sm leading-relaxed text-navy/75">ATS-ready resumes and LinkedIn strategy for professionals across geographies.</p></div>
-          <Button asChild variant="outline" className="h-auto min-h-12 border-gold/40 px-6 py-3 text-navy"><Link to="/contact">Enquire</Link></Button>
+      <section className="relative pb-20 sm:pb-24">
+        <div className="container mx-auto max-w-5xl px-6">
+          <div className="flex flex-col gap-6 rounded-3xl emerald-card p-8 sm:p-10 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h2 className="font-display text-2xl font-bold text-ivory">Career Documents</h2>
+              <p className="mt-2 max-w-xl text-sm sm:text-base leading-relaxed text-muted-foreground">
+                ATS-ready resumes and LinkedIn strategy for professionals across geographies.
+              </p>
+            </div>
+            <Link
+              to="/contact"
+              className="group inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full pill-emerald-outline px-6 py-3 text-sm font-semibold transition-colors hover:bg-white/10"
+            >
+              <span>Enquire</span>
+              <ArrowRight
+                className="h-4 w-4 text-gold transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
         </div>
       </section>
     </Layout>

@@ -1,4 +1,6 @@
+import { LetterTile, SectionHeader } from "@bluechip/ui";
 import { createFileRoute } from "@tanstack/react-router";
+import { m as motion } from "framer-motion";
 import { BadgeCheck, Play, Quote } from "lucide-react";
 import { Layout, ReserveButton } from "@/components/Layout";
 import { RESULTS, TESTIMONIAL_VIDEOS } from "@/content";
@@ -28,93 +30,120 @@ export const Route = createFileRoute("/stories")({
 
 function Stories() {
   const videos = TESTIMONIAL_VIDEOS.filter((v) => v.url);
-  const stories = RESULTS.filter((r, i, all) =>
-    all.findIndex((person) => person.name.trim().toLowerCase() === r.name.trim().toLowerCase()) === i,
+  const stories = RESULTS.filter(
+    (r, i, all) =>
+      all.findIndex(
+        (person) => person.name.trim().toLowerCase() === r.name.trim().toLowerCase(),
+      ) === i,
   );
+
   return (
     <Layout>
       {/* Hero */}
-      <section className="bg-ink text-cream">
-        <div className="mx-auto max-w-[1120px] px-4 pb-10 pt-16 sm:px-6 sm:pt-20">
-          <p className="gold-kicker justify-center"><span className="gold-kicker-line" />Success Stories<span className="gold-kicker-line" /></p>
-          <h1 className="mt-6 text-center font-serif text-4xl font-bold leading-tight sm:text-5xl">
-            What They <span className="text-gold">Say</span>
-          </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-center text-base leading-relaxed text-pearl/70">
-            Real people. Real career milestones. Stories from the BlueChip community.
-          </p>
+      <section className="relative overflow-hidden pt-28 pb-12 sm:pt-36 sm:pb-16">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{ background: "var(--gradient-hero)" }}
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 stage-vignette" />
+
+        <div className="container relative mx-auto max-w-5xl px-6">
+          <SectionHeader
+            as="h1"
+            eyebrow="Success Stories"
+            title="What They"
+            emphasis="Say"
+            subtitle="Real people. Real career milestones. Stories from the BlueChip community."
+          />
         </div>
       </section>
 
       {/* Testimonial cards */}
-      <section className="bg-ink text-cream">
-        <div className="mx-auto max-w-[1120px] px-4 pb-16 sm:px-6 sm:pb-20">
-          <div className="grid gap-5 md:grid-cols-2">
-            {stories.map((r) => (
-              <article
+      <section className="relative py-12 sm:py-16">
+        <div className="container mx-auto max-w-6xl px-6">
+          <div className="grid gap-6 md:grid-cols-2">
+            {stories.map((r, i) => (
+              <motion.article
                 key={r.name}
-                className="flex min-h-[242px] flex-col rounded-lg border border-pearl/10 bg-plum/20 p-6 transition-colors duration-300 hover:border-gold/40 sm:p-8"
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: 0.45, delay: i * 0.06 }}
+                className="flex min-h-[250px] flex-col rounded-3xl emerald-card-elevated p-7 sm:p-9 transition-transform hover:-translate-y-1"
               >
-                <div className="flex items-center gap-3 text-gold">
-                  <Quote aria-hidden="true" size={23} />
-                  <span className="text-xs font-semibold uppercase">Career milestone</span>
-                </div>
-                {r.quote ? (
-                  <blockquote className="mb-7 mt-5 text-lg italic leading-relaxed text-cream">“{r.quote}”</blockquote>
-                ) : (
-                  <p className="mb-7 mt-5 text-lg italic leading-relaxed text-cream">{r.story}</p>
-                )}
-                <div className="mt-auto flex items-center gap-3">
-                  <div aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pearl/10 text-sm font-semibold text-gold">
-                    {r.name.charAt(0)}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 text-gold">
+                    <Quote aria-hidden="true" size={20} />
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.2em]">
+                      Career milestone
+                    </span>
                   </div>
+                  <span className="rounded-full pill-ivory px-3 py-1 font-slab text-xs font-bold">
+                    {r.result}
+                  </span>
+                </div>
+
+                {r.quote ? (
+                  <blockquote className="mb-7 mt-5 font-display text-lg italic leading-relaxed text-ivory">
+                    “{r.quote}”
+                  </blockquote>
+                ) : (
+                  <p className="mb-7 mt-5 font-display text-lg italic leading-relaxed text-ivory">
+                    {r.story}
+                  </p>
+                )}
+
+                <div className="mt-auto flex items-center gap-3.5 border-t border-ivory/10 pt-5">
+                  <LetterTile letter={r.name.charAt(0)} size="sm" />
                   <div>
-                    <h2 className="flex flex-wrap items-center gap-1.5 text-base font-semibold text-cream">
-                      {r.name}
+                    <h2 className="flex flex-wrap items-center gap-1.5 font-display text-base font-bold text-ivory">
+                      <span>{r.name}</span>
                       <BadgeCheck aria-label="Verified" size={16} className="text-gold" />
                     </h2>
-                    {r.city && <p className="text-sm text-pearl/60">{r.city}</p>}
+                    <p className="text-xs text-muted-foreground">{r.city || r.context}</p>
                   </div>
                 </div>
-              </article>
+              </motion.article>
             ))}
           </div>
-          <p className="mt-8 text-center text-xs leading-relaxed text-pearl/60">
-            Career milestones summarised from member results, not direct quotes. Individual outcomes are not typical or guaranteed.
+
+          <p className="mt-8 text-center text-xs leading-relaxed text-muted-foreground">
+            Career milestones summarised from member results, not direct quotes. Individual outcomes
+            are not typical or guaranteed.
           </p>
         </div>
       </section>
 
       {/* Testimonial videos — renders only once videos are added */}
       {videos.length > 0 && (
-        <section className="bg-plum text-cream">
-          <div className="mx-auto max-w-[1120px] px-4 py-20 sm:px-6">
-            <p className="gold-kicker"><span className="gold-kicker-line" />Hear it from them<span className="gold-kicker-line" /></p>
-            <h2 className="mt-7 text-center font-serif text-4xl font-bold sm:text-5xl">
-              Testimonial <span className="text-gold">Videos</span>
-            </h2>
+        <section className="relative py-20 sm:py-24">
+          <div className="container mx-auto max-w-6xl px-6">
+            <SectionHeader eyebrow="Hear It From Them" title="Testimonial" emphasis="Videos" />
             <div className="mt-12 grid gap-6 md:grid-cols-2">
               {videos.map((v) => (
-                <article key={v.name} className="dark-panel rounded-md p-5">
+                <article key={v.name} className="rounded-3xl emerald-card p-5">
                   <a
                     href={v.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="img-slot group relative block aspect-video overflow-hidden rounded-md"
+                    className="group relative flex aspect-video items-center justify-center overflow-hidden rounded-2xl border border-gold/30 bg-emerald-deep"
                     aria-label={`Play testimonial from ${v.name}`}
                   >
-                    <Play aria-hidden="true" size={44} className="opacity-80 transition-transform duration-300 group-hover:scale-110" />
+                    <Play
+                      aria-hidden="true"
+                      size={44}
+                      className="text-gold opacity-85 transition-transform duration-300 group-hover:scale-110"
+                    />
                   </a>
                   <div className="mt-4 flex items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy-card font-serif text-base font-bold text-gold">
-                      {v.name.charAt(0)}
-                    </div>
+                    <LetterTile letter={v.name.charAt(0)} size="sm" />
                     <div>
-                      <p className="text-sm font-semibold text-cream">{v.name}</p>
-                      {v.city && <p className="text-xs text-pearl/60">{v.city}</p>}
+                      <p className="font-display text-sm font-semibold text-ivory">{v.name}</p>
+                      {v.city && <p className="text-xs text-muted-foreground">{v.city}</p>}
                     </div>
                   </div>
-                  {v.quote && <p className="mt-3 text-sm leading-relaxed text-pearl/75">“{v.quote}”</p>}
+                  {v.quote && <p className="mt-3 text-sm leading-relaxed text-soft">“{v.quote}”</p>}
                 </article>
               ))}
             </div>
@@ -122,10 +151,17 @@ function Stories() {
         </section>
       )}
 
-      <section className="jewel-stage text-cream">
-        <div className="mx-auto max-w-[800px] px-4 py-20 text-center sm:px-6">
-          <h2 className="font-serif text-3xl font-bold sm:text-4xl">Your story could be next.</h2>
-          <ReserveButton className="mt-8" />
+      <section className="relative py-20 sm:py-24">
+        <div className="container mx-auto max-w-5xl px-6">
+          <div className="rounded-3xl emerald-card-elevated p-10 sm:p-14 text-center">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-ivory">
+              Your story could be{" "}
+              <span className="gradient-gold-text italic font-semibold">next.</span>
+            </h2>
+            <div className="mt-8 flex justify-center">
+              <ReserveButton />
+            </div>
+          </div>
         </div>
       </section>
     </Layout>
