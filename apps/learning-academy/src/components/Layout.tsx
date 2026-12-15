@@ -1,9 +1,8 @@
+import { BlueChipLogo, FloatingHeaderShell } from "@bluechip/ui";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Menu, MessageCircle, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
 import { DISCLAIMER, LINKS, PIXEL_ID, SITE, trackCTA } from "@/content";
-import logoUrl from "@/assets/bluechip-logo.jpg";
 
 const NAV = [
   { to: "/", label: "Home" },
@@ -13,19 +12,31 @@ const NAV = [
   { to: "/contact", label: "Contact" },
 ] as const;
 
-export function ReserveButton({ className = "", ghost = false }: { className?: string; ghost?: boolean }) {
+export function ReserveButton({
+  className = "",
+  ghost = false,
+}: {
+  className?: string;
+  ghost?: boolean;
+}) {
   return (
-    <a
-      href="/programs"
+    <Link
+      to="/programs"
       onClick={() => trackCTA("Reserve My Seat")}
       className={
         ghost
-          ? `inline-flex min-h-12 items-center justify-center rounded-md border border-gold px-6 py-3 font-medium text-gold transition-all hover:-translate-y-0.5 hover:bg-gold/10 ${className}`
-          : `btn-gold btn-gold-hover inline-flex min-h-12 items-center justify-center rounded-md px-6 py-3 font-semibold transition-all hover:-translate-y-0.5 ${className}`
+          ? `inline-flex min-h-12 items-center justify-center gap-2 rounded-full pill-emerald-outline px-6 py-3 text-sm font-semibold transition-colors hover:bg-white/10 ${className}`
+          : `group inline-flex min-h-12 items-center justify-center gap-2 rounded-full pill-ivory px-6 py-3 text-sm font-bold transition-transform hover:scale-[1.02] ${className}`
       }
     >
-      Reserve My Seat <ArrowRight className="ml-2" size={16} />
-    </a>
+      <span>Reserve My Seat</span>
+      <ArrowRight
+        className={`h-4 w-4 transition-transform group-hover:translate-x-0.5 ${
+          ghost ? "text-gold" : "text-gold-deep"
+        }`}
+        aria-hidden="true"
+      />
+    </Link>
   );
 }
 
@@ -35,7 +46,7 @@ export function DiagnosisButton({ className = "" }: { className?: string }) {
     <a
       href={LINKS.DIAGNOSIS_URL}
       onClick={() => trackCTA("Career Clarity Diagnosis")}
-      className={`inline-flex min-h-12 items-center justify-center rounded-md border border-gold px-6 py-3 font-medium text-gold transition-all hover:-translate-y-0.5 hover:bg-gold/10 ${className}`}
+      className={`inline-flex min-h-12 items-center justify-center rounded-full pill-emerald-outline px-6 py-3 text-sm font-semibold transition-colors hover:bg-white/10 ${className}`}
     >
       Take the Career Clarity Diagnosis
     </a>
@@ -44,52 +55,76 @@ export function DiagnosisButton({ className = "" }: { className?: string }) {
 
 function Header() {
   const [open, setOpen] = useState(false);
+
   return (
-    <header className="sticky top-0 z-50 border-b border-cream/10 bg-navy-deep/95 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between px-4 sm:px-6">
-        <Link to="/" className="group flex items-center gap-3" aria-label="Deepa Rajan home">
-          <img src={logoUrl} alt="BlueChipCareer" className="h-12 w-12 rounded-sm object-contain" />
-          <span className="font-serif text-xl font-bold text-cream">Deepa <span className="font-medium text-cream/45">Rajan</span></span>
-        </Link>
-        <nav className="hidden items-center gap-8 md:flex">
-          {NAV.map((n) => (
-            <Link
-              key={n.to}
-              to={n.to}
-              className="text-sm font-medium text-cream/55 transition-colors hover:text-cream"
-              activeProps={{ className: "text-gold" }}
-            >
-              {n.label}
-            </Link>
-          ))}
-          <ReserveButton className="min-h-10 px-4 py-2 text-sm" />
-        </nav>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="min-h-12 min-w-12 text-cream hover:bg-cream/10 hover:text-gold md:hidden"
-          onClick={() => setOpen(!open)}
-          aria-label="Toggle menu"
+    <FloatingHeaderShell>
+      <Link
+        to="/"
+        aria-label="BlueChip Learning Academy — Deepa Rajan Home"
+        className="rounded-lg shrink-0"
+      >
+        <BlueChipLogo subtitle="Learning Academy" />
+      </Link>
+
+      <nav aria-label="Primary" className="hidden md:flex items-center gap-6">
+        {NAV.map((n) => (
+          <Link
+            key={n.to}
+            to={n.to}
+            activeOptions={{ exact: n.to === "/" }}
+            className="inline-flex min-h-10 items-center border-b-2 border-transparent text-sm font-medium text-soft transition-colors hover:text-gold"
+            activeProps={{
+              className:
+                "inline-flex min-h-10 items-center border-b-2 border-gold text-sm font-semibold text-ivory",
+            }}
+          >
+            {n.label}
+          </Link>
+        ))}
+      </nav>
+
+      <div className="flex items-center gap-2.5">
+        <ReserveButton className="hidden sm:inline-flex min-h-10 px-4 py-2 text-xs sm:text-sm" />
+        <button
+          type="button"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full pill-emerald-outline text-ivory transition-colors hover:bg-white/10 md:hidden cursor-pointer"
+          onClick={() => setOpen((prev) => !prev)}
+          aria-expanded={open}
+          aria-controls="mobile-primary-nav"
+          aria-label={open ? "Close navigation menu" : "Open navigation menu"}
         >
-          {open ? <X size={24} /> : <Menu size={24} />}
-        </Button>
+          {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+        </button>
       </div>
+
       {open && (
-        <nav className="border-t border-gold/20 bg-navy px-4 py-4 md:hidden">
-          {NAV.map((n) => (
-            <Link
-              key={n.to}
-              to={n.to}
-              onClick={() => setOpen(false)}
-              className="block py-3 text-base font-medium text-cream/90 hover:text-gold"
-            >
-              {n.label}
-            </Link>
-          ))}
-          <ReserveButton className="mt-3 w-full" />
+        <nav
+          id="mobile-primary-nav"
+          aria-label="Mobile navigation"
+          className="absolute inset-x-4 top-full mt-2 rounded-3xl emerald-card-elevated p-5 shadow-2xl md:hidden"
+        >
+          <ul className="space-y-1">
+            {NAV.map((n) => (
+              <li key={n.to}>
+                <Link
+                  to={n.to}
+                  activeOptions={{ exact: n.to === "/" }}
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-11 items-center justify-between rounded-xl px-4 py-2.5 text-base font-medium text-soft transition-colors hover:bg-white/5 hover:text-gold"
+                  activeProps={{
+                    className:
+                      "flex min-h-11 items-center justify-between rounded-xl bg-white/8 px-4 py-2.5 text-base font-semibold text-ivory border-l-2 border-gold",
+                  }}
+                >
+                  <span>{n.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <ReserveButton className="mt-4 w-full" />
         </nav>
       )}
-    </header>
+    </FloatingHeaderShell>
   );
 }
 
@@ -100,52 +135,91 @@ function Footer() {
     { url: LINKS.YOUTUBE_URL, label: "YouTube" },
   ].filter((s) => s.url);
   const legal = [
-    { url: LINKS.PRIVACY_URL, label: "Privacy" },
-    { url: LINKS.TERMS_URL, label: "Terms" },
-    { url: LINKS.REFUND_URL, label: "Refund" },
+    { url: LINKS.PRIVACY_URL, label: "Privacy Policy" },
+    { url: LINKS.TERMS_URL, label: "Terms of Service" },
+    { url: LINKS.REFUND_URL, label: "Refund Policy" },
   ].filter((l) => l.url);
+
   return (
-    <footer className="bg-navy-deep pb-24 pt-14 text-cream/70 md:pb-14">
-      <div className="mx-auto max-w-[1120px] px-4 sm:px-6">
-        <div className="grid gap-10 md:grid-cols-3">
+    <footer className="relative border-t border-ivory/12 bg-emerald-deep/65 pb-24 pt-16 md:pb-14">
+      <div className="container mx-auto max-w-7xl px-6">
+        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
-            <img src={logoUrl} alt="BlueChipCareer" className="mb-5 h-24 w-24 rounded-sm object-contain" loading="lazy" />
-            <span className="font-serif text-xl font-bold text-cream">{SITE.name}</span>
-            <span className="mt-0.5 block h-0.5 w-10 bg-gold" />
-            <p className="mt-4 max-w-xs text-sm leading-relaxed">{SITE.bio}</p>
+            <BlueChipLogo subtitle="Learning Academy" />
+            <p className="mt-4 font-display text-lg font-semibold text-ivory">{SITE.name}</p>
+            <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
+              {SITE.bio}
+            </p>
           </div>
+
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-gold">Explore</h3>
-            <nav className="mt-4 grid gap-2">
-              {NAV.map((n) => (
-                <Link key={n.to} to={n.to} className="text-sm hover:text-gold">
-                  {n.label}
-                </Link>
-              ))}
+            <p className="font-display text-sm font-semibold text-ivory">Explore</p>
+            <nav aria-label="Footer navigation" className="mt-4">
+              <ul className="space-y-2.5">
+                {NAV.map((n) => (
+                  <li key={n.to}>
+                    <Link
+                      to={n.to}
+                      className="text-sm text-muted-foreground transition-colors hover:text-gold"
+                    >
+                      {n.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </nav>
           </div>
+
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-gold">Connect</h3>
-            <div className="mt-4 grid gap-2">
+            <p className="font-display text-sm font-semibold text-ivory">Connect</p>
+            <div className="mt-4 space-y-2.5">
               {LINKS.CONTACT_EMAIL && (
-                <a href={`mailto:${LINKS.CONTACT_EMAIL}`} className="text-sm hover:text-gold">
-                  {LINKS.CONTACT_EMAIL}
-                </a>
+                <div>
+                  <a
+                    href={`mailto:${LINKS.CONTACT_EMAIL}`}
+                    className="text-sm text-muted-foreground transition-colors hover:text-gold"
+                  >
+                    {LINKS.CONTACT_EMAIL}
+                  </a>
+                </div>
               )}
               {socials.map((s) => (
-                <a key={s.label} href={s.url} target="_blank" rel="noreferrer" className="text-sm hover:text-gold">
-                  {s.label}
-                </a>
+                <div key={s.label}>
+                  <a
+                    href={s.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-sm text-muted-foreground transition-colors hover:text-gold"
+                  >
+                    {s.label}
+                  </a>
+                </div>
               ))}
+              {!LINKS.CONTACT_EMAIL && socials.length === 0 && (
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center gap-1.5 text-sm text-gold transition-colors hover:text-ivory"
+                >
+                  Write to Deepa
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-12 border-t border-ivory/10 pt-6">
+          {legal.length > 0 && (
+            <div className="mb-4 flex flex-wrap gap-6 text-xs text-muted-foreground">
               {legal.map((l) => (
-                <a key={l.label} href={l.url} className="text-sm hover:text-gold">
+                <a key={l.label} href={l.url} className="transition-colors hover:text-ivory">
                   {l.label}
                 </a>
               ))}
             </div>
-          </div>
+          )}
+          <p className="text-xs leading-relaxed text-muted-foreground">{DISCLAIMER}</p>
         </div>
-        <p className="mt-12 border-t border-cream/10 pt-6 text-xs leading-relaxed text-cream/40">{DISCLAIMER}</p>
       </div>
     </footer>
   );
@@ -174,14 +248,16 @@ export function Layout({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-cream font-sans text-navy antialiased">
+    <div className="relative min-h-screen">
       <Header />
-      <main>{children}</main>
+      <main id="main-content">{children}</main>
       <Footer />
+
       {/* Mobile sticky CTA bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gold/30 bg-navy p-3 md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-ivory/15 bg-emerald-deep/95 p-3 backdrop-blur-md md:hidden">
         <ReserveButton className="w-full" />
       </div>
+
       {/* WhatsApp floating button */}
       {LINKS.WHATSAPP_URL && (
         <a
@@ -189,9 +265,9 @@ export function Layout({ children }: { children: ReactNode }) {
           target="_blank"
           rel="noreferrer"
           aria-label="Chat on WhatsApp"
-          className="fixed bottom-20 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-gold text-navy shadow-xl transition-transform hover:scale-105 md:bottom-6 md:right-6"
+          className="fixed bottom-20 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full pill-ivory shadow-2xl transition-transform hover:scale-105 md:bottom-6 md:right-6"
         >
-          <MessageCircle size={26} />
+          <MessageCircle size={24} className="text-ivory-foreground" aria-hidden="true" />
         </a>
       )}
     </div>
