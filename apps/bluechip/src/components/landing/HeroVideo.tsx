@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Play } from "lucide-react";
 import { FlankedEyebrow } from "@/components/brand/BrandPrimitives";
 
-const HERO_VIDEO_ID = "qxHYsqzUpdA";
+const HERO_VIDEO_ID = "iwMRYE4JqiM";
 const HERO_VIDEO_THUMB_PRIMARY = `https://i.ytimg.com/vi/${HERO_VIDEO_ID}/maxresdefault.jpg`;
 const HERO_VIDEO_THUMB_FALLBACK = `https://i.ytimg.com/vi/${HERO_VIDEO_ID}/hqdefault.jpg`;
 const HERO_VIDEO_EMBED_URL = `https://www.youtube-nocookie.com/embed/${HERO_VIDEO_ID}?autoplay=1&rel=0`;
