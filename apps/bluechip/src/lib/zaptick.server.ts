@@ -34,7 +34,7 @@ export async function sendZaptickContact(data: Registration, sessionAt: string):
       method: "POST",
       headers: { "Content-Type": "application/json", "X-API-Key": key },
       body: JSON.stringify(buildZaptickContact(data, sessionAt)),
-      signal: AbortSignal.timeout(20000),
+      signal: AbortSignal.timeout(45000),
     });
     if (response.ok) return { ok: true };
     const body = await response.json().catch(() => null) as { message?: unknown; error?: unknown } | null;
