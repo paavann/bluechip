@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Play } from "lucide-react";
-import { FlankedEyebrow } from "@/components/brand/BrandPrimitives";
 
 const HERO_VIDEO_ID = "iwMRYE4JqiM";
 const HERO_VIDEO_THUMB_PRIMARY = `https://i.ytimg.com/vi/${HERO_VIDEO_ID}/maxresdefault.jpg`;
@@ -22,21 +21,8 @@ export function HeroVideo() {
         }}
       />
 
-      <div className="relative emerald-card-elevated rounded-3xl p-3.5 sm:p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ivory/12 pb-3">
-          <FlankedEyebrow className="text-[10px] tracking-[0.22em]">
-            Executive Briefing
-          </FlankedEyebrow>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/25 bg-emerald-deep/70 px-3 py-1 text-[11px] font-semibold text-gold">
-            <span
-              aria-hidden="true"
-              className={`h-1.5 w-1.5 rounded-full bg-gold ${isPlaying ? "animate-pulse" : ""}`}
-            />
-            <span>{isPlaying ? "Now Playing" : "Inside BlueChip"}</span>
-          </span>
-        </div>
-
-        <div className="relative mt-3.5 aspect-video w-full overflow-hidden rounded-2xl border border-ivory/15 bg-emerald-deep shadow-2xl">
+      <div className="relative emerald-card-elevated rounded-3xl p-3 sm:p-4">
+        <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-ivory/15 bg-emerald-deep shadow-2xl">
           {isPlaying ? (
             <iframe
               src={HERO_VIDEO_EMBED_URL}
