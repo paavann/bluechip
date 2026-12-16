@@ -25,14 +25,30 @@ export function FinalCta() {
           <div className="relative">
             <FlankedEyebrow>Final Step</FlankedEyebrow>
 
-            <div className="mt-6 flex items-center justify-center gap-2.5" aria-hidden="true">
-              {["B", "L", "U", "E"].map((l) => (
-                <LetterTile key={l} letter={l} size="sm" />
-              ))}
-              <span className="mx-1 font-slab text-gold">·</span>
-              {["C", "H", "I", "P"].map((l) => (
-                <LetterTile key={l} letter={l} size="sm" />
-              ))}
+            <div
+              className="mt-6 flex flex-wrap items-center justify-center gap-4 sm:gap-5"
+              aria-hidden="true"
+            >
+              <div className="flex items-center gap-2 sm:gap-2.5">
+                {["B", "L", "U", "E"].map((l) => (
+                  <LetterTile
+                    key={l}
+                    letter={l}
+                    size="sm"
+                    className="h-9 w-9 text-lg sm:h-10 sm:w-10 sm:text-xl"
+                  />
+                ))}
+              </div>
+              <div className="flex items-center gap-2 sm:gap-2.5">
+                {["C", "H", "I", "P"].map((l) => (
+                  <LetterTile
+                    key={l}
+                    letter={l}
+                    size="sm"
+                    className="h-9 w-9 text-lg sm:h-10 sm:w-10 sm:text-xl"
+                  />
+                ))}
+              </div>
             </div>
 
             <h2 className="mt-6 font-display text-3xl sm:text-4xl md:text-6xl font-bold tracking-tight text-ivory">

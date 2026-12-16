@@ -1,4 +1,4 @@
-import { AnimatePresence, m as motion, useInView } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { Quote, Linkedin, ArrowRight } from "lucide-react";
 import tShanmukh from "@/assets/test-shanmukh.webp";
@@ -65,32 +65,34 @@ const companies = [
 ];
 
 export function Testimonials() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const isVisible = useInView(sectionRef);
   const DURATION = 5000;
   const [active, setActive] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const remainingRef = useRef(DURATION);
 
   useEffect(() => {
-    if (!isVisible || isPaused) return;
+    if (isPaused) return;
+    let finished = false;
     const startedAt = performance.now();
     const id = window.setTimeout(() => {
+      finished = true;
       remainingRef.current = DURATION;
       setActive((i) => (i + 1) % testimonials.length);
     }, remainingRef.current);
 
     return () => {
       window.clearTimeout(id);
-      const elapsed = performance.now() - startedAt;
-      remainingRef.current = Math.max(0, remainingRef.current - elapsed);
+      if (!finished) {
+        const elapsed = performance.now() - startedAt;
+        remainingRef.current = Math.max(50, remainingRef.current - elapsed);
+      }
     };
-  }, [active, isVisible, isPaused]);
+  }, [active, isPaused]);
 
   const t = testimonials[active];
 
   return (
-    <section ref={sectionRef} id="stories" className="relative overflow-hidden py-24 sm:py-28">
+    <section id="stories" className="relative overflow-hidden py-24 sm:py-28">
       <div className="container mx-auto max-w-7xl px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -117,7 +119,7 @@ export function Testimonials() {
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
-          <div className="relative min-h-[440px] overflow-hidden rounded-3xl emerald-card-elevated md:min-h-[380px]">
+          <div className="relative min-h-[470px] overflow-hidden rounded-3xl emerald-card-elevated sm:min-h-[440px] md:min-h-[400px]">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -top-28 -right-24 h-72 w-72 rounded-full bg-gold/15 blur-3xl"
@@ -126,10 +128,10 @@ export function Testimonials() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={t.name}
-                initial={{ opacity: 0, y: 18 }}
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -18 }}
-                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
                 className="relative grid gap-8 p-7 sm:p-10 md:grid-cols-[250px_1fr]"
               >
                 {/* Portrait */}
@@ -201,7 +203,7 @@ export function Testimonials() {
                 animationDuration: `${DURATION}ms`,
                 animationTimingFunction: "linear",
                 animationFillMode: "forwards",
-                animationPlayState: isVisible && !isPaused ? "running" : "paused",
+                animationPlayState: !isPaused ? "running" : "paused",
               }}
             />
           </div>

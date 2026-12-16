@@ -139,7 +139,7 @@ export function BlueChipSystem() {
         <div className="mt-14">
           <div className="mb-10 flex flex-col items-center gap-5 text-center">
             <div
-              className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 lg:gap-7"
+              className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 lg:gap-8"
               aria-hidden="true"
             >
               <div className="flex items-center gap-2.5 sm:gap-3.5">
@@ -152,7 +152,6 @@ export function BlueChipSystem() {
                   />
                 ))}
               </div>
-              <span className="hidden h-2 w-2 rotate-45 rounded-[2px] bg-gold/80 lg:inline-block" />
               <div className="flex items-center gap-2.5 sm:gap-3.5">
                 {chip.map((s) => (
                   <LetterTile

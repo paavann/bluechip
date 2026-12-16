@@ -1,13 +1,5 @@
 import { m as motion } from "framer-motion";
-import {
-  Compass,
-  Target,
-  BarChart3,
-  Sparkles,
-  Linkedin,
-  Mic,
-  Zap,
-} from "lucide-react";
+import { Compass, Target, BarChart3, Sparkles, Linkedin, Mic, Zap } from "lucide-react";
 import { useState } from "react";
 import { FlankedEyebrow } from "@/components/brand/BrandPrimitives";
 
@@ -78,26 +70,18 @@ export function System() {
           <FlankedEyebrow>The AI Stack</FlankedEyebrow>
           <h2 className="mt-4 font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-ivory">
             6 AI Tools.{" "}
-            <span className="gradient-gold-text italic font-semibold">
-              One Unfair Advantage.
-            </span>
+            <span className="gradient-gold-text italic font-semibold">One Unfair Advantage.</span>
           </h2>
           <p className="mt-4 text-base text-muted-foreground">
-            A purpose-built operating system of six intelligent tools — engineered to
-            compress months of career work into weeks.
+            A purpose-built operating system of six intelligent tools — engineered to compress
+            months of career work into weeks.
           </p>
         </motion.div>
 
         {/* Interactive tool showcase */}
         <div className="mt-16 grid items-center gap-8 lg:grid-cols-[1fr_1.1fr]">
-          {/* Left: live preview card */}
-          <motion.div
-            key={active}
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.35 }}
-            className="relative overflow-hidden rounded-3xl emerald-card-elevated p-7 sm:p-9"
-          >
+          {/* Left: fixed-height preview card so hovering longer titles never shifts layout */}
+          <div className="relative flex min-h-[465px] flex-col overflow-hidden rounded-3xl emerald-card-elevated p-7 sm:p-9">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -top-20 -right-20 h-56 w-56 rounded-full bg-gold/15 blur-[70px]"
@@ -118,7 +102,13 @@ export function System() {
               </div>
             </div>
 
-            <div className="relative mt-8">
+            <motion.div
+              key={active}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2 }}
+              className="relative mt-8 flex-1"
+            >
               <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gold">
                 {tools[active].name}
               </p>
@@ -128,31 +118,33 @@ export function System() {
               <p className="mt-3 text-base leading-relaxed text-muted-foreground">
                 {tools[active].desc}
               </p>
-            </div>
+            </motion.div>
 
-            <div className="relative mt-8 flex items-center justify-between rounded-xl border border-gold/25 bg-emerald-deep/80 p-4">
-              <div className="flex items-center gap-2.5">
-                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-gold" />
-                <span className="text-xs font-medium text-soft">AI module ready</span>
+            <div className="relative mt-auto pt-8">
+              <div className="flex items-center justify-between rounded-xl border border-gold/25 bg-emerald-deep/80 p-4">
+                <div className="flex items-center gap-2.5">
+                  <span aria-hidden="true" className="h-2 w-2 rounded-full bg-gold" />
+                  <span className="text-xs font-medium text-soft">AI module ready</span>
+                </div>
+                <div className="inline-flex items-center gap-1.5 rounded-full pill-ivory px-3 py-1 font-slab text-xs font-bold">
+                  <Zap className="h-3.5 w-3.5 text-gold-deep" aria-hidden="true" />
+                  <span>{tools[active].metric}</span>
+                </div>
               </div>
-              <div className="inline-flex items-center gap-1.5 rounded-full pill-ivory px-3 py-1 font-slab text-xs font-bold">
-                <Zap className="h-3.5 w-3.5 text-gold-deep" aria-hidden="true" />
-                <span>{tools[active].metric}</span>
-              </div>
-            </div>
 
-            {/* Progress segments */}
-            <div className="relative mt-6 flex gap-1.5" aria-hidden="true">
-              {tools.map((_, i) => (
-                <div
-                  key={i}
-                  className={`h-1 flex-1 rounded-full transition-colors ${
-                    i === active ? "bg-gold" : "bg-ivory/15"
-                  }`}
-                />
-              ))}
+              {/* Progress segments */}
+              <div className="mt-6 flex gap-1.5" aria-hidden="true">
+                {tools.map((_, i) => (
+                  <div
+                    key={i}
+                    className={`h-1 flex-1 rounded-full transition-colors ${
+                      i === active ? "bg-gold" : "bg-ivory/15"
+                    }`}
+                  />
+                ))}
+              </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Right: tool selector */}
           <div className="grid gap-3 sm:grid-cols-2" role="tablist" aria-label="AI Career Tools">
@@ -179,9 +171,7 @@ export function System() {
                   <div className="flex items-center gap-3.5">
                     <div
                       className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
-                        isActive
-                          ? "amber-tile"
-                          : "border border-gold/25 bg-emerald-deep text-gold"
+                        isActive ? "amber-tile" : "border border-gold/25 bg-emerald-deep text-gold"
                       }`}
                     >
                       <t.icon className="h-4.5 w-4.5" aria-hidden="true" />
