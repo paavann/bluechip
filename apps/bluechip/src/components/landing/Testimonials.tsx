@@ -68,17 +68,16 @@ export function Testimonials() {
   const sectionRef = useRef<HTMLElement>(null);
   const isVisible = useInView(sectionRef);
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [marqueePaused, setMarqueePaused] = useState(false);
-  const DURATION = 6000;
+  const DURATION = 5000;
 
   useEffect(() => {
-    if (!isVisible || paused) return;
+    if (!isVisible) return;
     const id = setInterval(() => {
       setActive((i) => (i + 1) % testimonials.length);
     }, DURATION);
     return () => clearInterval(id);
-  }, [isVisible, paused]);
+  }, [isVisible]);
 
   const t = testimonials[active];
 
@@ -175,48 +174,6 @@ export function Testimonials() {
                 </div>
               </motion.div>
             </AnimatePresence>
-          </div>
-
-          {/* Story navigation + WCAG 2.2.2 Pause control */}
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-4">
-            <div className="flex items-center gap-2" role="tablist" aria-label="Member stories">
-              {testimonials.map((item, idx) => (
-                <button
-                  key={item.name}
-                  type="button"
-                  role="tab"
-                  aria-selected={idx === active}
-                  aria-label={`View story from ${item.name}`}
-                  onClick={() => setActive(idx)}
-                  className={`min-h-6 min-w-6 cursor-pointer rounded-full px-2.5 py-1 text-xs font-semibold transition-colors ${
-                    idx === active
-                      ? "pill-ivory"
-                      : "pill-emerald-outline hover:bg-white/10"
-                  }`}
-                >
-                  {item.name}
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setPaused((p) => !p)}
-              aria-label={paused ? "Play story rotation" : "Pause story rotation"}
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-full pill-emerald-outline px-3 py-1 text-xs font-medium hover:bg-white/10 cursor-pointer"
-            >
-              {paused ? (
-                <>
-                  <Play className="h-3 w-3 text-gold" aria-hidden="true" />
-                  <span>Play</span>
-                </>
-              ) : (
-                <>
-                  <Pause className="h-3 w-3 text-gold" aria-hidden="true" />
-                  <span>Pause</span>
-                </>
-              )}
-            </button>
           </div>
         </div>
       </div>
