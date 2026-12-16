@@ -1,6 +1,6 @@
 import { AnimatePresence, m as motion, useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { Quote, Linkedin, Pause, Play, ArrowRight } from "lucide-react";
+import { Quote, Linkedin, ArrowRight } from "lucide-react";
 import tShanmukh from "@/assets/test-shanmukh.webp";
 import tLukka from "@/assets/test-lukka.webp";
 import tHariharaRaman from "@/assets/test-arjun.webp";
@@ -67,17 +67,25 @@ const companies = [
 export function Testimonials() {
   const sectionRef = useRef<HTMLElement>(null);
   const isVisible = useInView(sectionRef);
-  const [active, setActive] = useState(0);
-  const [marqueePaused, setMarqueePaused] = useState(false);
   const DURATION = 5000;
+  const [active, setActive] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const remainingRef = useRef(DURATION);
 
   useEffect(() => {
-    if (!isVisible) return;
-    const id = setInterval(() => {
+    if (!isVisible || isPaused) return;
+    const startedAt = performance.now();
+    const id = window.setTimeout(() => {
+      remainingRef.current = DURATION;
       setActive((i) => (i + 1) % testimonials.length);
-    }, DURATION);
-    return () => clearInterval(id);
-  }, [isVisible]);
+    }, remainingRef.current);
+
+    return () => {
+      window.clearTimeout(id);
+      const elapsed = performance.now() - startedAt;
+      remainingRef.current = Math.max(0, remainingRef.current - elapsed);
+    };
+  }, [active, isVisible, isPaused]);
 
   const t = testimonials[active];
 
@@ -103,8 +111,12 @@ export function Testimonials() {
           </p>
         </motion.div>
 
-        {/* Spotlight stage */}
-        <div className="relative mx-auto mt-14 max-w-5xl">
+        {/* Spotlight stage (pauses on hover) */}
+        <div
+          className="relative mx-auto mt-14 max-w-5xl"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+        >
           <div className="relative min-h-[440px] overflow-hidden rounded-3xl emerald-card-elevated md:min-h-[380px]">
             <div
               aria-hidden="true"
@@ -175,10 +187,28 @@ export function Testimonials() {
               </motion.div>
             </AnimatePresence>
           </div>
+
+          {/* Synchronized 5-second slideshow progress bar */}
+          <div
+            className="mx-auto mt-6 h-1 w-56 sm:w-64 overflow-hidden rounded-full bg-ivory/15"
+            aria-hidden="true"
+          >
+            <div
+              key={active}
+              className="h-full w-full origin-left rounded-full gradient-gold"
+              style={{
+                animationName: "testimonial-progress",
+                animationDuration: `${DURATION}ms`,
+                animationTimingFunction: "linear",
+                animationFillMode: "forwards",
+                animationPlayState: isVisible && !isPaused ? "running" : "paused",
+              }}
+            />
+          </div>
         </div>
       </div>
 
-      {/* Companies wordmark marquee */}
+      {/* Companies wordmark marquee (pauses on hover) */}
       <div className="relative mt-24">
         <div className="container mx-auto max-w-7xl px-6 mb-6 text-center">
           <FlankedEyebrow>Where Members Land</FlankedEyebrow>
@@ -192,11 +222,8 @@ export function Testimonials() {
           <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-32 bg-gradient-to-r from-background to-transparent" />
           <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-32 bg-gradient-to-l from-background to-transparent" />
 
-          <div className="overflow-hidden border-y border-ivory/12 bg-emerald-deep/45 py-8">
-            <div
-              className="flex animate-marquee gap-14 md:gap-20 whitespace-nowrap will-change-transform"
-              style={marqueePaused ? { animationPlayState: "paused" } : undefined}
-            >
+          <div className="group/marquee overflow-hidden border-y border-ivory/12 bg-emerald-deep/45 py-8">
+            <div className="flex animate-marquee group-hover/marquee:[animation-play-state:paused] gap-14 md:gap-20 whitespace-nowrap will-change-transform">
               {[...companies, ...companies].map((c, idx) => (
                 <div key={idx} className="group inline-flex items-center">
                   <span
@@ -207,27 +234,6 @@ export function Testimonials() {
                 </div>
               ))}
             </div>
-          </div>
-
-          <div className="mt-3 flex justify-center">
-            <button
-              type="button"
-              onClick={() => setMarqueePaused((p) => !p)}
-              aria-label={marqueePaused ? "Play company marquee" : "Pause company marquee"}
-              className="inline-flex min-h-7 items-center gap-1.5 rounded-full pill-emerald-outline px-3 py-1 text-[11px] font-medium text-muted-foreground hover:text-ivory cursor-pointer"
-            >
-              {marqueePaused ? (
-                <>
-                  <Play className="h-3 w-3 text-gold" aria-hidden="true" />
-                  <span>Resume marquee</span>
-                </>
-              ) : (
-                <>
-                  <Pause className="h-3 w-3 text-gold" aria-hidden="true" />
-                  <span>Pause marquee</span>
-                </>
-              )}
-            </button>
           </div>
         </div>
       </div>

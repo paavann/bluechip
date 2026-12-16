@@ -3,3 +3,12 @@
 @source "../../../packages/ui/src";
 @import "tw-animate-css";
 @import "@bluechip/ui/theme.css";
+
+@keyframes testimonial-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
