@@ -22,8 +22,8 @@ export function HeroVideo() {
         }}
       />
 
-      <div className="relative emerald-card-elevated rounded-3xl p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ivory/12 pb-3.5">
+      <div className="relative emerald-card-elevated rounded-3xl p-3.5 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ivory/12 pb-3">
           <FlankedEyebrow className="text-[10px] tracking-[0.22em]">
             Executive Briefing
           </FlankedEyebrow>
@@ -36,7 +36,7 @@ export function HeroVideo() {
           </span>
         </div>
 
-        <div className="relative mt-4 aspect-video w-full overflow-hidden rounded-2xl border border-ivory/15 bg-emerald-deep shadow-2xl">
+        <div className="relative mt-3.5 aspect-video w-full overflow-hidden rounded-2xl border border-ivory/15 bg-emerald-deep shadow-2xl">
           {isPlaying ? (
             <iframe
               src={HERO_VIDEO_EMBED_URL}
@@ -86,7 +86,7 @@ export function HeroVideo() {
           )}
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ivory/10 pt-3.5">
+        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 border-t border-ivory/10 pt-3">
           <div className="flex min-w-0 items-center gap-3">
             <div className="amber-tile flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-slab text-xs font-extrabold">
               DR

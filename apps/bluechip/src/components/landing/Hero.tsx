@@ -30,7 +30,7 @@ export function Hero() {
       <div className="pointer-events-none absolute inset-0 stage-vignette" />
 
       <div className="container relative mx-auto max-w-7xl px-6">
-        <div className="grid items-center gap-12 lg:grid-cols-[1.06fr_1fr] xl:gap-16">
+        <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.08fr] xl:gap-14">
           <div>
             <motion.div
               initial={false}
@@ -44,7 +44,7 @@ export function Hero() {
               initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.05 }}
-              className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-gold"
+              className="mt-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-gold"
             >
               Attention! Working professionals with 5+ Years of Experience
             </motion.p>
@@ -53,8 +53,8 @@ export function Hero() {
               initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              className="mt-4 font-display font-bold leading-[1.14] tracking-tight text-ivory"
-              style={{ fontSize: "clamp(1.85rem, 1.3rem + 2.3vw, 3.15rem)" }}
+              className="mt-3 font-display font-bold leading-[1.16] tracking-tight text-ivory"
+              style={{ fontSize: "clamp(1.75rem, 1.25rem + 1.65vw, 2.55rem)" }}
             >
               How To Get{" "}
               <span className="gradient-gold-text italic font-semibold">
@@ -68,7 +68,7 @@ export function Hero() {
               initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.18 }}
-              className="mt-6 max-w-2xl text-base sm:text-lg leading-relaxed text-muted-foreground"
+              className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground"
             >
               Build Your AI-Powered Career System To Get Seen, Shortlisted &amp; Paid Better In A
               Shifting Job Market.
@@ -79,7 +79,7 @@ export function Hero() {
               initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.22 }}
-              className="mt-7"
+              className="mt-5"
             >
               <PositioningBridge
                 from="Your Positioning"
@@ -94,7 +94,7 @@ export function Hero() {
               initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.25 }}
-              className="mt-7 flex flex-wrap items-center gap-2.5"
+              className="mt-5 flex flex-wrap items-center gap-2"
             >
               {[
                 { icon: Calendar, label: session?.dateLabel ?? "Next session" },
@@ -104,7 +104,7 @@ export function Hero() {
               ].map(({ icon: Icon, label }) => (
                 <span
                   key={label}
-                  className="inline-flex items-center gap-1.5 rounded-full pill-emerald-outline px-3.5 py-1.5 text-xs font-medium"
+                  className="inline-flex items-center gap-1.5 rounded-full pill-emerald-outline px-3 py-1.5 text-xs font-medium"
                 >
                   <Icon className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
                   <span>{label}</span>
@@ -116,7 +116,7 @@ export function Hero() {
               initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
-              className="mt-8 flex flex-wrap items-center gap-4"
+              className="mt-6 flex flex-wrap items-center gap-3.5"
             >
               <RegistrationButton className="group inline-flex min-h-12 items-center gap-2.5 rounded-full pill-ivory px-7 py-3.5 text-sm font-bold transition-transform hover:scale-[1.02]">
                 <Calendar className="h-4 w-4 text-ivory-foreground" aria-hidden="true" />
@@ -138,7 +138,7 @@ export function Hero() {
               initial={false}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.6, delay: 0.45 }}
-              className="mt-9 flex flex-wrap gap-2.5"
+              className="mt-6 flex flex-wrap gap-2"
             >
               {badges.map((b) => (
                 <span
