@@ -12,11 +12,7 @@ import {
   Calendar,
 } from "lucide-react";
 import { RegistrationButton } from "@/components/RegistrationButton";
-import {
-  FlankedEyebrow,
-  LetterTile,
-  PositioningBridge,
-} from "@/components/brand/BrandPrimitives";
+import { FlankedEyebrow, LetterTile } from "@/components/brand/BrandPrimitives";
 
 const blue = [
   {
@@ -71,6 +67,8 @@ const chip = [
     desc: "Grow after joining through visibility, leadership, and continuous skill-building.",
   },
 ];
+
+const steps = [...blue, ...chip];
 
 const journey = [
   "Market",
@@ -137,46 +135,54 @@ export function BlueChipSystem() {
           </p>
         </motion.div>
 
-        {/* B.L.U.E. — First Half */}
+        {/* Unified B.L.U.E. C.H.I.P. Career System */}
         <div className="mt-14">
-          <div className="mb-8 flex flex-col items-center text-center gap-4">
-            <FlankedEyebrow>The First Half · B.L.U.E.</FlankedEyebrow>
-            <div className="flex items-center justify-center gap-3 sm:gap-5" aria-hidden="true">
-              {blue.map((s) => (
-                <LetterTile key={s.letter} letter={s.letter} size="lg" />
-              ))}
+          <div className="mb-10 flex flex-col items-center gap-5 text-center">
+            <div
+              className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 lg:gap-7"
+              aria-hidden="true"
+            >
+              <div className="flex items-center gap-2.5 sm:gap-3.5">
+                {blue.map((s) => (
+                  <LetterTile
+                    key={s.letter}
+                    letter={s.letter}
+                    size="lg"
+                    className="h-14 w-14 rounded-xl text-2xl sm:h-16 sm:w-16 sm:rounded-2xl sm:text-3xl lg:h-20 lg:w-20 lg:text-4xl"
+                  />
+                ))}
+              </div>
+              <span className="hidden h-2 w-2 rotate-45 rounded-[2px] bg-gold/80 lg:inline-block" />
+              <div className="flex items-center gap-2.5 sm:gap-3.5">
+                {chip.map((s) => (
+                  <LetterTile
+                    key={s.letter}
+                    letter={s.letter}
+                    size="lg"
+                    className="h-14 w-14 rounded-xl text-2xl sm:h-16 sm:w-16 sm:rounded-2xl sm:text-3xl lg:h-20 lg:w-20 lg:text-4xl"
+                  />
+                ))}
+              </div>
             </div>
-            <PositioningBridge
-              from="Market Reality"
-              toPrefix="Your"
-              toEmphasis="POSITIONING"
-              compact
-            />
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {blue.map((s, i) => (
-              <StepCard key={s.letter} step={s} index={i} />
-            ))}
-          </div>
-        </div>
 
-        {/* C.H.I.P. — Second Half (Direct visual homage to the reference screenshot) */}
-        <div className="mt-16">
-          <div className="mb-8 flex flex-col items-center text-center gap-4">
-            <FlankedEyebrow>The Second Half · C.H.I.P.</FlankedEyebrow>
-            <div className="flex items-center justify-center gap-3 sm:gap-5" aria-hidden="true">
-              {chip.map((s) => (
-                <LetterTile key={s.letter} letter={s.letter} size="lg" />
-              ))}
+            <div className="inline-flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
+              <span className="pill-emerald-outline inline-flex items-center rounded-full px-4 py-2 font-display text-sm sm:text-base font-medium">
+                Market Reality
+              </span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+              <span className="pill-emerald-outline inline-flex items-center rounded-full px-4 py-2 font-display text-sm sm:text-base font-medium">
+                Your Positioning
+              </span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+              <span className="pill-ivory inline-flex items-center gap-1.5 rounded-full px-5 py-2 font-display text-sm sm:text-base font-bold">
+                <span>Career</span>
+                <span className="font-slab uppercase tracking-wide">OPPORTUNITIES</span>
+              </span>
             </div>
-            <PositioningBridge
-              from="Your Positioning"
-              toPrefix="Career"
-              toEmphasis="OPPORTUNITIES"
-            />
           </div>
+
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {chip.map((s, i) => (
+            {steps.map((s, i) => (
               <StepCard key={s.letter} step={s} index={i} />
             ))}
           </div>
@@ -207,9 +213,7 @@ export function BlueChipSystem() {
                   >
                     {step}
                   </span>
-                  {!isLast && (
-                    <ArrowRight className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
-                  )}
+                  {!isLast && <ArrowRight className="h-3.5 w-3.5 text-gold" aria-hidden="true" />}
                 </div>
               );
             })}
