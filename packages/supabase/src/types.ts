@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      advertising_consents: {
+        Row: {
+          choice: string
+          id: string
+          notice_text: string
+          notice_version: string
+          recorded_at: string
+          visitor_id: string
+        }
+        Insert: {
+          choice: string
+          id?: string
+          notice_text: string
+          notice_version: string
+          recorded_at?: string
+          visitor_id: string
+        }
+        Update: {
+          choice?: string
+          id?: string
+          notice_text?: string
+          notice_version?: string
+          recorded_at?: string
+          visitor_id?: string
+        }
+        Relationships: []
+      }
       ai_conversations: {
         Row: {
           copilot_slug: string
@@ -698,6 +725,54 @@ export type Database = {
           updated_at?: string
           user_id?: string
           xp_awarded_stages?: Database["public"]["Enums"]["job_stage"][]
+        }
+        Relationships: []
+      }
+      masterclass_registrations: {
+        Row: {
+          attribution: Json
+          compensation: string
+          created_at: string
+          current_level: string
+          email: string
+          experience: string
+          id: string
+          motivation: string
+          name: string
+          phone: string
+          request_hash: string
+          session_at: string
+          timeline: string
+        }
+        Insert: {
+          attribution?: Json
+          compensation: string
+          created_at?: string
+          current_level: string
+          email: string
+          experience: string
+          id?: string
+          motivation: string
+          name: string
+          phone: string
+          request_hash: string
+          session_at: string
+          timeline: string
+        }
+        Update: {
+          attribution?: Json
+          compensation?: string
+          created_at?: string
+          current_level?: string
+          email?: string
+          experience?: string
+          id?: string
+          motivation?: string
+          name?: string
+          phone?: string
+          request_hash?: string
+          session_at?: string
+          timeline?: string
         }
         Relationships: []
       }
@@ -1566,6 +1641,14 @@ export type Database = {
           reason: string | null
           slot_kind: string | null
         }[]
+      }
+      submit_masterclass_registration: {
+        Args: {
+          p_data: Json
+          p_hash: string
+          p_session_at: string
+        }
+        Returns: boolean
       }
       touch_daily_streak: {
         Args: { _user_id: string }
