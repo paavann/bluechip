@@ -1,17 +1,12 @@
 import { m as motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { ArrowRight, Calendar, Clock, Video, Globe } from "lucide-react";
-import { HeroDashboard } from "./HeroDashboard";
+import { HeroVideo } from "./HeroVideo";
 import { RegistrationButton } from "@/components/RegistrationButton";
 import { FlankedEyebrow, PositioningBridge } from "@/components/brand/BrandPrimitives";
 import { getNextMasterclass } from "@/lib/masterclass-schedule";
 
-const badges = [
-  "AI Powered",
-  "Recruiter Backed",
-  "ATS Optimized",
-  "LinkedIn Authority System",
-];
+const badges = ["AI Powered", "Recruiter Backed", "ATS Optimized", "LinkedIn Authority System"];
 
 export function Hero() {
   const [session, setSession] = useState(() => getNextMasterclass());
@@ -27,12 +22,15 @@ export function Hero() {
   }, []);
 
   return (
-    <section className="relative overflow-hidden pt-28 pb-20 lg:pt-36 lg:pb-28">
-      <div className="pointer-events-none absolute inset-0" style={{ background: "var(--gradient-hero)" }} />
+    <section className="relative overflow-hidden pt-28 pb-20 lg:pt-32 lg:pb-24">
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{ background: "var(--gradient-hero)" }}
+      />
       <div className="pointer-events-none absolute inset-0 stage-vignette" />
 
       <div className="container relative mx-auto max-w-7xl px-6">
-        <div className="grid items-center gap-14 lg:grid-cols-[1.12fr_1fr]">
+        <div className="grid items-center gap-12 lg:grid-cols-[1.06fr_1fr] xl:gap-16">
           <div>
             <motion.div
               initial={false}
@@ -62,7 +60,8 @@ export function Hero() {
               <span className="gradient-gold-text italic font-semibold">
                 10X More Interview Opportunities
               </span>{" "}
-              Using AI-Powered Career Systems — Even During Layoffs, Slow Hiring &amp; Market Uncertainty
+              Using AI-Powered Career Systems — Even During Layoffs, Slow Hiring &amp; Market
+              Uncertainty
             </motion.h1>
 
             <motion.p
@@ -71,7 +70,8 @@ export function Hero() {
               transition={{ duration: 0.6, delay: 0.18 }}
               className="mt-6 max-w-2xl text-base sm:text-lg leading-relaxed text-muted-foreground"
             >
-              Build Your AI-Powered Career System To Get Seen, Shortlisted &amp; Paid Better In A Shifting Job Market.
+              Build Your AI-Powered Career System To Get Seen, Shortlisted &amp; Paid Better In A
+              Shifting Job Market.
             </motion.p>
 
             {/* Signature positioning -> opportunities visual cue */}
@@ -156,8 +156,9 @@ export function Hero() {
             initial={false}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.7, delay: 0.25 }}
+            className="w-full"
           >
-            <HeroDashboard />
+            <HeroVideo />
           </motion.div>
         </div>
       </div>
